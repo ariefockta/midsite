@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GotongCommerce - Artisanal Rosewood Chair</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-primary-fixed-variant": "#004f56",
+                      "on-primary-container": "#9becf7",
+                      "secondary-fixed": "#ffdcc4",
+                      "secondary-fixed-dim": "#ffb780",
+                      "secondary-container": "#ffab69",
+                      "primary-fixed-dim": "#82d3de",
+                      "on-secondary-container": "#783d01",
+                      "primary-container": "#006d77",
+                      "on-surface-variant": "#3e494a",
+                      "surface": "#f7f9ff",
+                      "on-error": "#ffffff",
+                      "surface-tint": "#006972",
+                      "on-secondary-fixed": "#2f1400",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-container-high": "#e5e8ee",
+                      "on-secondary-fixed-variant": "#6f3800",
+                      "surface-container": "#ebeef3",
+                      "on-primary": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "inverse-on-surface": "#eef1f6",
+                      "tertiary": "#00554c",
+                      "surface-container-highest": "#e0e3e8",
+                      "on-tertiary-fixed-variant": "#005048",
+                      "surface-container-low": "#f1f4f9",
+                      "on-secondary": "#ffffff",
+                      "on-primary-fixed": "#001f23",
+                      "primary": "#00535b",
+                      "outline-variant": "#bec8ca",
+                      "background": "#f7f9ff",
+                      "on-tertiary-fixed": "#00201c",
+                      "on-tertiary-container": "#88f1e1",
+                      "error": "#ba1a1a",
+                      "on-tertiary": "#ffffff",
+                      "tertiary-fixed-dim": "#6fd8c8",
+                      "outline": "#6f797a",
+                      "on-background": "#181c20",
+                      "surface-dim": "#d7dadf",
+                      "inverse-primary": "#82d3de",
+                      "tertiary-fixed": "#8cf5e4",
+                      "inverse-surface": "#2d3135",
+                      "error-container": "#ffdad6",
+                      "surface-bright": "#f7f9ff",
+                      "tertiary-container": "#006f64",
+                      "secondary": "#8e4e14",
+                      "surface-variant": "#e0e3e8",
+                      "primary-fixed": "#9ff0fb",
+                      "on-surface": "#181c20"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-mobile": "16px",
+                      "unit": "4px",
+                      "margin-desktop": "40px",
+                      "gutter": "24px",
+                      "container-max": "1280px"
+              },
+              "fontFamily": {
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "title-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "display-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "body-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "display-lg-mobile": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "body-lg": [
+                              "Plus Jakarta Sans"
+                      ]
+              },
+              "fontSize": {
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "title-lg": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "60px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "display-lg-mobile": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+            },
+          }
+        }
+      </script>
+<style>
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md antialiased pb-[80px]">
+<!-- Mobile Header -->
+<header class="fixed top-0 left-0 w-full bg-surface-container-lowest z-40 px-4 h-16 flex items-center justify-between shadow-[0_4px_16px_rgba(0,109,119,0.04)]">
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div class="flex gap-2">
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container transition-colors relative">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+</div>
+</header>
+<main class="pt-16">
+<!-- Image Gallery -->
+<section class="w-full bg-surface-container-lowest relative">
+<div class="w-full aspect-square overflow-hidden relative">
+<img alt="Artisanal Rosewood Chair" class="w-full h-full object-cover snap-center" data-alt="A beautifully crafted artisanal rosewood chair sitting in a well-lit, modern minimalist room. The chair features a rich, dark reddish-brown wood grain with smooth, curved armrests and a comfortable, lightly textured cream-colored linen cushion. The lighting is soft and natural, casting gentle shadows that highlight the craftsmanship. The overall aesthetic is elegant, clean, and corporate modern with a warm, inviting tone." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCuIRbNn9bHBraNymiXc-O9eCaSR4t7_bxthC750u3a1HBkXGF59tK0IQWxdvz06qCXBwLpZyC6TkCXM0DRnkbEFQ4VOXalGzAnVnJLSp7Up4xQeZdkCIMyy3oQRkzZd5GAREhcecme_hk7gCjCW8b4xJ-tfiTYiUmVMFyMepEQWZkAe7I-LB3XAI0nMTVCRfl50YiaDEMFoCerUZB7HMpilvHTVuqRXOYh4hOnB5Hkp4iC6UTKIEbNhAEWChxjWg6iwDSQHzUOMRg"/>
+</div>
+<!-- Pagination Dots -->
+<div class="absolute bottom-4 left-0 w-full flex justify-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<div class="w-2 h-2 rounded-full bg-outline-variant"></div>
+<div class="w-2 h-2 rounded-full bg-outline-variant"></div>
+<div class="w-2 h-2 rounded-full bg-outline-variant"></div>
+</div>
+</section>
+<!-- Product Info -->
+<section class="px-4 py-6 bg-surface-container-lowest mt-2 rounded-xl shadow-[0_4px_16px_rgba(0,109,119,0.04)]">
+<div class="flex justify-between items-start mb-2">
+<h1 class="font-headline-md text-headline-md text-on-surface">Artisanal Rosewood Chair</h1>
+<button class="text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined">favorite_border</span>
+</button>
+</div>
+<div class="flex items-center gap-3 mb-4">
+<span class="font-title-lg text-title-lg text-primary">Rp 2.450.000</span>
+<span class="font-body-md text-body-md text-outline line-through">Rp 3.100.000</span>
+<span class="bg-error-container text-on-error-container font-label-sm text-label-sm px-2 py-1 rounded-md">-20%</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Handcrafted from sustainably sourced Indonesian rosewood, this chair blends traditional craftsmanship with modern ergonomic design. Perfect for both dining and casual seating.
+            </p>
+</section>
+<!-- Variations -->
+<section class="px-4 py-6 bg-surface-container-lowest mt-2 rounded-xl shadow-[0_4px_16px_rgba(0,109,119,0.04)]">
+<div class="mb-6">
+<h3 class="font-body-lg text-body-lg font-semibold text-on-surface mb-3">Wood Finish</h3>
+<div class="flex gap-3">
+<button class="w-12 h-12 rounded-full border-2 border-primary overflow-hidden relative">
+<div class="w-full h-full bg-[#5C4033]"></div>
+<span class="material-symbols-outlined absolute inset-0 flex items-center justify-center text-white" style="font-size: 20px;">check</span>
+</button>
+<button class="w-12 h-12 rounded-full border border-outline-variant overflow-hidden hover:border-outline transition-colors">
+<div class="w-full h-full bg-[#8B5A2B]"></div>
+</button>
+<button class="w-12 h-12 rounded-full border border-outline-variant overflow-hidden hover:border-outline transition-colors">
+<div class="w-full h-full bg-[#3E2723]"></div>
+</button>
+</div>
+</div>
+<div>
+<h3 class="font-body-lg text-body-lg font-semibold text-on-surface mb-3">Upholstery</h3>
+<div class="grid grid-cols-2 gap-3">
+<button class="py-3 px-4 rounded-lg border-2 border-primary bg-primary-container/5 text-primary font-body-md text-body-md font-medium text-center">
+                        Cream Linen
+                    </button>
+<button class="py-3 px-4 rounded-lg border border-outline-variant text-on-surface-variant font-body-md text-body-md font-medium text-center hover:bg-surface-container transition-colors">
+                        Charcoal Cotton
+                    </button>
+</div>
+</div>
+</section>
+<!-- Accordion Details -->
+<section class="px-4 py-2 bg-surface-container-lowest mt-2 rounded-xl shadow-[0_4px_16px_rgba(0,109,119,0.04)]">
+<details class="group py-4 border-b border-outline-variant/30">
+<summary class="flex justify-between items-center font-body-lg text-body-lg font-semibold cursor-pointer list-none text-on-surface">
+                    Dimensions &amp; Specs
+                    <span class="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
+</summary>
+<div class="pt-4 text-on-surface-variant font-body-md text-body-md">
+<ul class="space-y-2">
+<li class="flex justify-between"><span class="text-outline">Width</span> <span>54 cm</span></li>
+<li class="flex justify-between"><span class="text-outline">Depth</span> <span>58 cm</span></li>
+<li class="flex justify-between"><span class="text-outline">Height</span> <span>82 cm</span></li>
+<li class="flex justify-between"><span class="text-outline">Seat Height</span> <span>45 cm</span></li>
+<li class="flex justify-between"><span class="text-outline">Weight Limit</span> <span>120 kg</span></li>
+</ul>
+</div>
+</details>
+<details class="group py-4 border-b border-outline-variant/30">
+<summary class="flex justify-between items-center font-body-lg text-body-lg font-semibold cursor-pointer list-none text-on-surface">
+                    Materials &amp; Care
+                    <span class="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
+</summary>
+<div class="pt-4 text-on-surface-variant font-body-md text-body-md">
+<p>Frame: Solid Indonesian Rosewood (Sonokeling). Cushion: High-density foam with linen blend cover. Wipe clean with a dry cloth. Avoid direct sunlight.</p>
+</div>
+</details>
+<details class="group py-4">
+<summary class="flex justify-between items-center font-body-lg text-body-lg font-semibold cursor-pointer list-none text-on-surface">
+                    Delivery Logistics
+                    <span class="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
+</summary>
+<div class="pt-4 text-on-surface-variant font-body-md text-body-md">
+<div class="flex items-start gap-3 mb-3">
+<span class="material-symbols-outlined text-primary">local_shipping</span>
+<div>
+<p class="font-medium text-on-surface">Standard Delivery</p>
+<p class="text-outline text-sm">3-5 Business Days (Jabodetabek)</p>
+</div>
+</div>
+</div>
+</details>
+</section>
+<!-- Related Products -->
+<section class="py-6 mt-2">
+<h2 class="px-4 font-title-lg text-title-lg font-bold text-on-surface mb-4">Frequently Bought Together</h2>
+<div class="flex overflow-x-auto gap-4 px-4 pb-4 hide-scrollbar snap-x">
+<!-- Product Card 1 -->
+<div class="min-w-[160px] max-w-[160px] bg-surface-container-lowest rounded-xl shadow-[0_4px_16px_rgba(0,109,119,0.04)] snap-start overflow-hidden border border-outline-variant/30">
+<div class="w-full aspect-square bg-surface-container-low">
+<img alt="Oak Dining Table" class="w-full h-full object-cover" data-alt="A round, modern solid oak dining table placed in a bright room with light filtering through a window. The wood has a natural, light finish. The setting is minimalist, corporate modern, with a clean aesthetic emphasizing the table's simple, sturdy design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjbx8pQLqAgJ1wQ3y_Z9bwN1RV1GbhfZ2ERO45ym37DbeBomqdLstQ-nEnC79B-ueX4H6j43bQeLnZ_j-Qc72iuIk1KJCip559cApYQ0dqeZhMRPgqmawMCHpZacVPVQzHubiB_LRw6cO3_3hvBuNlX7_bqP3tXaQmgNFBnEZ5hXngjcHCK7FnNcDzjB8tGVbHJxGzmtNOTjOXH0-TxZ5SAXtmsgLxxJaSRyQH3iM6oKGRHX2-JZkKTAUaKrUSepXF1VZwLuCNmAE"/>
+</div>
+<div class="p-3">
+<h4 class="font-body-md text-body-md font-medium text-on-surface line-clamp-1">Solid Oak Table</h4>
+<p class="font-label-sm text-label-sm text-primary font-semibold mt-1">Rp 4.200.000</p>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="min-w-[160px] max-w-[160px] bg-surface-container-lowest rounded-xl shadow-[0_4px_16px_rgba(0,109,119,0.04)] snap-start overflow-hidden border border-outline-variant/30">
+<div class="w-full aspect-square bg-surface-container-low">
+<img alt="Teal Ceramic Vase" class="w-full h-full object-cover" data-alt="A tall, elegant ceramic vase with a matte teal glaze, sitting on a wooden surface against a clean white wall. The vase holds a few dried decorative grass stalks. The lighting is bright and even, highlighting the vase's texture and modern minimalist style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBY_zaIOBSB2rLlDKQboIUU9O5D2CsVSLHcVP5uaDijPFzbjLHbEHR4RAQxjBncR0AILlND9H360IzuCoBppU_LaAdwkYzcoUm_5JzyvkSh_4oN6Lz7WYw_I7CgrG9ZhrQtaNfbvY_oFhUqvQdzThvxRnxrtxaBaZPu-a6zKey15TdI6TLho1fRjjRRr6kv33HIRA21iM_Z71NL_77Lrls4yi7ADSM9nxgJiWrRJ5QNS43uLxkbIvdWaM4ly7_FiK03NDOyGdXUdSM"/>
+</div>
+<div class="p-3">
+<h4 class="font-body-md text-body-md font-medium text-on-surface line-clamp-1">Matte Teal Vase</h4>
+<p class="font-label-sm text-label-sm text-primary font-semibold mt-1">Rp 350.000</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Sticky Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 w-full bg-surface-container-lowest p-4 border-t border-outline-variant/30 flex gap-4 items-center z-50 shadow-[0_-4px_16px_rgba(0,109,119,0.08)] pb-safe">
+<div class="flex items-center border border-outline-variant rounded-lg h-12 bg-surface">
+<button class="w-10 h-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">remove</span>
+</button>
+<span class="w-8 text-center font-body-md text-body-md font-medium text-on-surface">1</span>
+<button class="w-10 h-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+<button class="flex-1 bg-primary text-on-primary h-12 rounded-lg font-body-lg text-body-lg font-semibold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">shopping_bag</span>
+            Add to Cart
+        </button>
+</div>
+</body></html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lentera Home - Shopping Cart</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Inter:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed-variant": "#005048",
+                    "surface-variant": "#e0e3e8",
+                    "surface": "#f7f9ff",
+                    "on-background": "#181c20",
+                    "on-error-container": "#93000a",
+                    "error-container": "#ffdad6",
+                    "primary": "#00535b",
+                    "inverse-primary": "#82d3de",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-fixed": "#00201c",
+                    "secondary-container": "#ffab69",
+                    "surface-dim": "#d7dadf",
+                    "outline": "#6f797a",
+                    "tertiary": "#00554c",
+                    "inverse-surface": "#2d3135",
+                    "on-tertiary": "#ffffff",
+                    "primary-container": "#006d77",
+                    "on-secondary-fixed": "#2f1400",
+                    "outline-variant": "#bec8ca",
+                    "background": "#f7f9ff",
+                    "secondary": "#8e4e14",
+                    "on-primary-fixed-variant": "#004f56",
+                    "error": "#ba1a1a",
+                    "on-surface-variant": "#3e494a",
+                    "inverse-on-surface": "#eef1f6",
+                    "secondary-fixed": "#ffdcc4",
+                    "surface-container-highest": "#e0e3e8",
+                    "on-surface": "#181c20",
+                    "tertiary-fixed": "#8cf5e4",
+                    "on-secondary-fixed-variant": "#6f3800",
+                    "surface-tint": "#006972",
+                    "primary-fixed": "#9ff0fb",
+                    "on-secondary-container": "#783d01",
+                    "tertiary-fixed-dim": "#6fd8c8",
+                    "tertiary-container": "#006f64",
+                    "on-primary-container": "#9becf7",
+                    "surface-container-high": "#e5e8ee",
+                    "secondary-fixed-dim": "#ffb780",
+                    "surface-bright": "#f7f9ff",
+                    "primary-fixed-dim": "#82d3de",
+                    "on-secondary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "surface-container-low": "#f1f4f9",
+                    "on-tertiary-container": "#88f1e1",
+                    "on-primary-fixed": "#001f23",
+                    "surface-container": "#ebeef3"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-max": "1280px",
+                    "margin-mobile": "16px",
+                    "margin-desktop": "40px",
+                    "unit": "4px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "title-lg": [
+                            "Plus Jakarta Sans"
+                    ],
+                    "display-lg": [
+                            "Plus Jakarta Sans"
+                    ],
+                    "headline-md": [
+                            "Plus Jakarta Sans"
+                    ],
+                    "body-lg": [
+                            "Plus Jakarta Sans"
+                    ],
+                    "body-md": [
+                            "Plus Jakarta Sans"
+                    ],
+                    "label-sm": [
+                            "Inter"
+                    ],
+                    "display-lg-mobile": [
+                            "Plus Jakarta Sans"
+                    ]
+            },
+            "fontSize": {
+                    "title-lg": [
+                            "20px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display-lg": [
+                            "48px",
+                            {
+                                    "lineHeight": "60px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-md": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-lg": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-md": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-sm": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.02em",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "display-lg-mobile": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "700"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f7f9ff;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bec8ca;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6f797a;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md text-body-md">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 shadow-sm border-b border-outline-variant bg-surface flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 w-full">
+<div class="flex items-center gap-4">
+<!-- Brand Logo -->
+<a class="font-headline-md text-headline-md font-bold text-primary transition-colors duration-200 hover:opacity-80" href="#">GotongCommerce</a>
+<!-- Search Bar (on_left) -->
+<div class="hidden md:flex items-center bg-surface-container-low rounded-full px-4 py-2 border border-outline-variant focus-within:border-primary transition-colors ml-6">
+<span class="material-symbols-outlined text-on-surface-variant mr-2 text-[20px]">search</span>
+<input class="bg-transparent border-none outline-none text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant w-48 lg:w-64 focus:ring-0 p-0" placeholder="Search..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<!-- Trailing Primary Action -->
+<button class="hidden md:block bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-4 py-2 rounded-full hover:bg-secondary-fixed transition-colors duration-200 active:opacity-80">
+                Add Product
+            </button>
+<!-- Trailing Icon Actions -->
+<div class="flex items-center gap-2 text-on-surface-variant">
+<button class="p-2 rounded-full hover:text-primary transition-colors duration-200 active:opacity-80 hover:bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 rounded-full hover:text-primary transition-colors duration-200 active:opacity-80 hover:bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+<!-- Profile Avatar -->
+<button class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all">
+<img alt="Merchant Profile Avatar" class="w-full h-full object-cover" data-alt="A close-up portrait of a professional looking individual, used as a user profile avatar in a digital interface. The lighting is soft and natural, emphasizing approachability. The image fits perfectly within a modern, minimalist UI design, utilizing a calm, teal-tinted corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQe_EhGrPCZ_VsHPvQeIbGatfvQokp1Vje7WeWcqZ2Hkk-9nFBa_aVzU1w5j8hieE94rhM_18B9UcdA2KrYB0BSrdjZXISRnfOoTgIj5iA77mWVamFdlottvyTOY1Y6cm9OVrTWS2jIQM5z6-DJGfZyIdzt6wXcVR3l9Wl6Xb-lO096v1vP431uqK9S49IPu49JeAuWsVHsQlrEpcKmix1gph5UOR1V3d1uWo54hujQwefUo9EHzhsJvDyGB5RKMfpl7dnbyzSALo"/>
+</button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-24 pb-20 md:pb-12 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full flex flex-col gap-6">
+<!-- Header Section -->
+<div class="flex flex-col gap-2">
+<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-primary">Your Cart</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Review your items before proceeding to checkout.</p>
+</div>
+<!-- Cart Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Items List Column (Bento style cards) -->
+<div class="lg:col-span-8 flex flex-col gap-4">
+<!-- Cart Item 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 md:p-6 shadow-[0_4px_24px_rgba(0,109,119,0.08)] border border-outline-variant flex flex-col sm:flex-row gap-6 relative group transition-all duration-200 hover:shadow-[0_8px_32px_rgba(0,109,119,0.12)]">
+<!-- Item Image -->
+<div class="w-full sm:w-32 h-32 rounded-lg overflow-hidden bg-surface-container-low shrink-0">
+<img alt="Product Image" class="w-full h-full object-cover" data-alt="A beautifully crafted wooden dining chair with a minimalist design, sitting in a softly lit, modern showroom. The lighting highlights the natural grain of the wood. The overall aesthetic is calm, premium, and fits perfectly into a modern corporate UI with teal and warm wood accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo_krBfRG0x4ceNNMRl-cpZJJUgZQIZ-A-HGbl_UeDK7WzV1i1tPI6ewG2NRIHfHn56FDLkMBNNUSarqfPcfJCyI5l4gF8n3kvhMO_NjJZIWGxRXgSnDg9NXr2kU83mUsT4Bwz6AYsc2oixKuhgME904DdU7vJCVrhv-Cby70blpSjlCIlhCs0upimDFtKEg_xc8ujoxzdnetJAl2hgFOEizSrCFUPP7bxDeBhO0ejN2-K0HeZ1kkNHh7PS3pWRvZCEAVi8N7eQ30"/>
+</div>
+<!-- Item Details -->
+<div class="flex flex-col flex-grow justify-between">
+<div class="flex justify-between items-start gap-4">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface mb-1">Teakwood Minimalist Chair</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-2">Variant: Natural Wood finish</p>
+<p class="font-headline-md text-headline-md text-secondary">Rp 1.250.000</p>
+</div>
+<!-- Remove Button -->
+<button aria-label="Remove item" class="text-outline hover:text-error transition-colors p-2 rounded-full hover:bg-error-container shrink-0">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+<!-- Quantity Controls -->
+<div class="flex items-center gap-4 mt-4 sm:mt-0">
+<div class="flex items-center bg-surface-container border border-outline-variant rounded-full p-1">
+<button aria-label="Decrease quantity" class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-variant hover:text-primary transition-colors disabled:opacity-50">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<span class="w-8 text-center font-label-sm text-label-sm text-on-surface">2</span>
+<button aria-label="Increase quantity" class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">In stock</span>
+</div>
+</div>
+</div>
+<!-- Cart Item 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 md:p-6 shadow-[0_4px_24px_rgba(0,109,119,0.08)] border border-outline-variant flex flex-col sm:flex-row gap-6 relative group transition-all duration-200 hover:shadow-[0_8px_32px_rgba(0,109,119,0.12)]">
+<div class="w-full sm:w-32 h-32 rounded-lg overflow-hidden bg-surface-container-low shrink-0">
+<img alt="Product Image" class="w-full h-full object-cover" data-alt="A sleek, modern ceramic vase displaying dried decorative grass, resting on a clean white surface. The lighting is bright and diffuse, creating soft shadows. The visual style is elegant, minimalist, and perfectly complements a premium UI design characterized by deep teal and warm orange tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB72A4-_KdCn1DauPXsypdR3dF1lYjoZ9QyfEBZ5kDYYc8oX9H9xwsQuE8w6TuopRP0avork_BSICME1cIG2e7-P_QA2zlkUYRfCULOTfcmQRISIFsixjOLvCabLaQLGWAlvsLxEugYrrmTwOHEuL8op73Wl08WgynQmDahSRSByKVFaKkNXY9IEsrxAIMI4QxYKz3LRsLtcrNsMu4UNn4kPEboTpoSUuxPeG49Z7GSLBHZ8ROAXDALwvsuHzwdY6JNf0r35aavKB8"/>
+</div>
+<div class="flex flex-col flex-grow justify-between">
+<div class="flex justify-between items-start gap-4">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface mb-1">Ceramic Floor Vase</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-2">Variant: Matte White, Large</p>
+<p class="font-headline-md text-headline-md text-secondary">Rp 450.000</p>
+</div>
+<button aria-label="Remove item" class="text-outline hover:text-error transition-colors p-2 rounded-full hover:bg-error-container shrink-0">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+<div class="flex items-center gap-4 mt-4 sm:mt-0">
+<div class="flex items-center bg-surface-container border border-outline-variant rounded-full p-1">
+<button aria-label="Decrease quantity" class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-variant hover:text-primary transition-colors disabled:opacity-50">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<span class="w-8 text-center font-label-sm text-label-sm text-on-surface">1</span>
+<button aria-label="Increase quantity" class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Only 3 left</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Cart Summary Column (Sticky Glassmorphism card) -->
+<div class="lg:col-span-4 mt-6 lg:mt-0">
+<div class="sticky top-24 bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-6 shadow-[0_8px_32px_rgba(0,109,119,0.12)] border border-outline-variant flex flex-col gap-6">
+<h2 class="font-title-lg text-title-lg text-primary border-b border-surface-container-high pb-4">Cart Summary</h2>
+<div class="flex flex-col gap-3 font-body-md text-body-md text-on-surface">
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Subtotal (3 items)</span>
+<span class="font-semibold">Rp 2.950.000</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Estimated Shipping</span>
+<span>Calculated at checkout</span>
+</div>
+<div class="flex justify-between items-center text-tertiary">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">local_offer</span> Discount</span>
+<span>- Rp 0</span>
+</div>
+</div>
+<div class="border-t border-surface-container-high pt-4 flex justify-between items-center">
+<span class="font-title-lg text-title-lg text-on-surface">Total</span>
+<span class="font-headline-md text-headline-md text-primary">Rp 2.950.000</span>
+</div>
+<button class="w-full bg-primary text-on-primary font-title-lg text-title-lg py-4 rounded-xl shadow-md hover:shadow-lg hover:bg-primary-container hover:text-on-primary-container transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2 mt-2">
+                        Proceed to Checkout
+                        <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<div class="flex items-center justify-center gap-2 text-on-surface-variant font-label-sm text-label-sm mt-2">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Secure Checkout</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="lg:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-3 bg-surface z-50 rounded-t-xl border-t border-outline-variant shadow-[0_-4px_24px_rgba(0,109,119,0.08)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors p-2 rounded-lg active:bg-surface-variant scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined mb-1">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors p-2 rounded-lg active:bg-surface-variant scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined mb-1">storefront</span>
+<span class="font-label-sm text-label-sm">Shop</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-2 transition-colors scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined mb-1 fill">shopping_bag</span>
+<span class="font-label-sm text-label-sm font-semibold">Cart</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors p-2 rounded-lg active:bg-surface-variant scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined mb-1">person</span>
+<span class="font-label-sm text-label-sm">Account</span>
+</a>
+</nav>
+<script>
+        // Simple script to handle hover effects on mobile nav
+        document.querySelectorAll('nav.lg\\:hidden a').forEach(link => {
+            link.addEventListener('touchstart', () => {
+                link.classList.add('bg-surface-variant');
+            });
+            link.addEventListener('touchend', () => {
+                setTimeout(() => link.classList.remove('bg-surface-variant'), 150);
+            });
+        });
+    </script>
+</body></html>

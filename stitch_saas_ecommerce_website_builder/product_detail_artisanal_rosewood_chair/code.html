@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GotongCommerce - Artisanal Rosewood Chair</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config based on Style Guidance -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-highest": "#e0e3e8",
+                    "inverse-primary": "#82d3de",
+                    "surface-container-lowest": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "background": "#f7f9ff",
+                    "error": "#ba1a1a",
+                    "primary-fixed-dim": "#82d3de",
+                    "surface-dim": "#d7dadf",
+                    "on-primary-fixed-variant": "#004f56",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed": "#2f1400",
+                    "surface-container-high": "#e5e8ee",
+                    "on-surface-variant": "#3e494a",
+                    "on-secondary-container": "#783d01",
+                    "surface-tint": "#006972",
+                    "surface-container-low": "#f1f4f9",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "on-primary-container": "#9becf7",
+                    "inverse-on-surface": "#eef1f6",
+                    "primary-fixed": "#9ff0fb",
+                    "inverse-surface": "#2d3135",
+                    "on-tertiary-fixed": "#00201c",
+                    "primary": "#00535b",
+                    "outline-variant": "#bec8ca",
+                    "secondary-fixed-dim": "#ffb780",
+                    "on-secondary-fixed-variant": "#6f3800",
+                    "on-background": "#181c20",
+                    "on-tertiary-fixed-variant": "#005048",
+                    "on-primary-fixed": "#001f23",
+                    "on-surface": "#181c20",
+                    "tertiary-fixed-dim": "#6fd8c8",
+                    "surface-variant": "#e0e3e8",
+                    "surface-container": "#ebeef3",
+                    "tertiary": "#00554c",
+                    "tertiary-container": "#006f64",
+                    "on-error-container": "#93000a",
+                    "secondary-container": "#ffab69",
+                    "secondary-fixed": "#ffdcc4",
+                    "secondary": "#8e4e14",
+                    "on-error": "#ffffff",
+                    "surface": "#f7f9ff",
+                    "tertiary-fixed": "#8cf5e4",
+                    "surface-bright": "#f7f9ff",
+                    "on-tertiary-container": "#88f1e1",
+                    "outline": "#6f797a",
+                    "primary-container": "#006d77"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px",
+                    "2xl": "1rem",
+                    "3xl": "1.5rem"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "margin-desktop": "40px",
+                    "gutter": "24px",
+                    "container-max": "1280px",
+                    "margin-mobile": "16px"
+            },
+            "fontFamily": {
+                    "title-lg": ["Plus Jakarta Sans", "sans-serif"],
+                    "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+                    "display-lg-mobile": ["Plus Jakarta Sans", "sans-serif"],
+                    "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+                    "body-md": ["Plus Jakarta Sans", "sans-serif"],
+                    "label-sm": ["Inter", "sans-serif"],
+                    "display-lg": ["Plus Jakarta Sans", "sans-serif"]
+            },
+            "fontSize": {
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "display-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                    "display-lg": ["48px", {"lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            },
+            "boxShadow": {
+                'ambient': '0 8px 24px rgba(0, 109, 119, 0.08)',
+                'ambient-lg': '0 16px 40px rgba(0, 109, 119, 0.12)',
+                'ambient-sm': '0 4px 12px rgba(0, 109, 119, 0.05)',
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        /* Hide scrollbar for clean horizontal scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-lg text-body-lg antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-inverse-surface docked full-width top-0 z-40 border-b border-outline-variant dark:border-outline shadow-sm shadow-primary/5 flex justify-between items-center h-16 px-4 lg:pl-[304px] lg:pr-10 w-full fixed">
+<div class="flex items-center gap-4">
+<span class="lg:hidden font-display-lg text-title-lg font-bold text-primary dark:text-inverse-primary tracking-tight">GotongCommerce</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-full p-2 transition-all focus:ring-2 focus:ring-primary focus:ring-offset-2 flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-full p-2 transition-all focus:ring-2 focus:ring-primary focus:ring-offset-2 flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="chat_bubble">chat_bubble</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-full p-2 transition-all focus:ring-2 focus:ring-primary focus:ring-offset-2 flex items-center justify-center ml-2">
+<div class="w-8 h-8 rounded-full bg-surface-container-high overflow-hidden border border-outline-variant">
+<img alt="Merchant Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr-an8eeMEUIyZsWfXwC9MF_Gpxmo0qPMnEUptrx-x1KAFVIA_agTAY-PmnD2X-zHf-FEcx2RWPjgnxlXRwqNtaxfy2vPITeJHgAeDzZUdzyD18Z-uLrFKQdOySNsPhz-bLGXS8N3yjiQ14Vbsj4oGImm9S7goh1Z1t75MW-HSpn2Ge_1xnjjI5NagtFwAGX7ajY3M74zEWzOlwV1FHi_kigxkeHKYnZx8Fxt7KQl26lvGqvjkla3YKJXWEX5-YPM3cjD2m0BhBTk"/>
+</div>
+</button>
+</div>
+</header>
+<!-- SideNavBar (Desktop) -->
+<aside class="bg-surface-container-low dark:bg-inverse-surface w-[280px] h-screen fixed left-0 top-0 overflow-y-auto border-r border-outline-variant dark:border-outline hidden lg:flex flex-col py-6 px-4 gap-4 z-50">
+<div class="px-4 mb-8">
+<h1 class="font-display-lg text-title-lg font-bold text-primary dark:text-inverse-primary tracking-tight">GotongCommerce</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Enterprise Merchant</p>
+</div>
+<nav class="flex-1 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+<!-- Active State on Products -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-primary dark:text-inverse-primary font-bold border-r-4 border-primary dark:border-inverse-primary bg-primary-container/10 scale-[0.99] transition-transform duration-150" href="#">
+<span class="material-symbols-outlined fill" data-icon="inventory_2" data-weight="fill">inventory_2</span>
+<span class="font-body-md text-body-md">Products</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+<span class="font-body-md text-body-md">Orders</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-body-md text-body-md">Customers</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="font-body-md text-body-md">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-2 pt-4 border-t border-outline-variant">
+<button class="w-full bg-secondary text-on-secondary font-body-md text-body-md font-medium py-3 rounded-lg hover:bg-secondary/90 transition-colors shadow-ambient-sm mb-4">
+                Add New Product
+            </button>
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="font-body-md text-body-md">Help Center</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-error hover:bg-error-container/20 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-body-md text-body-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="lg:ml-[280px] pt-16 pb-24 lg:pb-12 min-h-screen bg-surface selection:bg-primary/20">
+<div class="max-w-container-max mx-auto px-margin-mobile lg:px-gutter py-8 lg:py-10">
+<!-- Breadcrumbs -->
+<nav class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-8">
+<a class="hover:text-primary transition-colors" href="#">Products</a>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Furniture</a>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-on-surface font-medium">Artisanal Rosewood Chair</span>
+</nav>
+<!-- Product Top Section -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+<!-- Image Gallery (Left, takes 7 cols on large screens) -->
+<div class="lg:col-span-7 flex flex-col gap-4">
+<div class="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-surface-container-lowest border border-outline-variant shadow-ambient relative group">
+<img alt="Product Main Image" class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" data-alt="A high-fidelity, studio-quality photograph of a single artisanal rosewood chair, showcasing a smooth natural wood finish and elegant, minimalist lines. The chair is positioned against a pristine, light-mode white background, illuminated by soft, ambient studio lighting that highlights the rich, warm tones and fine grain of the Indonesian rosewood. The chair features a comfortable seat upholstered in premium, textured light grey linen. The overall mood is sophisticated, calm, and tailored for an enterprise-grade digital commerce platform, emphasizing tactile quality and modern corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdmfhO8FVD1ir9ZqGNpzEtea6mV8Uegud4bMPWSecph86ftQngF1wbY5bMSqv0v_2BOHlDBLJntCbRTpbjTglKDYF05jM0VP6a8eILtnscqZQhsZyfptFZuLkhciUXG5_UmYXA0NugkZazEdrsBSaUiFMNM4AMaAKNWH_gswQozndCOD42-3-f6RRJ-sSzlcF0GJUui6V__h3BMWT-DK1wUFZvF-KhKXubiqRJmnLE5g0kaA9a6Z3TDY84yefBW367PslB79cRieE"/>
+<!-- Floating Badge -->
+<div class="absolute top-4 left-4 bg-surface-container-lowest/90 backdrop-blur-sm border border-outline-variant px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold uppercase tracking-wider">In Stock</span>
+</div>
+</div>
+<!-- Thumbnails -->
+<div class="grid grid-cols-4 gap-4">
+<button class="aspect-square rounded-xl overflow-hidden border-2 border-primary shadow-sm focus:outline-none">
+<img class="w-full h-full object-cover" data-alt="A high-fidelity, studio-quality thumbnail photograph of an artisanal rosewood chair in a modern, light-mode setting. Soft lighting emphasizes the natural wood finish and light grey linen upholstery. The composition is clean and focused on showcasing premium craftsmanship." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPAz86R51Glec0IBv60Z6Pq3zqQ89EhD0ZWhoJdMgNqfQ8P0u0nSD8Lw44QUp4X1qOzc3VCQWdpHg6QTRUc6OdVNRXBypeA11YXmDsXdFAspkNxrD0v3LoWO8cfyrtscWWcbBLrPv1dUjO2in5DGxcN99dRC19a9oJBz1e49dO3kfhMEg1cFXhzzIl5WBFZrWRxqzMQsCjJViSe1x9LFEMHPXSm8ibk7l9pLOMyDaeCrDnM9fJbzm3k6ZSArMhgl4rVzy5U9ZWqAU"/>
+</button>
+<button class="aspect-square rounded-xl overflow-hidden border border-outline-variant opacity-70 hover:opacity-100 hover:border-primary/50 transition-all focus:outline-none">
+<img class="w-full h-full object-cover" data-alt="A high-fidelity, close-up studio photograph focusing on the finely crafted armrest and joint details of an artisanal rosewood chair. The rich texture of the wood grain is highlighted by soft, natural-looking light in a minimalist white setting. The image communicates enterprise-level quality and precise joinery." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWNyhnnyYJsts5SCXb-PPu0PyYpFplEdrU4NAMNf8Jich9cVKi96PfJx-K3L_KRmSnj-sBxjJQRXXjCuhARkvy3VP8hFcSz5EYvoHRvUs7DD74zVrxKaFWjSINQMUWyox40yVx_IPWE7UUZptw3XPCzeLHIOqOFmx3FuiM6JK8Hds_OjQpfiFhGBD6kAw45wLbTMOywRlWwVierDvqOhFmsW7xIkq7bExK1mHsMpAyiZ4Jc5fC-vk6ZdY1NQRaMhZ65rejJ6LjxY4"/>
+</button>
+<button class="aspect-square rounded-xl overflow-hidden border border-outline-variant opacity-70 hover:opacity-100 hover:border-primary/50 transition-all focus:outline-none">
+<img class="w-full h-full object-cover" data-alt="A high-fidelity studio photograph showing the back view of an artisanal rosewood chair, emphasizing its ergonomic curve and elegant proportions. Set against a clean, light-mode background with soft ambient lighting, the warm tones of the wood contrast subtly with the premium linen seat. The mood is corporate, minimalist, and refined." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIHThCMP8M1JP4eA_g9PsmUrP0Jgr23wn-YofcyrESHcStauP0Yz9tv7dcxxpLn73b_ImhdIhpZte82VaDH4m-QGw6-2z0wPAW7p4pwGmVVSnBNTFcNL5xcRyRzLp2wwDpFqLzeUtKa0K7eRh016_Xt48zah5yy5pA3xpMTtqJH6rH7ookkn8K779541Mq_1VzHwbxb0aaHCqp2AIoNqEoZXtyh7sN9fIMqMrgK-Nt0i-1cnet8c1bRIjOH8vnE2C9tMvpcEQJwZs"/>
+</button>
+<button class="aspect-square rounded-xl overflow-hidden border border-outline-variant opacity-70 hover:opacity-100 hover:border-primary/50 transition-all focus:outline-none bg-surface-container-low flex items-center justify-center group relative">
+<img class="w-full h-full object-cover absolute inset-0 mix-blend-overlay opacity-40 group-hover:opacity-60 transition-opacity" data-alt="A high-fidelity lifestyle shot of an artisanal rosewood chair placed subtly in a modern, minimalist office or living space corner. Sunlight filters softly through a nearby window, highlighting the chair's natural finish and linen texture, reinforcing a sense of calm and high-end digital gotong royong design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzLobWaodPmycQnklXaOteFF2wWXpCiyeBaGsWxoYtsxL9cr8ZDo_y90gL_k5fPB-EfWUaWsUqssmqDd8rMBcFzW76wo0hgOM4t19HBbXvosup5JcI9IEXUUyptTyva4qMJZ6yckjgUuc7clz7_kUSD5gD95j0fy4vlJ2rZgcJbQ1g8FEwMNrUV-yasq9WQqlrF50-G_PA9gx2hB0dQLfi_J7pbXICMHL83EnlRka926wwaab0csxw5xb__y_PCMz5sP81sqHmwiM"/>
+<span class="material-symbols-outlined text-3xl text-on-surface-variant relative z-10 group-hover:scale-110 transition-transform">fullscreen</span>
+</button>
+</div>
+</div>
+<!-- Product Info & Actions (Right, takes 5 cols) -->
+<div class="lg:col-span-5 flex flex-col pt-2 lg:pt-0">
+<h1 class="font-display-lg-mobile lg:font-display-lg text-display-lg-mobile lg:text-display-lg text-on-surface mb-3">Artisanal Rosewood Chair</h1>
+<div class="flex items-baseline gap-4 mb-6">
+<span class="font-headline-md text-headline-md text-secondary font-bold">Rp 2.450.000</span>
+<span class="font-body-md text-body-md text-on-surface-variant line-through">Rp 3.100.000</span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-8 leading-relaxed">
+                        Handcrafted from sustainably sourced Indonesian rosewood, this chair exemplifies the spirit of Gotong Royong—bringing together expert local artisans to create a piece of enduring quality. Its minimalist profile and ergonomic design make it a perfect addition to modern workspaces or refined dining areas.
+                    </p>
+<div class="h-px w-full bg-outline-variant/50 mb-8"></div>
+<!-- Variants: Wood Finish -->
+<div class="mb-6">
+<div class="flex justify-between items-center mb-3">
+<label class="font-title-lg text-[16px] font-semibold text-on-surface">Wood Finish</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Natural</span>
+</div>
+<div class="flex gap-3">
+<button class="w-12 h-12 rounded-full border-2 border-primary p-0.5 focus:outline-none transition-transform active:scale-95">
+<span class="block w-full h-full rounded-full bg-[#8B5A2B] shadow-inner"></span>
+</button>
+<button class="w-12 h-12 rounded-full border border-outline-variant p-0.5 focus:outline-none hover:border-outline transition-all active:scale-95">
+<span class="block w-full h-full rounded-full bg-[#3E2723] shadow-inner"></span>
+</button>
+</div>
+</div>
+<!-- Variants: Upholstery -->
+<div class="mb-8">
+<div class="flex justify-between items-center mb-3">
+<label class="font-title-lg text-[16px] font-semibold text-on-surface">Upholstery</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Linen</span>
+</div>
+<div class="flex flex-wrap gap-3">
+<button class="px-6 py-2.5 rounded-lg border-2 border-primary bg-primary-container/10 font-body-md text-body-md font-medium text-primary transition-transform active:scale-95">
+                                Premium Linen
+                            </button>
+<button class="px-6 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-body-md text-body-md text-on-surface-variant hover:border-outline hover:bg-surface-container-low transition-all active:scale-95">
+                                Soft Velvet
+                            </button>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex flex-col sm:flex-row gap-4 mt-auto">
+<!-- Quantity -->
+<div class="flex items-center justify-between border border-outline-variant rounded-xl bg-surface-container-lowest px-4 py-1 sm:w-32 h-14 shadow-sm">
+<button class="text-on-surface-variant hover:text-primary transition-colors focus:outline-none p-1">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<span class="font-title-lg text-title-lg text-on-surface w-8 text-center">1</span>
+<button class="text-on-surface-variant hover:text-primary transition-colors focus:outline-none p-1">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<!-- Add to Cart -->
+<button class="flex-1 h-14 bg-primary text-on-primary font-title-lg text-[16px] font-semibold rounded-xl flex items-center justify-center gap-2 hover:bg-primary/90 hover:shadow-ambient-lg transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span>
+                            Add to Cart
+                        </button>
+</div>
+</div>
+</div>
+<!-- Detailed Specs Section (Bento Grid approach) -->
+<div class="mt-20">
+<div class="mb-8">
+<h2 class="font-headline-md text-headline-md text-on-surface">Product Specifications</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Detailed information to help you manage inventory and logistics.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Dimension Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-ambient-sm flex flex-col">
+<div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center text-primary mb-4">
+<span class="material-symbols-outlined">straighten</span>
+</div>
+<h3 class="font-title-lg text-[16px] text-on-surface mb-1">Dimensions</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex-1">Compact footprint suitable for standard shipping constraints.</p>
+<div class="mt-4 pt-4 border-t border-outline-variant/50">
+<div class="flex justify-between items-center py-1">
+<span class="font-body-md text-on-surface-variant">Width</span>
+<span class="font-body-md text-on-surface font-medium">45 cm</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="font-body-md text-on-surface-variant">Depth</span>
+<span class="font-body-md text-on-surface font-medium">50 cm</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="font-body-md text-on-surface-variant">Height</span>
+<span class="font-body-md text-on-surface font-medium">85 cm</span>
+</div>
+</div>
+</div>
+<!-- Material Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-ambient-sm flex flex-col">
+<div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary mb-4">
+<span class="material-symbols-outlined">forest</span>
+</div>
+<h3 class="font-title-lg text-[16px] text-on-surface mb-1">Materials</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex-1">Sustainably sourced and treated for tropical climates.</p>
+<div class="mt-4 pt-4 border-t border-outline-variant/50">
+<div class="flex flex-col gap-2">
+<div class="bg-surface-container-low px-3 py-2 rounded-lg border border-outline-variant/30 flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-[#8B5A2B]"></div>
+<span class="font-body-md text-on-surface font-medium">Solid Rosewood (Frame)</span>
+</div>
+<div class="bg-surface-container-low px-3 py-2 rounded-lg border border-outline-variant/30 flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-[#E5E5E5]"></div>
+<span class="font-body-md text-on-surface font-medium">High-Density Foam (Core)</span>
+</div>
+<div class="bg-surface-container-low px-3 py-2 rounded-lg border border-outline-variant/30 flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-surface-container-highest border border-outline-variant/50"></div>
+<span class="font-body-md text-on-surface font-medium">100% Cotton Linen (Cover)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Logistics Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-ambient-sm flex flex-col">
+<div class="w-10 h-10 rounded-full bg-tertiary-container/20 flex items-center justify-center text-tertiary mb-4">
+<span class="material-symbols-outlined">local_shipping</span>
+</div>
+<h3 class="font-title-lg text-[16px] text-on-surface mb-1">Logistics Info</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex-1">Pre-assembled and securely packaged for transit.</p>
+<div class="mt-4 pt-4 border-t border-outline-variant/50">
+<div class="flex justify-between items-center py-1">
+<span class="font-body-md text-on-surface-variant">Net Weight</span>
+<span class="font-body-md text-on-surface font-medium">8.5 kg</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="font-body-md text-on-surface-variant">Boxed Weight</span>
+<span class="font-body-md text-on-surface font-medium">10.2 kg</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="font-body-md text-on-surface-variant">SKU</span>
+<span class="font-label-sm font-mono bg-surface-container px-2 py-0.5 rounded text-on-surface-variant">ARC-NAT-LIN</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Related Products -->
+<div class="mt-24 mb-8">
+<div class="flex justify-between items-end mb-8">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Frequently Bought Together</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Enhance the aesthetic with these complementary items.</p>
+</div>
+<button class="hidden sm:flex text-primary font-label-sm text-label-sm font-bold items-center gap-1 hover:bg-primary-container/10 px-4 py-2 rounded-full transition-colors">
+                        View All Furniture
+                        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
+<!-- Related Item 1 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant hover:shadow-ambient transition-all duration-300">
+<div class="aspect-square bg-surface-container-low overflow-hidden relative p-4">
+<img class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A high-fidelity studio photograph of a solid rosewood dining table in a minimalist, light-mode setting. The warm wood tones are highlighted by soft lighting, perfectly complementing the artisanal aesthetic of an enterprise e-commerce platform. The design is modern, sleek, and corporate." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS1OQ9blgNXIVf0km-VStM0XB_sdsVWjbcnhNB93tcdO1EUgfyLIx8r3Gge6oV_Iz3vDFhDZr0oT6yY2jcAcDCe9CBdabB1EcqSMzqYoxPoVPxgM8X4_J5IiTQR7DSsqG4DoVlWk4l4LCjCZrMW4cYGrnptxALBLTiCSOAyejYGQThBY2c_DVOt-ZJt-KRVNhC4NxtBMk6G_-_Y-TXiCEbQPVt-mw9Xhddfm7TJOPxiPfPUSYLzIYB3X-TmzxwYxvpIaD_xl1fMqE"/>
+<button class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant shadow-sm flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-1">Tables</span>
+<h4 class="font-title-lg text-[14px] leading-tight text-on-surface mb-2 line-clamp-2 group-hover:text-primary transition-colors">Solid Rosewood Dining Table</h4>
+<span class="font-title-lg text-[16px] text-secondary font-bold mt-auto">Rp 8.500.000</span>
+</div>
+</div>
+<!-- Related Item 2 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant hover:shadow-ambient transition-all duration-300">
+<div class="aspect-square bg-surface-container-low overflow-hidden relative p-4">
+<img class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A studio-quality photograph of a minimalist ceramic vase on a light wood surface, set against a bright, airy background. The soft lighting emphasizes the matte texture of the vase, aligning with a modern, calm, digital gotong royong design system. A solitary dry branch adds a touch of organic elegance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-b8OHjz4T8oSyjpZkojldit1BgRBCJXLqQOpp4YWn6pa-lmtcJeRH2IWbkmbcUGk4vglJrbBXee4ZyFWReL4UmYp_QrImDFSZqYul50HJ5Q62LPVjG1Y8_PpdEKxJrIjV0LV4C1Y55shKUIkKIHadFU0jLMlO7O45-A5Sgh59KXk7BFVM6OHdEc_ui_umv_sdiRdlJ88thVmC9uR-qj-gcJgWmCVH7in2rRsC4ln8X0rI5SCUs-qSuduG_uJP4B1ejdTBh_WOmjU"/>
+<button class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant shadow-sm flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-1">Decor</span>
+<h4 class="font-title-lg text-[14px] leading-tight text-on-surface mb-2 line-clamp-2 group-hover:text-primary transition-colors">Minimalist Ceramic Vase</h4>
+<span class="font-title-lg text-[16px] text-secondary font-bold mt-auto">Rp 450.000</span>
+</div>
+</div>
+<!-- Related Item 3 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant hover:shadow-ambient transition-all duration-300">
+<div class="aspect-square bg-surface-container-low overflow-hidden relative p-4">
+<img class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A high-resolution product shot of a hand-woven rattan pendant light hanging against a clean white backdrop. Soft, ambient illumination reveals the intricate weaving patterns and natural materials. The aesthetic is warm, minimalist, and perfectly suited for a premium enterprise merchant catalog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVsZE8aZlGu8cnzxfGk26RCz0IXKU7-Rzjas8j4KO90-89yk7M-9x4rQCOrGNMIFL_k6SVAzgiOheDhJUXUfIxDOKP0fT2Y-gSrLxOH-60M3qWO5l9urOs4QIKl5kPTtfWaIrAONjTYQnPaQHwkf3Nekgcz7iBqBoY-6VHgmOxpJrOSpV9b1Nya5PhF9Xaob_EDUGcVuyjcPfB81qZyffNKcqFc3RLehagZZNw5RFUbr7_CHW0vYM6iWRZNotjOYPI0ms5Ky2-nyo"/>
+<button class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant shadow-sm flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-1">Lighting</span>
+<h4 class="font-title-lg text-[14px] leading-tight text-on-surface mb-2 line-clamp-2 group-hover:text-primary transition-colors">Woven Rattan Pendant</h4>
+<span class="font-title-lg text-[16px] text-secondary font-bold mt-auto">Rp 1.200.000</span>
+</div>
+</div>
+<!-- Related Item 4 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant hover:shadow-ambient transition-all duration-300">
+<div class="aspect-square bg-surface-container-low overflow-hidden relative p-4">
+<img class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A studio photograph of an artisanal rosewood chair featuring a dark walnut finish and dark grey velvet upholstery. The lighting is soft and ambient, highlighting the deep, rich tones of the wood and the plush texture of the velvet against a clean, light-mode background. The overall style is sophisticated and corporate." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRDctJncwkDB0kgFF197izTaaF8-OS9DU67-y3-WiWrgKAGczgAd8eWtEWcSGj0qria7iodi6dx8ARIRrFSYqWz5URqGY_6WCS-icxmb79UHVvKoNI9Zp-lSP2SKqVQJNpbffKL0H77Tl0pUWxRWHRRfOR-7le0Ksaift5hGdQnSdKPo2nIULOesszIMu4Xc7vOjxxFsc_t1bHbX3XrdMO441PxwwVi0k8VjIHj0ZPU8ZLl28e7gNJUgWbQHWWS_M63F8bG15_Pjg" style="filter: hue-rotate(20deg) brightness(0.9);"/>
+<button class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant shadow-sm flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-1">Furniture</span>
+<h4 class="font-title-lg text-[14px] leading-tight text-on-surface mb-2 line-clamp-2 group-hover:text-primary transition-colors">Rosewood Chair (Dark Walnut)</h4>
+<span class="font-title-lg text-[16px] text-secondary font-bold mt-auto">Rp 2.450.000</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile) -->
+<nav class="lg:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-3 pb-safe shadow-[0_-4px_16px_rgba(0,109,119,0.08)] bg-surface-container-lowest z-50 rounded-t-xl border-t border-outline-variant/30">
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high w-16 rounded-xl transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-sm text-[10px] mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high w-16 rounded-xl transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-sm text-[10px] mt-1">Orders</span>
+</a>
+<!-- Active State -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 scale-95 transition-transform w-20 shadow-sm" href="#">
+<span class="material-symbols-outlined fill" data-icon="box">box</span>
+<span class="font-label-sm text-[10px] mt-1 font-semibold">Products</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high w-16 rounded-xl transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-[10px] mt-1">Profile</span>
+</a>
+</nav>
+<script>
+        // Simple script to handle thumbnail gallery clicking
+        document.addEventListener('DOMContentLoaded', () => {
+            const mainImage = document.querySelector('img[alt="Product Main Image"]');
+            const thumbnails = document.querySelectorAll('.grid-cols-4 button:not(.bg-surface-container-low)');
+            
+            thumbnails.forEach(thumb => {
+                thumb.addEventListener('click', function() {
+                    // Reset all borders
+                    thumbnails.forEach(t => {
+                        t.classList.remove('border-2', 'border-primary', 'opacity-100');
+                        t.classList.add('border', 'border-outline-variant', 'opacity-70');
+                    });
+                    
+                    // Set active border
+                    this.classList.remove('border', 'border-outline-variant', 'opacity-70');
+                    this.classList.add('border-2', 'border-primary', 'opacity-100');
+                    
+                    // Update main image source (in a real app, you'd use higher res image)
+                    const thumbImg = this.querySelector('img');
+                    if(thumbImg && mainImage) {
+                        mainImage.src = thumbImg.src.replace('&w=400', '&w=2000');
+                    }
+                });
+            });
+        });
+    </script>
+</body></html>

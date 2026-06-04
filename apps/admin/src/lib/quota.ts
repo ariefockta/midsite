@@ -1,0 +1,63 @@
+// Quota & feature gating for merchant admin
+// Checks plan limits before allowing actions
+
+import { getPlanById, canAddProduct, canAddStaff, hasFeature, type PlanConfig } from "@midsite/shared/plans";
+
+const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+
+export interface TenantQuota {
+  planId: string;
+  plan: PlanConfig;
+  productCount: number;
+  staffCount: number;
+  canAddProduct: boolean;
+  canAddStaff: boolean;
+}
+
+/**
+ * Get the current plan and usage for a tenant.
+ * Returns plan config + current counts + whether actions are allowed.
+ */
+export async function getTenantQuota(tenantId: string): Promise<TenantQuota> {
+  // Fetch subscription to get plan_code
+  const subRes = await fetch(
+    `${POSTGREST_URL}/subscription?tenant_id=eq.${tenantId}&status=eq.active&select=plan_code&limit=1`,
+    { cache: "no-store" },
+  );
+  let planId = "starter";
+  if (subRes.ok) {
+    const subs = await subRes.json();
+    if (subs.length > 0 && subs[0].plan_code) {
+      // Map DB code to our plan ID (DB uses "free", we use "starter")
+      const code = subs[0].plan_code;
+      planId = code === "free" ? "starter" : code;
+    }
+  }
+
+  // Count products
+  const productRes = await fetch(
+    `${POSTGREST_URL}/product?tenant_id=eq.${tenantId}&select=id`,
+    { cache: "no-store" },
+  );
+  const productCount = productRes.ok ? (await productRes.json()).length : 0;
+
+  // Count staff (user_membership)
+  const staffRes = await fetch(
+    `${POSTGREST_URL}/user_membership?tenant_id=eq.${tenantId}&select=id`,
+    { cache: "no-store" },
+  );
+  const staffCount = staffRes.ok ? (await staffRes.json()).length : 1;
+
+  const plan = getPlanById(planId);
+
+  return {
+    planId,
+    plan,
+    productCount,
+    staffCount,
+    canAddProduct: canAddProduct(planId, productCount),
+    canAddStaff: canAddStaff(planId, staffCount),
+  };
+}
+
+export { hasFeature, getPlanById };

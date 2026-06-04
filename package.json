@@ -1,0 +1,29 @@
+{
+  "name": "midsite",
+  "version": "0.0.1",
+  "private": true,
+  "description": "SaaS Website Builder Ecommerce - multi-tenant platform untuk UMKM Indonesia",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:up": "docker compose -f docker/docker-compose.yml up -d",
+    "dev:down": "docker compose -f docker/docker-compose.yml down",
+    "dev:logs": "docker compose -f docker/docker-compose.yml logs -f",
+    "dev:storefront": "npm run dev --workspace=@midsite/storefront",
+    "dev:admin": "npm run dev --workspace=@midsite/admin",
+    "db:migrate": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/migrate.ps1",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "@types/node": "^22.9.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

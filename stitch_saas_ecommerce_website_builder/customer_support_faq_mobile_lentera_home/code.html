@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Customer Support - Lentera Home</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#6fd8c8",
+                        "on-tertiary-container": "#88f1e1",
+                        "inverse-surface": "#2d3135",
+                        "on-tertiary-fixed": "#00201c",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#82d3de",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#181c20",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#2f1400",
+                        "secondary-container": "#ffab69",
+                        "surface-bright": "#f7f9ff",
+                        "on-primary-fixed": "#001f23",
+                        "on-tertiary-fixed-variant": "#005048",
+                        "on-secondary-container": "#783d01",
+                        "outline-variant": "#bec8ca",
+                        "tertiary": "#00554c",
+                        "surface-dim": "#d7dadf",
+                        "on-surface-variant": "#3e494a",
+                        "on-primary-container": "#9becf7",
+                        "outline": "#6f797a",
+                        "inverse-primary": "#82d3de",
+                        "inverse-on-surface": "#eef1f6",
+                        "on-background": "#181c20",
+                        "surface-tint": "#006972",
+                        "on-primary-fixed-variant": "#004f56",
+                        "primary": "#00535b",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#ffdcc4",
+                        "secondary-fixed-dim": "#ffb780",
+                        "surface-container-highest": "#e0e3e8",
+                        "tertiary-fixed": "#8cf5e4",
+                        "error": "#ba1a1a",
+                        "background": "#f7f9ff",
+                        "tertiary-container": "#006f64",
+                        "primary-fixed": "#9ff0fb",
+                        "secondary": "#8e4e14",
+                        "primary-container": "#006d77",
+                        "surface-container-low": "#f1f4f9",
+                        "surface-container": "#ebeef3",
+                        "surface-variant": "#e0e3e8",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface": "#f7f9ff",
+                        "surface-container-high": "#e5e8ee",
+                        "on-secondary-fixed-variant": "#6f3800"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "margin-desktop": "40px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "label-sm": ["Inter"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background antialiased min-h-screen flex flex-col font-sans">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md shadow-sm h-16">
+<div class="flex justify-between items-center h-full px-margin-mobile">
+<!-- Brand Logo -->
+<div class="font-headline-md text-headline-md font-bold text-secondary">
+                Lentera Home
+            </div>
+<!-- Trailing Icons (Mobile simplified) -->
+<div class="flex items-center gap-4 text-primary">
+<button class="p-1 hover:bg-surface-container-high rounded-full transition-colors active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-24 pb-24 px-margin-mobile">
+<!-- Header & Search -->
+<div class="mb-8 text-center">
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-primary mb-2">How can we help?</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">Search for topics or browse categories below.</p>
+<div class="relative w-full max-w-md mx-auto">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-outline" data-icon="search">search</span>
+</div>
+<input class="w-full pl-12 pr-4 py-4 rounded-full border border-outline-variant bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-surface shadow-[0_4px_16px_rgba(0,109,119,0.05)] transition-all" placeholder="Search FAQ, orders, returns..." type="text"/>
+</div>
+</div>
+<!-- FAQ Categories (Stacked Cards) -->
+<div class="space-y-4 max-w-md mx-auto">
+<!-- Category Card 1 -->
+<button class="w-full flex items-center justify-between p-4 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-[0_4px_16px_rgba(0,109,119,0.04)] active:scale-[0.98] transition-transform text-left group">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary-container transition-colors">
+<span class="material-symbols-outlined icon-filled" data-icon="local_shipping" data-weight="fill">local_shipping</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Shipping &amp; Delivery</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Tracking, timeframes, and costs</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors" data-icon="chevron_right">chevron_right</span>
+</button>
+<!-- Category Card 2 -->
+<button class="w-full flex items-center justify-between p-4 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-[0_4px_16px_rgba(0,109,119,0.04)] active:scale-[0.98] transition-transform text-left group">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary-container transition-colors">
+<span class="material-symbols-outlined icon-filled" data-icon="assignment_return" data-weight="fill">assignment_return</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Returns &amp; Refunds</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Policies, process, and status</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors" data-icon="chevron_right">chevron_right</span>
+</button>
+<!-- Category Card 3 -->
+<button class="w-full flex items-center justify-between p-4 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-[0_4px_16px_rgba(0,109,119,0.04)] active:scale-[0.98] transition-transform text-left group">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary-container transition-colors">
+<span class="material-symbols-outlined icon-filled" data-icon="inventory_2" data-weight="fill">inventory_2</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Product &amp; Care</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Assembly, materials, and maintenance</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors" data-icon="chevron_right">chevron_right</span>
+</button>
+<!-- Category Card 4 -->
+<button class="w-full flex items-center justify-between p-4 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-[0_4px_16px_rgba(0,109,119,0.04)] active:scale-[0.98] transition-transform text-left group">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary-container transition-colors">
+<span class="material-symbols-outlined icon-filled" data-icon="person" data-weight="fill">person</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Account &amp; Orders</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Manage profile, history, and invoices</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Contact Support Section -->
+<div class="mt-12 max-w-md mx-auto">
+<h2 class="font-title-lg text-title-lg text-on-surface mb-4">Still need help?</h2>
+<div class="flex gap-4">
+<button class="flex-1 flex flex-col items-center justify-center p-4 bg-primary text-on-primary rounded-xl active:scale-95 transition-transform shadow-[0_4px_16px_rgba(0,109,119,0.15)]">
+<span class="material-symbols-outlined mb-2" data-icon="chat">chat</span>
+<span class="font-label-sm text-label-sm">Live Chat</span>
+</button>
+<button class="flex-1 flex flex-col items-center justify-center p-4 bg-surface-container-lowest text-primary border border-primary rounded-xl active:scale-95 transition-transform shadow-sm">
+<span class="material-symbols-outlined mb-2" data-icon="mail">mail</span>
+<span class="font-label-sm text-label-sm">Email Us</span>
+</button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full h-16 flex justify-around items-center px-4 bg-surface-container-lowest rounded-t-xl z-50 shadow-[0_-4px_16px_rgba(0,109,119,0.08)]">
+<!-- Tab 1: Shop -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-95 duration-100 rounded-full w-16 h-14">
+<span class="material-symbols-outlined mb-1" data-icon="storefront">storefront</span>
+<span class="font-label-sm text-label-sm">Shop</span>
+</button>
+<!-- Tab 2: Search -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-95 duration-100 rounded-full w-16 h-14">
+<span class="material-symbols-outlined mb-1" data-icon="search">search</span>
+<span class="font-label-sm text-label-sm">Search</span>
+</button>
+<!-- Tab 3: Orders -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-95 duration-100 rounded-full w-16 h-14">
+<span class="material-symbols-outlined mb-1" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-sm text-label-sm">Orders</span>
+</button>
+<!-- Tab 4: Profile (Active - as Support lives here semantically) -->
+<button class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1 active:bg-surface-container-high scale-95 duration-100 w-16 h-14">
+<span class="material-symbols-outlined icon-filled mb-1" data-icon="person" data-weight="fill">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</button>
+</nav>
+</body></html>

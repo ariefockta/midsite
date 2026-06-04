@@ -1,0 +1,11 @@
+# GotongCommerce Content Strategy
+
+## Marketing Landing Page (SaaS Home)
+- Headline: "Bangun Toko Online Premium Anda dalam Hitungan Menit."
+- Subheadline: "Platform e-commerce buatan Indonesia yang dirancang untuk skala global. Gotong Royong Digital untuk kemajuan UMKM."
+- Features: Visual Builder, Integrated Logistics, Deep Analytics, Mobile Optimized.
+- CTA: "Mulai Uji Coba Gratis"
+
+## Merchant Settings & Integrations
+- Sections: General Store Info, Domain Management, Payment Gateways (Midtrans, Xendit), Shipping Integrations (JNE, SiCepat), and API Access.
+- Goal: Central hub for all technical and operational configurations.

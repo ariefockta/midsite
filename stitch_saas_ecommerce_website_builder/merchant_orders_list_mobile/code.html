@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GotongCommerce - Orders</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#6fd8c8",
+                        "on-tertiary-container": "#88f1e1",
+                        "inverse-surface": "#2d3135",
+                        "on-tertiary-fixed": "#00201c",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#82d3de",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#181c20",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#2f1400",
+                        "secondary-container": "#ffab69",
+                        "surface-bright": "#f7f9ff",
+                        "on-primary-fixed": "#001f23",
+                        "on-tertiary-fixed-variant": "#005048",
+                        "on-secondary-container": "#783d01",
+                        "outline-variant": "#bec8ca",
+                        "tertiary": "#00554c",
+                        "surface-dim": "#d7dadf",
+                        "on-surface-variant": "#3e494a",
+                        "on-primary-container": "#9becf7",
+                        "outline": "#6f797a",
+                        "inverse-primary": "#82d3de",
+                        "inverse-on-surface": "#eef1f6",
+                        "on-background": "#181c20",
+                        "surface-tint": "#006972",
+                        "on-primary-fixed-variant": "#004f56",
+                        "primary": "#00535b",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#ffdcc4",
+                        "secondary-fixed-dim": "#ffb780",
+                        "surface-container-highest": "#e0e3e8",
+                        "tertiary-fixed": "#8cf5e4",
+                        "error": "#ba1a1a",
+                        "background": "#f7f9ff",
+                        "tertiary-container": "#006f64",
+                        "primary-fixed": "#9ff0fb",
+                        "secondary": "#8e4e14",
+                        "primary-container": "#006d77",
+                        "surface-container-low": "#f1f4f9",
+                        "surface-container": "#ebeef3",
+                        "surface-variant": "#e0e3e8",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface": "#f7f9ff",
+                        "surface-container-high": "#e5e8ee",
+                        "on-secondary-fixed-variant": "#6f3800"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "margin-desktop": "40px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "label-sm": ["Inter"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased min-h-screen">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-40 bg-surface border-b border-outline-variant shadow-sm shadow-primary/5 flex justify-between items-center h-16 px-4">
+<div class="flex items-center gap-3">
+<span class="lg:hidden font-display-lg-mobile text-title-lg font-bold text-primary">GotongCommerce</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-on-surface-variant hover:bg-surface-container rounded-full p-2 transition-all focus:ring-2 focus:ring-primary focus:ring-offset-2">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container rounded-full p-2 transition-all focus:ring-2 focus:ring-primary focus:ring-offset-2">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-20 pb-28 px-4 max-w-md mx-auto">
+<!-- Header & Actions -->
+<div class="mb-6">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-4">Orders</h1>
+<div class="flex gap-2">
+<div class="flex-1 relative">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline">search</span>
+<input class="w-full pl-10 pr-4 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow" placeholder="Search orders, customers..." type="text"/>
+</div>
+<button class="p-2.5 border border-outline-variant rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container transition-colors focus:ring-2 focus:ring-primary outline-none">
+<span class="material-symbols-outlined">filter_list</span>
+</button>
+</div>
+</div>
+<!-- Orders List -->
+<div class="flex flex-col gap-4">
+<!-- Order Card 1: Processed -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 shadow-[0_4px_16px_rgba(0,109,119,0.04)] active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h2 class="font-title-lg text-title-lg text-primary mb-1">#ORD-2394</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Today, 14:30</p>
+</div>
+<span class="px-2.5 py-1 bg-primary-container text-on-primary-container font-label-sm text-label-sm rounded-full">Processed</span>
+</div>
+<div class="border-t border-outline-variant/30 pt-3 flex justify-between items-end">
+<div>
+<p class="font-label-sm text-label-sm text-outline mb-0.5">Customer</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Budi Santoso</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-outline mb-0.5">Total</p>
+<p class="font-title-lg text-title-lg text-secondary">Rp 1.250.000</p>
+</div>
+</div>
+</article>
+<!-- Order Card 2: Pending -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 shadow-[0_4px_16px_rgba(0,109,119,0.04)] active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h2 class="font-title-lg text-title-lg text-primary mb-1">#ORD-2393</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Today, 10:15</p>
+</div>
+<span class="px-2.5 py-1 bg-surface-variant text-on-surface-variant font-label-sm text-label-sm rounded-full border border-outline-variant/50">Pending</span>
+</div>
+<div class="border-t border-outline-variant/30 pt-3 flex justify-between items-end">
+<div>
+<p class="font-label-sm text-label-sm text-outline mb-0.5">Customer</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Siti Aminah</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-outline mb-0.5">Total</p>
+<p class="font-title-lg text-title-lg text-secondary">Rp 450.000</p>
+</div>
+</div>
+</article>
+<!-- Order Card 3: Shipped -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 shadow-[0_4px_16px_rgba(0,109,119,0.04)] active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h2 class="font-title-lg text-title-lg text-primary mb-1">#ORD-2392</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Yesterday, 16:45</p>
+</div>
+<span class="px-2.5 py-1 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm rounded-full">Shipped</span>
+</div>
+<div class="border-t border-outline-variant/30 pt-3 flex justify-between items-end">
+<div>
+<p class="font-label-sm text-label-sm text-outline mb-0.5">Customer</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Toko Sumber Makmur</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-outline mb-0.5">Total</p>
+<p class="font-title-lg text-title-lg text-secondary">Rp 8.750.000</p>
+</div>
+</div>
+</article>
+<!-- Order Card 4: Cancelled -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 shadow-[0_4px_16px_rgba(0,109,119,0.04)] opacity-75 active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface-variant mb-1 line-through">#ORD-2391</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Oct 24, 09:00</p>
+</div>
+<span class="px-2.5 py-1 bg-error-container text-on-error-container font-label-sm text-label-sm rounded-full">Cancelled</span>
+</div>
+<div class="border-t border-outline-variant/30 pt-3 flex justify-between items-end">
+<div>
+<p class="font-label-sm text-label-sm text-outline mb-0.5">Customer</p>
+<p class="font-body-md text-body-md text-on-surface-variant font-medium">Guest User</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-outline mb-0.5">Total</p>
+<p class="font-title-lg text-title-lg text-on-surface-variant">Rp 125.000</p>
+</div>
+</div>
+</article>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 rounded-t-xl shadow-[0_-4px_16px_rgba(0,109,119,0.08)] bg-surface-container-lowest flex justify-around items-center px-4 py-3 pb-safe">
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high rounded-lg w-16" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm mt-1">Home</span>
+</a>
+<!-- Active Tab -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 scale-95 transition-transform active:bg-surface-container-high w-20" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">receipt_long</span>
+<span class="font-label-sm text-label-sm mt-1 font-bold">Orders</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high rounded-lg w-16" href="#">
+<span class="material-symbols-outlined">box</span>
+<span class="font-label-sm text-label-sm mt-1">Products</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high rounded-lg w-16" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

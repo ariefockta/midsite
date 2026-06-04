@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lentera Home - Mobile Storefront</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary": "#00535b",
+                      "secondary-fixed": "#ffdcc4",
+                      "on-background": "#181c20",
+                      "outline-variant": "#bec8ca",
+                      "on-secondary-fixed-variant": "#6f3800",
+                      "outline": "#6f797a",
+                      "on-tertiary-fixed-variant": "#005048",
+                      "surface": "#f7f9ff",
+                      "secondary-container": "#ffab69",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-variant": "#e0e3e8",
+                      "error": "#ba1a1a",
+                      "on-primary-fixed-variant": "#004f56",
+                      "surface-container-low": "#f1f4f9",
+                      "secondary-fixed-dim": "#ffb780",
+                      "secondary": "#8e4e14",
+                      "primary-fixed": "#9ff0fb",
+                      "surface-container-high": "#e5e8ee",
+                      "on-surface": "#181c20",
+                      "on-tertiary-fixed": "#00201c",
+                      "on-tertiary": "#ffffff",
+                      "inverse-primary": "#82d3de",
+                      "primary-container": "#006d77",
+                      "inverse-on-surface": "#eef1f6",
+                      "surface-container-highest": "#e0e3e8",
+                      "background": "#f7f9ff",
+                      "surface-bright": "#f7f9ff",
+                      "tertiary-fixed-dim": "#6fd8c8",
+                      "on-secondary-fixed": "#2f1400",
+                      "surface-container": "#ebeef3",
+                      "on-primary-fixed": "#001f23",
+                      "surface-tint": "#006972",
+                      "on-error-container": "#93000a",
+                      "tertiary-fixed": "#8cf5e4",
+                      "primary-fixed-dim": "#82d3de",
+                      "on-secondary": "#ffffff",
+                      "surface-dim": "#d7dadf",
+                      "tertiary": "#00554c",
+                      "on-surface-variant": "#3e494a",
+                      "on-secondary-container": "#783d01",
+                      "on-primary-container": "#9becf7",
+                      "on-tertiary-container": "#88f1e1",
+                      "inverse-surface": "#2d3135",
+                      "tertiary-container": "#006f64",
+                      "on-primary": "#ffffff",
+                      "on-error": "#ffffff",
+                      "error-container": "#ffdad6"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "unit": "4px",
+                      "margin-desktop": "40px",
+                      "container-max": "1280px",
+                      "gutter": "24px",
+                      "margin-mobile": "16px"
+              },
+              "fontFamily": {
+                      "display-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "display-lg-mobile": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "body-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "title-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Plus Jakarta Sans"
+                      ]
+              },
+              "fontSize": {
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "60px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-lg-mobile": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "title-lg": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+        }
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="antialiased flex flex-col min-h-screen pb-[80px] lg:pb-0">
+<!-- Top App Bar (Mobile & Desktop) -->
+<header class="bg-surface dark:bg-inverse-surface text-primary dark:text-inverse-primary docked full-width top-0 z-40 border-b border-outline-variant dark:border-outline shadow-sm shadow-primary/5 flex justify-between items-center h-16 px-4 lg:pl-[304px] lg:pr-10 w-full sticky">
+<!-- Mobile Menu & Brand -->
+<div class="flex items-center gap-4 lg:hidden">
+<button aria-label="Menu" class="hover:bg-surface-container dark:hover:bg-surface-variant rounded-full p-2 transition-all focus:ring-2 focus:ring-primary focus:ring-offset-2">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="font-display-lg text-title-lg font-bold text-primary dark:text-inverse-primary">Lentera Home</div>
+</div>
+<!-- Desktop Search (Placeholder for structure) -->
+<div class="hidden lg:flex flex-1 max-w-md mx-4">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container-low border-none focus:ring-2 focus:ring-primary text-body-md font-body-md text-on-surface" placeholder="Search..." type="text"/>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex items-center gap-2">
+<button aria-label="Search" class="lg:hidden hover:bg-surface-container dark:hover:bg-surface-variant rounded-full p-2 transition-all focus:ring-2 focus:ring-primary focus:ring-offset-2 text-on-surface-variant">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button aria-label="Shopping Cart" class="hover:bg-surface-container dark:hover:bg-surface-variant rounded-full p-2 transition-all focus:ring-2 focus:ring-primary focus:ring-offset-2 text-on-surface-variant">
+<span class="material-symbols-outlined">shopping_cart</span>
+</button>
+<div class="hidden sm:flex items-center gap-1 text-label-sm font-label-sm font-medium px-2 py-1 rounded-full border border-outline-variant cursor-pointer hover:bg-surface-container transition-colors">
+<span>ID</span><span class="text-outline">/</span><span class="text-outline">EN</span>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 w-full max-w-[container-max] mx-auto">
+<!-- Hero Section -->
+<section class="relative w-full h-[530px] min-h-[400px] flex flex-col justify-end p-margin-mobile lg:p-margin-desktop overflow-hidden">
+<div class="absolute inset-0 z-0">
+<img alt="Hero Background" class="w-full h-full object-cover" data-alt="A modern, beautifully styled living room featuring a warm color palette with earthy tones. Sunlight streams through large windows, illuminating a minimalist wooden chair, a plush textured sofa, and a subtle potted plant. The aesthetic is clean, airy, and inviting, perfectly capturing the essence of modern tropical home decor with a focus on natural materials and soft teal accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyKwXhWPx18YL7V6URIfZjYywcY5Kk18zd26jX9srlDTvV1Z9qprQ-MztLnDQ5szq_IeTUHrKi-8fzxcpC4gAR93I8q6KKetuuc_nsR5SFuP4ZKOHmgztZuty0SNPhc5foZ7A_hkp7RWwgU0raX1tpJfNmG19Kx3m296Az3g529Za9bNjDYpR5XjR44HJ7ru4teXlC5k9KUNiBE570IVeMjUU_YOMYLuL_LeKURa97BqePVXcZmFOu1ZWU7nKJZ-YZgDYgpeYSAaQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+</div>
+<div class="relative z-10 flex flex-col items-start gap-4 text-white">
+<span class="bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-3 py-1 rounded-full uppercase tracking-wider">New Arrival</span>
+<h1 class="font-display-lg-mobile text-display-lg-mobile lg:font-display-lg lg:text-display-lg text-white max-w-sm">Elevate Your Living Space</h1>
+<p class="font-body-md text-body-md lg:font-body-lg lg:text-body-lg text-white/90 max-w-md">Discover our new collection of artisanal furniture and decor, crafted with the spirit of Gotong Royong.</p>
+<button class="bg-primary text-on-primary font-title-lg text-title-lg px-6 py-3 rounded-full hover:bg-primary-fixed hover:text-on-primary-fixed transition-colors shadow-lg">Shop Now</button>
+</div>
+</section>
+<!-- Categories -->
+<section class="py-12 px-margin-mobile lg:px-margin-desktop">
+<h2 class="font-headline-md text-headline-md text-primary mb-6">Explore by Category</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<!-- Category 1 -->
+<a class="group relative block aspect-square rounded-xl overflow-hidden bg-surface-container-low" href="#">
+<img alt="Furniture" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A close-up shot of an elegant, minimalist wooden bed frame with clean lines and soft white linen. The lighting is soft and natural, creating a serene and restful atmosphere. The wood has a warm, rich tone that contrasts beautifully with the crisp white sheets, emphasizing high-quality craftsmanship." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2CV8W_sXjDg1WgF_0OwFxtN59TKnVKd-jSFJn0I1kXyxnLxU3WrTxbaMoS93aEfMQj9z6pLRXhDgVsk98x1grXjFEczXkmlYlMq1Gu4RBax3d0PIoyFrGZOeERct3HD_LndeB9_9UdmIVc9PSroiwPjOSg69NMQtLTfanesRUpqhuAImWmvhZ3ckIt8T4B8Apbky_lpt7XEGE37x_BoTozrimhv89X7TmWLf0bxoL2zsstvwLekhkAgm6ALFro7iTpiosDPVRb0c"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors"></div>
+<div class="absolute bottom-0 left-0 p-4">
+<span class="font-title-lg text-title-lg text-white">Furniture</span>
+</div>
+</a>
+<!-- Category 2 -->
+<a class="group relative block aspect-square rounded-xl overflow-hidden bg-surface-container-low" href="#">
+<img alt="Ceramics" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A collection of beautifully crafted ceramic vases and bowls arranged on a rustic wooden table. The ceramics feature earthy glazes in subtle greens and browns. The natural light highlights the textures and handmade imperfections of the pieces, conveying a sense of authentic, artisanal homeware." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8ZfxHazmi9rikUgC7-4_jS2UVTb_HkKVQr_9MHqqxE5z6L53_a2qHh7iJV_ugLPNi18XNUnbAofar6A2HKjh48KlDd0hZnsJ3VXjYU6_o3HOnmghnUNA7b-kK_euDQjrxHBqbxNe0SkUhgEA8y5xpFWUniHmirDcvFPC2ZGv7jtaCDn1DfQ9VkCIY_OGbHA7Wn1__CE2Rip0dd67H7bcaXA7xSQRVRU4b6AMF1mvdKQSB5JZn0Gxq7Cpgxt9hhUarznvKNCCngps"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors"></div>
+<div class="absolute bottom-0 left-0 p-4">
+<span class="font-title-lg text-title-lg text-white">Ceramics</span>
+</div>
+</a>
+<!-- Category 3 -->
+<a class="group relative block aspect-square rounded-xl overflow-hidden bg-surface-container-low" href="#">
+<img alt="Textiles" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A close-up detail shot of rich, textured fabrics layered neatly. The textiles feature subtle, traditional Indonesian ikat patterns in muted, modern tones of teal, cream, and terracotta. The soft lighting emphasizes the woven quality and luxurious feel of the materials." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCar28Ow1ZI8AaJszgHS6Px0kppLGlM1b1OqH6tZcX6cMU_dvy60um1IwCgIFdi7G1yMEfzTJX4ZlL1e_qMb-Asvf6GWBlNuQmu1RAT24LRGooVViAKsBXHnfNaKZREIVgOR9eGI0y0CvQXy1HDHYx_-GwqR5PMth8Dn7UNdm30OOAQeMAOsDoo3clNpIItE-ZXvnyqWwv-uK2e3OqXh2b5HLj8y-LyrcZBSuIPcxLFKf3Rbu_1ZYLBMVPCiGXkouWbLjqoaNR9ia8"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors"></div>
+<div class="absolute bottom-0 left-0 p-4">
+<span class="font-title-lg text-title-lg text-white">Textiles</span>
+</div>
+</a>
+<!-- Category 4 -->
+<a class="group relative block aspect-square rounded-xl overflow-hidden bg-surface-container-low" href="#">
+<img alt="Lighting" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A stylish, modern pendant light hanging in a minimalist space. The lamp features a sleek, matte finish with warm light spilling out, illuminating a subtle textured wall behind it. The design is contemporary yet cozy, perfectly fitting a sophisticated interior aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBf6PDajlQrfGoK_9ny2gzclS17IONlcLdqXL4AWGaYZHMDWn_JuSShgIWG2QVwZgwAj-uD6Lj2zWReJzTZ1BcHzlkRtrb-nCXo1OoeQt9Uup7OLPGAd0dt_4VfpcFr0akZok-LibtDHBQch9O37JW-35EOmv2zhmB91qI4aY9AqagGR3W7WPEcIndzM0cQ8HtuVizLc5pYYwzck4-x9CYmzy7g3VfSq3q3RxeU9nFv51aQ85g13XjIh88yO95Svu7QR05NQ_hyzVk"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors"></div>
+<div class="absolute bottom-0 left-0 p-4">
+<span class="font-title-lg text-title-lg text-white">Lighting</span>
+</div>
+</a>
+</div>
+</section>
+<!-- Best Sellers -->
+<section class="py-8 px-margin-mobile lg:px-margin-desktop bg-surface-container-lowest">
+<div class="flex justify-between items-center mb-6">
+<h2 class="font-headline-md text-headline-md text-primary">Best Sellers</h2>
+<a class="font-body-md text-body-md text-primary hover:text-primary-container transition-colors" href="#">View All</a>
+</div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+<!-- Product 1 -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-sm shadow-primary/5 overflow-hidden flex flex-col group">
+<div class="relative aspect-[4/5] bg-surface-container-low overflow-hidden">
+<img alt="Artisanal Rosewood Chair" class="w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A beautifully crafted artisanal rosewood chair with a woven rattan seat, standing alone against a clean, light-colored background. The wood grain is rich and detailed, highlighting the premium quality and traditional craftsmanship. The lighting is soft and even, showcasing the chair's elegant curves." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA__fIYXb-nwykAvWrM6LfRvFdiHsMJVS0irepamXRBkrNOpWlEWpgOL7C-1V3l7VZnQ-ooT--DFmj1QLunmPXmzro96CnUjhWKQDE5fGDcSpdaSIEyd1tzlCbkn8xE_kcch1obSZ-Xf--G-vSLJr0KUf9FcB0ZwFXEyIJcuGb-yVehTAZJySMYZxWoz7MG8vhAhauW2tekgC3ufom9auNCWdnEL7VwP-8IMKGj32euH2HzIihuHTPgAWZQksJmMjhcJ62etAcOf_w"/>
+<button aria-label="Add to favorites" class="absolute top-3 right-3 p-2 bg-surface/80 backdrop-blur-sm rounded-full text-on-surface-variant hover:text-error transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">favorite</span>
+</button>
+</div>
+<div class="p-4 flex flex-col gap-2 flex-1">
+<h3 class="font-title-lg text-title-lg text-on-surface line-clamp-1">Artisanal Rosewood Chair</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-1 text-sm">Solid wood &amp; rattan</p>
+<div class="mt-auto pt-2 flex items-center justify-between">
+<span class="font-title-lg text-title-lg text-secondary">Rp 1.250.000</span>
+</div>
+</div>
+</div>
+<!-- Product 2 -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-sm shadow-primary/5 overflow-hidden flex flex-col group">
+<div class="relative aspect-[4/5] bg-surface-container-low overflow-hidden">
+<img alt="Ceramic V60 Dripper" class="w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A stylish ceramic V60 coffee dripper sitting on a matching mug, placed on a wooden countertop. The ceramic has a smooth, speckled matte finish in a subtle earthy tone. The scene feels cozy and morning-ready, with soft, natural lighting creating a comforting atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvD5wnbGzyl8YcRyPyJUkzbYFgAkr4F87lYhd1Yn0ZmyoHpWDYBlOjAvM1LjZI4Ilg1cTG3FiqgOiJA-8t-bydCiaD1WQFJhMAtXPq_C8yfhfDAWQ6h8TPe2wUEkYROVq5lhusg9I3W8Ov7M-S7fGqFO5q26nSbp3sCb6OVNbZ-gSQhFsVCD5BcugV_baNEYkBxYkahMP8rbz8o3yZkLn95Vz2LrUNq2WfQejSphX5QyC55BBdeLUHQXQBk7yMagYnhXS_FyVmzRA"/>
+<button aria-label="Add to favorites" class="absolute top-3 right-3 p-2 bg-surface/80 backdrop-blur-sm rounded-full text-on-surface-variant hover:text-error transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">favorite</span>
+</button>
+</div>
+<div class="p-4 flex flex-col gap-2 flex-1">
+<h3 class="font-title-lg text-title-lg text-on-surface line-clamp-1">Ceramic V60 Dripper</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-1 text-sm">Handmade pottery</p>
+<div class="mt-auto pt-2 flex items-center justify-between">
+<span class="font-title-lg text-title-lg text-secondary">Rp 245.000</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar (Mobile Only) -->
+<nav class="lg:hidden fixed bottom-0 w-full z-50 rounded-t-xl shadow-[0_-4px_16px_rgba(0,109,119,0.08)] bg-surface-container-lowest flex justify-around items-center px-4 py-3 pb-safe">
+<!-- Active Tab: Home -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 active:bg-surface-container-high scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm mt-1">Home</span>
+</a>
+<!-- Inactive Tabs -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-sm text-label-sm mt-1">Orders</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">box</span>
+<span class="font-label-sm text-label-sm mt-1">Products</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm mt-1">Profile</span>
+</a>
+</nav>
+<script>
+        // Simple script to handle accordion toggles if needed in the future, 
+        // though typically handled by state in a real framework.
+    </script>
+</body></html>

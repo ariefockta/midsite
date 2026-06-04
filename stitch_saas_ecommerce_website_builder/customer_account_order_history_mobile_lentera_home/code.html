@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Customer Account &amp; Order History</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#6fd8c8",
+                        "on-tertiary-container": "#88f1e1",
+                        "inverse-surface": "#2d3135",
+                        "on-tertiary-fixed": "#00201c",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#82d3de",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#181c20",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#2f1400",
+                        "secondary-container": "#ffab69",
+                        "surface-bright": "#f7f9ff",
+                        "on-primary-fixed": "#001f23",
+                        "on-tertiary-fixed-variant": "#005048",
+                        "on-secondary-container": "#783d01",
+                        "outline-variant": "#bec8ca",
+                        "tertiary": "#00554c",
+                        "surface-dim": "#d7dadf",
+                        "on-surface-variant": "#3e494a",
+                        "on-primary-container": "#9becf7",
+                        "outline": "#6f797a",
+                        "inverse-primary": "#82d3de",
+                        "inverse-on-surface": "#eef1f6",
+                        "on-background": "#181c20",
+                        "surface-tint": "#006972",
+                        "on-primary-fixed-variant": "#004f56",
+                        "primary": "#00535b",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#ffdcc4",
+                        "secondary-fixed-dim": "#ffb780",
+                        "surface-container-highest": "#e0e3e8",
+                        "tertiary-fixed": "#8cf5e4",
+                        "error": "#ba1a1a",
+                        "background": "#f7f9ff",
+                        "tertiary-container": "#006f64",
+                        "primary-fixed": "#9ff0fb",
+                        "secondary": "#8e4e14",
+                        "primary-container": "#006d77",
+                        "surface-container-low": "#f1f4f9",
+                        "surface-container": "#ebeef3",
+                        "surface-variant": "#e0e3e8",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface": "#f7f9ff",
+                        "surface-container-high": "#e5e8ee",
+                        "on-secondary-fixed-variant": "#6f3800"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "margin-desktop": "40px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "label-sm": ["Inter"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-label-sm { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col pb-20 md:pb-0">
+<!-- TopNav (Desktop only in this context, but generating based on instructions) -->
+<nav class="hidden md:flex bg-surface/80 backdrop-blur-md shadow-sm fixed top-0 w-full z-50 justify-between items-center h-16 px-margin-desktop max-w-container-max mx-auto border-b-0">
+<div class="flex items-center gap-8">
+<div class="font-headline-md text-headline-md font-bold text-secondary">Lentera Home</div>
+<div class="flex gap-6">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-lg text-body-lg cursor-pointer" href="#">Furniture</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-lg text-body-lg cursor-pointer" href="#">Decor</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-lg text-body-lg cursor-pointer" href="#">Lighting</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-lg text-body-lg cursor-pointer" href="#">New Arrivals</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-lg text-body-lg cursor-pointer" href="#">Support</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors active:scale-95"><span class="material-symbols-outlined" data-icon="search">search</span></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors active:scale-95"><span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors active:scale-95"><span class="material-symbols-outlined" data-icon="favorite">favorite</span></button>
+<button class="text-primary font-bold border-b-2 border-primary pb-1 active:scale-95"><span class="material-symbols-outlined" data-icon="account_circle">account_circle</span></button>
+</div>
+</nav>
+<!-- Mobile Header (Minimalist) -->
+<header class="md:hidden flex items-center justify-between px-margin-mobile py-4 bg-surface sticky top-0 z-40">
+<h1 class="font-title-lg text-title-lg text-on-surface">Profile</h1>
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</header>
+<main class="flex-1 w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop md:pt-24 pb-8 flex flex-col gap-6">
+<!-- User Profile Summary (Bento Grid Style) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="md:col-span-2 bg-surface-container-lowest rounded-xl p-6 shadow-[0_-4px_16px_rgba(0,109,119,0.08)] border border-outline-variant/30 flex items-center gap-6 relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-br from-primary-container/10 to-transparent pointer-events-none"></div>
+<div class="w-20 h-20 rounded-full bg-surface-container-highest overflow-hidden border-2 border-surface shrink-0 z-10">
+<img alt="User Avatar" class="w-full h-full object-cover" data-alt="A close-up portrait of a young professional in a softly lit, modern indoor setting. The lighting is warm and natural, creating a welcoming and approachable mood. The color palette leans towards neutral tones with subtle hints of deep teal in the background to match the GotongCommerce minimalist corporate aesthetic. The image is crisp, high-resolution, and styled like a modern professional headshot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxHwZc9FtTvs4j2ddya8gO-HSSsdKoFe-iHE1VB-V34Y21L8ga7AZuKbdyvyJCqCCVsgWE-XSChFNeHvwD7Ab2p71580xAbsf74ZeaLPzJwwBwoPLsa_MFSu5SU_SRpB5L0O4US1uF5oE6Q2oKY2fNTkjDqvRHatDZxbG8SGEMUVjEufc6aQmCWEVOovPbcP6So7NOj9e4ORQLnlujh5uT3FxCCLSba80K-zB24rA6tWdd_g3h6hCPHhQpy4bFMzqaHyaAkxazxTM"/>
+</div>
+<div class="z-10">
+<h2 class="font-headline-md text-headline-md text-on-surface">Maya Sari</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">maya.sari@example.com</p>
+<div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/20 text-secondary border border-secondary-container">
+<span class="material-symbols-outlined text-[16px]" data-icon="star" data-weight="fill">star</span>
+<span class="font-label-sm text-label-sm font-semibold">Gold Member</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0_-4px_16px_rgba(0,109,119,0.08)] border border-outline-variant/30 flex flex-col justify-center">
+<div class="flex items-center justify-between mb-4">
+<span class="font-body-md text-body-md text-on-surface-variant">Store Credit</span>
+<span class="material-symbols-outlined text-primary" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+<div class="font-display-lg-mobile text-display-lg-mobile text-on-surface">Rp 450.000</div>
+<a class="mt-4 font-label-sm text-label-sm text-primary font-semibold hover:underline inline-flex items-center gap-1" href="#">
+                    View Wallet <span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</section>
+<!-- Order History Section -->
+<section class="mt-4">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-title-lg text-title-lg text-on-surface">Recent Orders</h3>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1">
+                    Filter <span class="material-symbols-outlined text-[18px]" data-icon="filter_list">filter_list</span>
+</button>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Order Card 1: In Transit -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-[0_-4px_16px_rgba(0,109,119,0.08)] border border-outline-variant/30 transition-transform active:scale-[0.98]">
+<div class="flex justify-between items-start mb-4 border-b border-outline-variant/20 pb-3">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mb-1">Order #LH-8472-A</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">12 Oct 2024</span>
+</div>
+<div class="px-2.5 py-1 rounded-md bg-secondary-container/20 text-on-secondary-container font-label-sm text-label-sm font-semibold flex items-center gap-1.5 border border-secondary-container/30">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse"></span>
+                            In Transit
+                        </div>
+</div>
+<div class="flex gap-4 mb-4">
+<div class="w-20 h-20 rounded-lg bg-surface-container-highest overflow-hidden shrink-0">
+<img alt="Product" class="w-full h-full object-cover" data-alt="A beautifully styled mid-century modern armchair in a minimalist living space. The chair is upholstered in a rich, textured cream fabric, contrasting nicely with a deep teal accent wall behind it. Soft, natural daylight streams in from a nearby window, creating a serene and premium aesthetic that fits the GotongCommerce light mode vibe. The image is clear, product-focused, and aspirational." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDh_sREolXX9tpRST3IN5-7QvW6nx3BdvhUptzPJEJu8mePa06Vxr4vb2_Nzmtbk1sSzA45g_Vt--TQ2Ol7BbhKC5va2SkJ5LoRtthd6aNDzoURvom9CSlhlatEnGGDUseB2WhPEbTt5ljHv2J3X8JHoRJyS5zqXPKqVcPzFZs5ICV7s5Fk3NsE4j8r350HwX9cdUYOySpkyxJR8UthNLw6tAxyQjIQCrC054GLZO5yhlsFrZPNgmXxf28q8NMpoVTBiJPc0ZL_jnE"/>
+</div>
+<div class="flex-1">
+<h4 class="font-body-lg text-body-lg text-on-surface line-clamp-1">Nara Lounge Chair</h4>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Qty: 1 • Ivory White</p>
+<p class="font-title-lg text-title-lg text-on-surface mt-2 font-semibold">Rp 3.200.000</p>
+</div>
+</div>
+<div class="flex gap-3 pt-3 border-t border-outline-variant/10">
+<button class="flex-1 bg-primary text-on-primary font-body-md text-body-md py-2.5 rounded-lg font-semibold shadow-sm active:bg-primary-fixed-variant transition-colors flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="local_shipping">local_shipping</span>
+                            Track Package
+                        </button>
+<button class="flex-1 bg-surface-container-low text-on-surface font-body-md text-body-md py-2.5 rounded-lg border border-outline-variant/50 font-medium active:bg-surface-container-high transition-colors">
+                            View Details
+                        </button>
+</div>
+</div>
+<!-- Order Card 2: Delivered -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-[0_-4px_16px_rgba(0,109,119,0.08)] border border-outline-variant/30 opacity-90 transition-transform active:scale-[0.98]">
+<div class="flex justify-between items-start mb-4 border-b border-outline-variant/20 pb-3">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mb-1">Order #LH-8109-B</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">28 Sep 2024</span>
+</div>
+<div class="px-2.5 py-1 rounded-md bg-tertiary-container/10 text-tertiary-container font-label-sm text-label-sm font-semibold flex items-center gap-1.5 border border-tertiary-container/20">
+<span class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
+                            Delivered
+                        </div>
+</div>
+<div class="flex gap-4 mb-4">
+<div class="w-20 h-20 rounded-lg bg-surface-container-highest overflow-hidden shrink-0">
+<img alt="Product" class="w-full h-full object-cover" data-alt="A sleek, minimalist table lamp resting on a light wooden nightstand. The lamp features a matte black finish with brass accents, standing out against a pristine white wall. The overall composition is clean, modern, and uncluttered, adhering strictly to a premium minimalist corporate design style. The lighting is soft and ambient, highlighting the product's textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjWKRrJFHJP-gj63-ofH3tso7cr3LeN0Z7wAMnhyAeyrrbq0JYgtDiNeWODLSVXz-zA2DsgWf3s2rFMbiiv6Iy4lr8bnwIwmD6Mvep6652WewTwQhtskUJIJvFikC9ysDZYt3qT4hSZqWhisQIXkXLAzPE2yK8itf2Id3fGwKtWpK9h4bq7rlRjSvHBHLyrAwPDf3oDiqvmfZHGa3hBQVlupnKc3QL5_gn-Dzhsg80NlVutaUXoByrmYfyRXeetZXjNiZeRVX7qpM"/>
+</div>
+<div class="flex-1">
+<h4 class="font-body-lg text-body-lg text-on-surface line-clamp-1">Lumina Table Lamp</h4>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Qty: 2 • Matte Black</p>
+<p class="font-title-lg text-title-lg text-on-surface mt-2 font-semibold">Rp 1.500.000</p>
+</div>
+</div>
+<div class="flex gap-3 pt-3 border-t border-outline-variant/10">
+<button class="flex-1 bg-surface-container-low text-on-surface font-body-md text-body-md py-2.5 rounded-lg border border-outline-variant/50 font-medium active:bg-surface-container-high transition-colors flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="rate_review">rate_review</span>
+                            Review
+                        </button>
+<button class="flex-1 bg-surface-container-low text-on-surface font-body-md text-body-md py-2.5 rounded-lg border border-outline-variant/50 font-medium active:bg-surface-container-high transition-colors">
+                            Buy Again
+                        </button>
+</div>
+</div>
+</div>
+<button class="w-full py-3 mt-4 text-primary font-body-md text-body-md font-semibold text-center border border-outline-variant/50 rounded-lg hover:bg-surface-container-low transition-colors">
+                View All Orders
+            </button>
+</section>
+<!-- Quick Settings Menu (Mobile friendly list) -->
+<section class="mt-2 bg-surface-container-lowest rounded-xl shadow-[0_-4px_16px_rgba(0,109,119,0.08)] border border-outline-variant/30 overflow-hidden">
+<div class="divide-y divide-outline-variant/20">
+<a class="flex items-center justify-between p-4 hover:bg-surface-container-low transition-colors" href="#">
+<div class="flex items-center gap-3 text-on-surface">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="location_on">location_on</span>
+<span class="font-body-md text-body-md font-medium">Saved Addresses</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</a>
+<a class="flex items-center justify-between p-4 hover:bg-surface-container-low transition-colors" href="#">
+<div class="flex items-center gap-3 text-on-surface">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="credit_card">credit_card</span>
+<span class="font-body-md text-body-md font-medium">Payment Methods</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</a>
+<a class="flex items-center justify-between p-4 hover:bg-surface-container-low transition-colors" href="#">
+<div class="flex items-center gap-3 text-on-surface">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="help_outline">help_outline</span>
+<span class="font-body-md text-body-md font-medium">Help &amp; Support</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</a>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile only) -->
+<nav class="md:hidden bg-surface-container-lowest fixed bottom-0 left-0 w-full rounded-t-xl z-50 shadow-[0_-4px_16px_rgba(0,109,119,0.08)] border-t-0 h-16 flex justify-around items-center px-4 pb-safe">
+<a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-95 duration-100 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="storefront">storefront</span>
+<span class="font-label-sm-mobile text-label-sm-mobile">Shop</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-95 duration-100 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="search">search</span>
+<span class="font-label-sm-mobile text-label-sm-mobile">Search</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-95 duration-100 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-sm-mobile text-label-sm-mobile">Orders</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="person" data-weight="fill">person</span>
+<span class="font-label-sm-mobile text-label-sm-mobile font-semibold">Profile</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* Midsite Design System — Tailwind v4 @theme format */
+@theme {
+  /* Colors */
+  --color-primary: #00535b;
+  --color-primary-container: #006d77;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #9becf7;
+  --color-inverse-primary: #82d3de;
+
+  --color-secondary: #8e4e14;
+  --color-secondary-container: #ffab69;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #783d01;
+
+  --color-tertiary: #00554c;
+  --color-tertiary-container: #006f64;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #88f1e1;
+
+  --color-surface: #f7f9ff;
+  --color-surface-dim: #d7dadf;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f1f4f9;
+  --color-surface-container: #ebeef3;
+  --color-surface-container-high: #e5e8ee;
+  --color-surface-container-highest: #e0e3e8;
+
+  --color-on-surface: #181c20;
+  --color-on-surface-variant: #3e494a;
+  --color-background: #f7f9ff;
+  --color-on-background: #181c20;
+
+  --color-outline: #6f797a;
+  --color-outline-variant: #bec8ca;
+
+  --color-inverse-surface: #2d3135;
+  --color-inverse-on-surface: #eef1f6;
+
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #93000a;
+
+  --color-surface-tint: #006972;
+
+  /* Font families */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Font sizes */
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 60px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 40px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.02em;
+  --text-label-sm--font-weight: 500;
+
+  /* Spacing */
+  --spacing-margin-mobile: 16px;
+  --spacing-margin-desktop: 40px;
+  --spacing-gutter: 24px;
+
+  /* Max width */
+  --container-max: 1280px;
+  --max-width-container: 1280px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 24px rgba(0, 109, 119, 0.04);
+  --shadow-card-hover: 0 8px 32px rgba(0, 109, 119, 0.08);
+  --shadow-hero: 0 8px 32px rgba(0, 109, 119, 0.08);
+  --shadow-nav: 0 4px 16px rgba(0, 109, 119, 0.03);
+  --shadow-btn-primary: 0 4px 16px rgba(0, 83, 91, 0.2);
+  --shadow-btn-primary-hover: 0 6px 20px rgba(0, 83, 91, 0.3);
+
+  /* Border radius */
+  --radius-2xl: 1rem;
+  --radius-xl: 0.75rem;
+  --radius-lg: 0.5rem;
+  --radius-full: 9999px;
+}
+
+/* Base styles */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+.material-symbols-outlined.fill {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}

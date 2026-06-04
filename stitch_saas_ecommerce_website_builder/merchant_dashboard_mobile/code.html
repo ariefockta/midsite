@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>GotongCommerce - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#9becf7",
+                        "surface-container-high": "#e5e8ee",
+                        "on-secondary-fixed-variant": "#6f3800",
+                        "on-primary-fixed": "#001f23",
+                        "on-secondary-container": "#783d01",
+                        "surface-container-low": "#f1f4f9",
+                        "inverse-primary": "#82d3de",
+                        "on-secondary-fixed": "#2f1400",
+                        "background": "#f7f9ff",
+                        "primary-fixed": "#9ff0fb",
+                        "outline": "#6f797a",
+                        "tertiary-fixed": "#8cf5e4",
+                        "on-surface-variant": "#3e494a",
+                        "secondary-fixed-dim": "#ffb780",
+                        "outline-variant": "#bec8ca",
+                        "on-background": "#181c20",
+                        "tertiary": "#00554c",
+                        "tertiary-container": "#006f64",
+                        "primary-fixed-dim": "#82d3de",
+                        "surface-tint": "#006972",
+                        "surface-container": "#ebeef3",
+                        "secondary": "#8e4e14",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "surface-variant": "#e0e3e8",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#181c20",
+                        "primary": "#00535b",
+                        "surface-container-highest": "#e0e3e8",
+                        "primary-container": "#006d77",
+                        "error-container": "#ffdad6",
+                        "inverse-on-surface": "#eef1f6",
+                        "tertiary-fixed-dim": "#6fd8c8",
+                        "secondary-fixed": "#ffdcc4",
+                        "inverse-surface": "#2d3135",
+                        "surface-bright": "#f7f9ff",
+                        "on-tertiary": "#ffffff",
+                        "surface-dim": "#d7dadf",
+                        "on-tertiary-fixed-variant": "#005048",
+                        "on-error": "#ffffff",
+                        "surface": "#f7f9ff",
+                        "on-tertiary-container": "#88f1e1",
+                        "error": "#ba1a1a",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#ffab69",
+                        "on-primary-fixed-variant": "#004f56",
+                        "on-tertiary-fixed": "#00201c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "unit": "4px",
+                        "margin-mobile": "16px",
+                        "container-max": "1280px",
+                        "margin-desktop": "40px"
+                    },
+                    "fontFamily": {
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "label-sm": ["Inter"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+        .shadow-ambient {
+            box-shadow: 0 4px 16px rgba(0, 109, 119, 0.08);
+        }
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar { display: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md antialiased pb-24">
+<!-- TopAppBar Mobile Wrapper -->
+<header class="bg-surface docked full-width top-0 z-40 flex justify-between items-center h-16 px-4 w-full shadow-sm shadow-primary/5 fixed">
+<div class="font-display-lg text-title-lg font-bold text-primary">GotongCommerce</div>
+<div class="flex items-center gap-2">
+<button class="hover:bg-surface-container rounded-full p-2 transition-all text-on-surface-variant focus:ring-2 ring-primary ring-offset-2">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="hover:bg-surface-container rounded-full p-2 transition-all text-on-surface-variant focus:ring-2 ring-primary ring-offset-2">
+<span class="material-symbols-outlined" data-icon="chat_bubble">chat_bubble</span>
+</button>
+<button class="hover:bg-surface-container rounded-full p-2 transition-all text-on-surface-variant focus:ring-2 ring-primary ring-offset-2">
+<img alt="Merchant Profile" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="A close up portrait of a young male professional wearing a light blue button down shirt, smiling gently at the camera. The background is a slightly blurred office setting with bright, natural lighting coming from a window off screen. The overall mood is approachable, modern, and corporate, fitting a professional profile image." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuQpXSnTonFVk8zAmT5oXs4Omguhh-synNLM4x5lp-P6u3AGtLSiS3s_PgN-3sPYzyUYUsvjrtJ3vbxxwcyoCo0nU28FO0oQykDe9k5ssJZgVHpI9TY8paQOy2q-L1Mcb49yU-TpwCyOKECWEeHXhxeBzvnj5XJrd5tbAdHMcwSvNmm_pDeIjfiQACmRGQKGqcC-5B8C3TaEReTTtBoltc57U8c4YqIHU1hP7Rp_wMssjlTqg2dRf_BjRcMdhYlDCxRShp6HCwoCo"/>
+</button>
+</div>
+</header>
+<main class="pt-20 px-margin-mobile flex flex-col gap-6">
+<!-- Quick Stats Bento Grid -->
+<section class="grid grid-cols-2 gap-4">
+<!-- Total Sales (Full Width) -->
+<div class="col-span-2 bg-surface-container-lowest rounded-xl p-4 shadow-ambient border border-outline-variant/30 relative overflow-hidden">
+<div class="flex justify-between items-start mb-2 relative z-10">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Total Sales</p>
+<h2 class="font-headline-md text-headline-md text-on-surface mt-1">Rp 12.450.000</h2>
+</div>
+<span class="bg-tertiary-container/10 text-tertiary-container font-label-sm text-label-sm px-2 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +14%
+                    </span>
+</div>
+<!-- Abstract Graph Placeholder -->
+<div class="h-16 w-full mt-2 relative z-10 flex items-end">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 100 30">
+<path d="M0,30 L0,20 Q10,25 20,15 T40,25 T60,10 T80,20 T100,5 L100,30 Z" fill="url(#salesGradient)" opacity="0.3"></path>
+<path d="M0,20 Q10,25 20,15 T40,25 T60,10 T80,20 T100,5" fill="none" stroke="#006d77" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<defs>
+<lineargradient id="salesGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#006d77" stop-opacity="1"></stop>
+<stop offset="100%" stop-color="#006d77" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+</div>
+<!-- Orders -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-ambient border border-outline-variant/30 flex flex-col gap-2">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+<p class="font-label-sm text-label-sm">Orders</p>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">142</h3>
+<p class="font-label-sm text-label-sm text-tertiary-container flex items-center"><span class="material-symbols-outlined text-[12px] mr-1">arrow_upward</span> 12 today</p>
+</div>
+<!-- Visitors -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-ambient border border-outline-variant/30 flex flex-col gap-2">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<p class="font-label-sm text-label-sm">Visitors</p>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">854</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center"><span class="material-symbols-outlined text-[12px] mr-1">remove</span> Stable</p>
+</div>
+</section>
+<!-- Recent Orders List -->
+<section>
+<div class="flex justify-between items-center mb-4">
+<h2 class="font-title-lg text-title-lg text-on-surface">Recent Orders</h2>
+<button class="font-label-sm text-label-sm text-primary hover:underline">View All</button>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Order Item 1 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-ambient border border-outline-variant/30 flex justify-between items-center">
+<div class="flex gap-3 items-center">
+<div class="w-10 h-10 bg-surface-container rounded-lg flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">inventory_2</span>
+</div>
+<div>
+<p class="font-body-md text-body-md font-semibold text-on-surface">#ORD-9012</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Budi Santoso • 2 items</p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1">
+<span class="font-body-md text-body-md text-on-surface">Rp 450.000</span>
+<span class="bg-tertiary-container/10 text-tertiary-container font-label-sm text-label-sm px-2 py-0.5 rounded text-[10px]">Processing</span>
+</div>
+</div>
+<!-- Order Item 2 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-ambient border border-outline-variant/30 flex justify-between items-center">
+<div class="flex gap-3 items-center">
+<div class="w-10 h-10 bg-surface-container rounded-lg flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">inventory_2</span>
+</div>
+<div>
+<p class="font-body-md text-body-md font-semibold text-on-surface">#ORD-9011</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Siti Aminah • 1 item</p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1">
+<span class="font-body-md text-body-md text-on-surface">Rp 120.000</span>
+<span class="bg-secondary-container/20 text-secondary font-label-sm text-label-sm px-2 py-0.5 rounded text-[10px]">Awaiting Payment</span>
+</div>
+</div>
+<!-- Order Item 3 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-ambient border border-outline-variant/30 flex justify-between items-center">
+<div class="flex gap-3 items-center">
+<div class="w-10 h-10 bg-surface-container rounded-lg flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">inventory_2</span>
+</div>
+<div>
+<p class="font-body-md text-body-md font-semibold text-on-surface">#ORD-9010</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Agus Pratama • 4 items</p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1">
+<span class="font-body-md text-body-md text-on-surface">Rp 890.000</span>
+<span class="bg-surface-variant text-on-surface-variant font-label-sm text-label-sm px-2 py-0.5 rounded text-[10px]">Completed</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Inventory Alerts -->
+<section class="mb-6">
+<h2 class="font-title-lg text-title-lg text-on-surface mb-4">Inventory Alerts</h2>
+<div class="bg-error-container/20 p-4 rounded-xl border border-error-container flex items-start gap-3">
+<span class="material-symbols-outlined text-error mt-0.5">warning</span>
+<div>
+<h4 class="font-body-md text-body-md font-semibold text-on-surface">Low Stock Items</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">2 products are running low on inventory. Restock soon to avoid missed sales.</p>
+<div class="mt-3 flex gap-2">
+<div class="bg-surface-container-lowest border border-outline-variant/50 rounded p-2 flex gap-2 items-center flex-1">
+<div class="w-8 h-8 bg-surface-container rounded flex items-center justify-center text-[10px] text-on-surface-variant">IMG</div>
+<div>
+<p class="font-label-sm text-label-sm font-semibold truncate w-20">Premium Beans</p>
+<p class="text-[10px] text-error font-medium">3 left</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant/50 rounded p-2 flex gap-2 items-center flex-1">
+<div class="w-8 h-8 bg-surface-container rounded flex items-center justify-center text-[10px] text-on-surface-variant">IMG</div>
+<div>
+<p class="font-label-sm text-label-sm font-semibold truncate w-20">Ceramic Mug</p>
+<p class="text-[10px] text-error font-medium">1 left</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="lg:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-3 pb-safe bg-surface-container-lowest shadow-[0_-4px_16px_rgba(0,109,119,0.08)] rounded-t-xl z-50">
+<!-- Home (Active) -->
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm mt-1">Home</span>
+</button>
+<!-- Orders (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high rounded-xl px-4 active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-sm text-label-sm mt-1">Orders</span>
+</button>
+<!-- Products (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high rounded-xl px-4 active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="box">box</span>
+<span class="font-label-sm text-label-sm mt-1">Products</span>
+</button>
+<!-- Profile (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant py-1 active:bg-surface-container-high rounded-xl px-4 active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-label-sm mt-1">Profile</span>
+</button>
+</nav>
+</body></html>

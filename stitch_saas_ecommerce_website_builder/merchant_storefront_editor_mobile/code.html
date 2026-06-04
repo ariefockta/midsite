@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mobile Storefront Editor - Lentera Home</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#6f3800",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f7f9ff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-dim": "#d7dadf",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#004f56",
+                        "on-primary-container": "#9becf7",
+                        "on-background": "#181c20",
+                        "tertiary-fixed": "#8cf5e4",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "inverse-on-surface": "#eef1f6",
+                        "primary": "#00535b",
+                        "background": "#f7f9ff",
+                        "surface-variant": "#e0e3e8",
+                        "outline-variant": "#bec8ca",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-fixed": "#00201c",
+                        "on-tertiary-fixed-variant": "#005048",
+                        "inverse-surface": "#2d3135",
+                        "on-surface-variant": "#3e494a",
+                        "outline": "#6f797a",
+                        "on-primary-fixed": "#001f23",
+                        "tertiary": "#00554c",
+                        "on-secondary-fixed": "#2f1400",
+                        "secondary-fixed-dim": "#ffb780",
+                        "surface-container": "#ebeef3",
+                        "on-surface": "#181c20",
+                        "secondary": "#8e4e14",
+                        "tertiary-container": "#006f64",
+                        "primary-fixed": "#9ff0fb",
+                        "secondary-container": "#ffab69",
+                        "primary-container": "#006d77",
+                        "on-tertiary-container": "#88f1e1",
+                        "secondary-fixed": "#ffdcc4",
+                        "surface-tint": "#006972",
+                        "tertiary-fixed-dim": "#6fd8c8",
+                        "surface-container-low": "#f1f4f9",
+                        "surface-container-high": "#e5e8ee",
+                        "on-tertiary": "#ffffff",
+                        "surface": "#f7f9ff",
+                        "on-secondary-container": "#783d01",
+                        "inverse-primary": "#82d3de",
+                        "surface-container-highest": "#e0e3e8",
+                        "on-error-container": "#93000a",
+                        "primary-fixed-dim": "#82d3de"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "40px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px",
+                        "unit": "4px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "label-sm": ["Inter"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .editor-canvas-bg {
+            background-color: #f7f9ff;
+            background-image: radial-gradient(#bec8ca 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        /* Custom scrollbar for mobile preview area */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bec8ca;
+            border-radius: 4px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased h-screen flex flex-col overflow-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Navigation / Editor Header -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant/30 flex justify-between items-center h-16 px-margin-mobile shadow-sm">
+<div class="flex items-center gap-3">
+<button aria-label="Close Editor" class="text-on-surface-variant p-1 -ml-1 rounded-full hover:bg-surface-container transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[24px]">close</span>
+</button>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-widest text-[10px]">Editing Storefront</span>
+<span class="font-title-lg text-title-lg font-bold text-primary truncate max-w-[120px]">Lentera Home</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button aria-label="Save Draft" class="text-on-surface-variant flex items-center justify-center p-2 rounded-full hover:bg-surface-container transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[20px]">save</span>
+</button>
+<button class="bg-primary text-on-primary font-label-sm text-label-sm px-4 py-2 rounded-full hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm active:scale-95 font-semibold">
+                Publish
+            </button>
+</div>
+</header>
+<!-- Main Canvas Area -->
+<main class="flex-1 mt-16 mb-[72px] overflow-y-auto editor-canvas-bg px-4 py-6 flex flex-col gap-6 relative">
+<!-- Editable Component Wrapper: Hero Section -->
+<div class="relative group outline outline-2 outline-dashed outline-transparent focus-within:outline-primary/50 transition-all rounded-xl">
+<!-- Edit Actions Overlay -->
+<div class="absolute -top-3 -right-2 flex gap-1 z-20 opacity-100 transition-opacity">
+<button class="bg-surface-container-lowest text-on-surface p-1.5 rounded-full shadow-[0_2px_8px_rgba(0,109,119,0.12)] border border-outline-variant/30 hover:bg-surface-container active:scale-95">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button class="bg-surface-container-lowest text-error p-1.5 rounded-full shadow-[0_2px_8px_rgba(0,109,119,0.12)] border border-outline-variant/30 hover:bg-error-container active:scale-95">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+<!-- Component Type Label -->
+<div class="absolute -top-3 left-2 z-20 bg-primary-container text-on-primary-container font-label-sm text-label-sm px-2 py-0.5 rounded shadow-sm text-[10px] font-bold tracking-wide">
+                HERO BANNER
+            </div>
+<!-- Actual Component Preview -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm border border-outline-variant/30 relative">
+<div class="h-56 bg-surface-container flex items-center justify-center relative">
+<img class="absolute inset-0 w-full h-full object-cover opacity-90" data-alt="A modern, minimalist living room setting bathed in soft, high-key natural light. The space features clean lines, white walls, and a sophisticated neutral color palette with subtle teal and warm wood accents. A sleek, contemporary sofa sits on a textured rug, conveying a sense of calm, premium interior design suitable for a high-end home decor brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNtSHuDz-YuJ3HXjtrrNA91gOp6feKKvTIwGWbR09h_u6bDchljs91g21kSVDQONWcYbwcnkueVHJGuUWX_sh6fLfEt7NxeBKArrWUp3XbKE15V36DkqMFPhX8pt6w7mZyFitrVGBfyaJXp-rlKotE5A6XHNMgBUBB5_2hhkXfI_1uC6eOpjeWTUfmgTjVdHkcq9z4RUZfUDKnM0jQvgUm318WI7oApdpyd5lFUmGqDsSLlE3MIl6PeZWVMEKz8KXG4lElv1N5c9s"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/60 to-transparent"></div>
+<div class="relative z-10 text-center px-6 mt-12 flex flex-col items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-surface-container-lowest font-bold drop-shadow-md">Modern Serenity</h2>
+<p class="font-body-md text-body-md text-surface-variant drop-shadow-md">Elevate your living space with our new collection.</p>
+<button class="mt-2 bg-surface-container-lowest text-primary font-label-sm text-label-sm px-4 py-1.5 rounded-full font-bold shadow-sm">Shop Now</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Add Insert Point -->
+<div class="flex justify-center -my-3 relative z-10 opacity-0 focus-within:opacity-100">
+<button class="bg-secondary text-on-secondary rounded-full p-1 shadow-sm border-2 border-surface hover:bg-secondary-container hover:text-on-secondary-container transition-colors">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<!-- Editable Component Wrapper: Product Grid -->
+<div class="relative group outline outline-2 outline-dashed outline-outline-variant/40 focus-within:outline-primary/50 transition-all rounded-xl p-4 bg-surface-container-lowest shadow-sm border border-outline-variant/20">
+<!-- Edit Actions Overlay -->
+<div class="absolute -top-3 -right-2 flex gap-1 z-20 opacity-100 transition-opacity">
+<button class="bg-surface-container-lowest text-on-surface p-1.5 rounded-full shadow-[0_2px_8px_rgba(0,109,119,0.12)] border border-outline-variant/30 hover:bg-surface-container active:scale-95">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button class="bg-surface-container-lowest text-primary p-1.5 rounded-full shadow-[0_2px_8px_rgba(0,109,119,0.12)] border border-outline-variant/30 hover:bg-primary-container active:scale-95">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+</button>
+<button class="bg-surface-container-lowest text-primary p-1.5 rounded-full shadow-[0_2px_8px_rgba(0,109,119,0.12)] border border-outline-variant/30 hover:bg-primary-container active:scale-95">
+<span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+</button>
+</div>
+<!-- Component Type Label -->
+<div class="absolute -top-3 left-2 z-20 bg-surface-variant text-on-surface-variant font-label-sm text-label-sm px-2 py-0.5 rounded shadow-sm text-[10px] font-bold tracking-wide border border-outline-variant/30">
+                PRODUCT GRID (2 COL)
+            </div>
+<!-- Actual Component Preview -->
+<div class="mt-2">
+<div class="flex justify-between items-end mb-4">
+<h3 class="font-title-lg text-title-lg text-on-surface font-semibold">Featured Decor</h3>
+<span class="font-label-sm text-label-sm text-primary">View All</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<!-- Product Card Mock 1 -->
+<div class="flex flex-col gap-2">
+<div class="aspect-square bg-surface-container rounded-lg overflow-hidden relative border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="A close-up studio shot of a beautifully crafted, minimalist ceramic vase in an off-white, matte finish. It sits on a smooth, light-colored wooden surface against a clean white background. The lighting is soft and directional, highlighting the subtle textures of the pottery and casting a gentle shadow, embodying a sophisticated, artisanal aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYZ7AawvjC8kGYB3Hkg5uqEXdEWs_rLAr8-Zy_4ZzawWexjAwYqaEmTaoz7f5gWa2ih_USxouMXFzY0jqWOLM4ZIi1xpnVsi-awzuNNmmVZFjmYKoFWPuR67LC0gyXmGtf9EkRwF_hzRbHNg9cQF1a9E6Tx1owhFgof05Z9nOmyH1STbv7Avy-_AW4AA9y5PJ1-fvGh-giwf-mKk_PLvMjmDAus7s5mlqtPLOL_Ec9InvyUSkTMXR-vnMjnLAQcaoWZcZ764YKgJU"/>
+</div>
+<div>
+<p class="font-body-md text-body-md text-on-surface truncate">Artisan Ceramic Vase</p>
+<p class="font-label-sm text-label-sm text-secondary font-bold">Rp 450.000</p>
+</div>
+</div>
+<!-- Product Card Mock 2 -->
+<div class="flex flex-col gap-2">
+<div class="aspect-square bg-surface-container rounded-lg overflow-hidden relative border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="A stylish, mid-century modern inspired lounge chair featuring a warm teak wood frame and deep teal upholstery. The chair is positioned at an angle in a bright, minimalist room with white walls and a light oak floor. The scene is brightly lit with natural light, emphasizing the rich textures of the wood and fabric." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0EtHL0HzaOAdHkKM0MzqQ9RlIeVgex3mJKaHuK_w2cSoJKDyNCF3xc7D2FOXZchgn8UGOxpexn8OzDaOGhN6TblZ3bEblnB2eLMoOxhYOU-OdMdF4AfFOkbKnsE69EcjVKkj8pE2jnaiEMMt4Uchp6v5s3WSRQiuTX7y3ZcGAYOq_09mZsJWE2c_QBsIqOwIBjwpnnurwOWAVNPIrb3pqIvWST4WxBH2JZgISDnSi3H1lWCCC784HamVGxp_X_p7jCs-lFEtbH7g"/>
+</div>
+<div>
+<p class="font-body-md text-body-md text-on-surface truncate">Teak Lounge Chair</p>
+<p class="font-label-sm text-label-sm text-secondary font-bold">Rp 2.500.000</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- End of Content marker -->
+<div class="flex flex-col items-center justify-center mt-6 mb-12 opacity-50">
+<div class="w-12 h-1 bg-outline-variant rounded-full mb-2"></div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">End of Storefront Canvas</p>
+</div>
+</main>
+<!-- Bottom Editor Tools Menu -->
+<div class="fixed bottom-0 w-full bg-surface-container-lowest border-t border-outline-variant/40 shadow-[0_-8px_24px_rgba(0,109,119,0.06)] z-50 px-4 py-3 pb-safe-area flex items-center justify-between gap-3">
+<!-- Sections Management Button (Active State Indicated) -->
+<button class="flex flex-col items-center justify-center gap-1 w-[72px] text-primary relative">
+<div class="bg-secondary-container/20 w-12 h-8 rounded-full flex items-center justify-center absolute -top-1 -z-10"></div>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">view_list</span>
+<span class="font-label-sm text-label-sm font-semibold text-[10px]">Sections</span>
+</button>
+<!-- Primary Add Component Action -->
+<button class="flex-1 bg-primary text-on-primary h-12 rounded-full flex items-center justify-center gap-2 shadow-sm hover:bg-primary-container hover:text-on-primary-container transition-all active:scale-95 border border-primary-fixed-dim/20">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span class="font-label-sm text-label-sm font-bold tracking-wide">Add Component</span>
+</button>
+<!-- Theme Settings Button -->
+<button class="flex flex-col items-center justify-center gap-1 w-[72px] text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">palette</span>
+<span class="font-label-sm text-label-sm font-medium text-[10px]">Theme</span>
+</button>
+</div>
+<!-- Safe Area Utility for newer iPhones (if needed via CSS later, structure exists) -->
+<style>
+        .pb-safe-area {
+            padding-bottom: env(safe-area-inset-bottom, 12px);
+        }
+    </style>
+</body></html>

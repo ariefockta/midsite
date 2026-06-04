@@ -1,0 +1,163 @@
+# Production Docker Compose
+# Usage: docker compose -f docker/docker-compose.prod.yml up -d
+#
+# Prerequisites:
+# 1. Copy .env.production to .env and fill in real values
+# 2. Set up DNS (A record + wildcard) pointing to your server
+# 3. Run certbot for SSL (see deploy/README.md)
+
+services:
+  postgres:
+    image: ghcr.io/insforge/postgres:v15.13.3
+    container_name: midsite-postgres
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf -c app.encryption_key='${ENCRYPTION_KEY}'
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-insforge}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXP: 3600
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres-init/01-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./postgres-init/02-jwt.sql:/docker-entrypoint-initdb.d/02-jwt.sql:ro
+      - ./postgres-init/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+    restart: unless-stopped
+
+  postgrest:
+    image: postgrest/postgrest:v12.2.12
+    container_name: midsite-postgrest
+    environment:
+      PGRST_DB_URI: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-insforge}
+      PGRST_DB_SCHEMA: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_CHANNEL_ENABLED: "true"
+      PGRST_DB_CHANNEL: pgrst
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+    restart: unless-stopped
+
+  insforge:
+    image: insforge/insforge-oss:latest
+    container_name: midsite-insforge
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 7130
+      API_BASE_URL: https://${DOMAIN}
+      JWT_SECRET: ${JWT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-insforge}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-insforge}
+      POSTGREST_BASE_URL: http://postgrest:3000
+      LOGS_DIR: /insforge-logs
+      STORAGE_DIR: /insforge-storage
+    volumes:
+      - storage-data:/insforge-storage
+      - shared-logs:/insforge-logs
+    networks:
+      - internal
+    restart: unless-stopped
+
+  storefront:
+    build:
+      context: ..
+      dockerfile: apps/storefront/Dockerfile
+    container_name: midsite-storefront
+    environment:
+      POSTGREST_URL: http://postgrest:3000
+      INSFORGE_URL: http://insforge:7130
+      INSFORGE_SERVICE_KEY: ${INSFORGE_SERVICE_KEY}
+      EDGE_PLATFORM_DOMAIN: ${DOMAIN}
+      STOREFRONT_URL: https://${DOMAIN}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY}
+      MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY}
+      MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-true}
+      BITESHIP_API_KEY: ${BITESHIP_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM}
+    depends_on:
+      - postgrest
+      - insforge
+    networks:
+      - internal
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+    container_name: midsite-admin
+    environment:
+      POSTGREST_URL: http://postgrest:3000
+      INSFORGE_URL: http://insforge:7130
+      INSFORGE_SERVICE_KEY: ${INSFORGE_SERVICE_KEY}
+      ADMIN_DOMAIN: admin.${DOMAIN}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY}
+      MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY}
+      MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-true}
+    depends_on:
+      - postgrest
+      - insforge
+    networks:
+      - internal
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: midsite-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - certbot-data:/etc/letsencrypt:ro
+      - certbot-webroot:/var/www/certbot:ro
+    depends_on:
+      - storefront
+      - admin
+    networks:
+      - internal
+    restart: unless-stopped
+
+  certbot:
+    image: certbot/certbot
+    container_name: midsite-certbot
+    volumes:
+      - certbot-data:/etc/letsencrypt
+      - certbot-webroot:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  storage-data:
+  shared-logs:
+  certbot-data:
+  certbot-webroot:
+
+networks:
+  internal:
+    driver: bridge

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Shopping Cart - Lentera Home</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config from Design System -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#6fd8c8",
+                    "on-tertiary-container": "#88f1e1",
+                    "inverse-surface": "#2d3135",
+                    "on-tertiary-fixed": "#00201c",
+                    "on-secondary": "#ffffff",
+                    "primary-fixed-dim": "#82d3de",
+                    "on-primary": "#ffffff",
+                    "on-surface": "#181c20",
+                    "surface-container-lowest": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "on-secondary-fixed": "#2f1400",
+                    "secondary-container": "#ffab69",
+                    "surface-bright": "#f7f9ff",
+                    "on-primary-fixed": "#001f23",
+                    "on-tertiary-fixed-variant": "#005048",
+                    "on-secondary-container": "#783d01",
+                    "outline-variant": "#bec8ca",
+                    "tertiary": "#00554c",
+                    "surface-dim": "#d7dadf",
+                    "on-surface-variant": "#3e494a",
+                    "on-primary-container": "#9becf7",
+                    "outline": "#6f797a",
+                    "inverse-primary": "#82d3de",
+                    "inverse-on-surface": "#eef1f6",
+                    "on-background": "#181c20",
+                    "surface-tint": "#006972",
+                    "on-primary-fixed-variant": "#004f56",
+                    "primary": "#00535b",
+                    "on-error": "#ffffff",
+                    "secondary-fixed": "#ffdcc4",
+                    "secondary-fixed-dim": "#ffb780",
+                    "surface-container-highest": "#e0e3e8",
+                    "tertiary-fixed": "#8cf5e4",
+                    "error": "#ba1a1a",
+                    "background": "#f7f9ff",
+                    "tertiary-container": "#006f64",
+                    "primary-fixed": "#9ff0fb",
+                    "secondary": "#8e4e14",
+                    "primary-container": "#006d77",
+                    "surface-container-low": "#f1f4f9",
+                    "surface-container": "#ebeef3",
+                    "surface-variant": "#e0e3e8",
+                    "on-tertiary": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "surface": "#f7f9ff",
+                    "surface-container-high": "#e5e8ee",
+                    "on-secondary-fixed-variant": "#6f3800"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "gutter": "24px",
+                    "margin-desktop": "40px",
+                    "container-max": "1280px",
+                    "margin-mobile": "16px"
+            },
+            "fontFamily": {
+                    "display-lg-mobile": ["Plus Jakarta Sans"],
+                    "label-sm": ["Inter"],
+                    "display-lg": ["Plus Jakarta Sans"],
+                    "title-lg": ["Plus Jakarta Sans"],
+                    "headline-md": ["Plus Jakarta Sans"],
+                    "body-md": ["Plus Jakarta Sans"],
+                    "body-lg": ["Plus Jakarta Sans"]
+            },
+            "fontSize": {
+                    "display-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                    "display-lg": ["48px", {"lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Custom scrollbar for webkit to keep it clean */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bec8ca; /* outline-variant */
+            border-radius: 4px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body-md antialiased min-h-screen flex flex-col pb-32">
+<!-- 
+      Contextual Suppression Applied: 
+      Global Navigation (TopNavBar/BottomNavBar) is suppressed because this is a focused 
+      transactional/checkout screen where the primary intent is to complete an order.
+    -->
+<!-- Focused Mobile Header -->
+<header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-md shadow-sm border-b border-outline-variant h-16 flex items-center px-4">
+<button aria-label="Go back" class="w-10 h-10 flex items-center justify-center text-primary active:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="flex-1 text-center font-title-lg text-title-lg text-on-surface">Shopping Cart</h1>
+<button aria-label="Clear cart" class="w-10 h-10 flex items-center justify-center text-error active:bg-error-container rounded-full transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">delete_sweep</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 mt-20 px-margin-mobile flex flex-col gap-4">
+<!-- Cart Item 1 (Level 1 Surface) -->
+<article class="bg-surface-container-lowest rounded-xl p-4 shadow-[0_4px_16px_rgba(0,109,119,0.08)] border border-outline-variant flex gap-4">
+<div class="w-24 h-24 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
+<img alt="Rattan Lounge Chair" class="w-full h-full object-cover" data-alt="A beautifully designed modern rattan lounge chair photographed in a bright, minimalist studio setting. The lighting is soft, high-key white, creating a clean and airy 'light mode' aesthetic. The chair features a light wood frame and natural woven textures, perfectly aligning with a sophisticated corporate yet accessible design style. The background is a pristine, uncluttered white, ensuring the product is the sole focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmrk2cNG5npHuSNEbsGPrpAf8fqYvLIbxsA9ZCwjiw7UPuKCgW_zJhVAZWJPdv-E01wS60cW2fcf6u886f3BHfNS6Udhp_Dd3nlLCtclBO3gtuEzoEZE22v2ZjzCrFug8jUW1SI-rEFA3C2Pq6vnsarGj4QgJE4VCOSTK6JmHi8GAkVl1CearnS3AjnSc_0ZEioRsZtHAzwl81v4q0NrEjwfU2rkT4t4UujT5v4epR04QJij_Jk2Y0NJN36aGTE6I-t9NQy_P8Fc4"/>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface line-clamp-1">Jati Lounge Chair</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Natural Wood / Ash Grey</p>
+</div>
+<div class="flex justify-between items-end mt-2">
+<span class="font-title-lg text-title-lg font-bold text-secondary">Rp 1.450.000</span>
+</div>
+<!-- Controls & Actions -->
+<div class="flex justify-between items-center mt-3">
+<!-- Quantity Control -->
+<div class="flex items-center border border-outline-variant rounded-full bg-surface">
+<button class="w-8 h-8 flex items-center justify-center text-primary active:bg-surface-container-high rounded-l-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<span class="font-body-md text-body-md w-8 text-center text-on-surface">1</span>
+<button class="w-8 h-8 flex items-center justify-center text-primary active:bg-surface-container-high rounded-r-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<!-- Remove Action -->
+<button class="w-8 h-8 flex items-center justify-center text-outline hover:text-error active:bg-error-container rounded-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Cart Item 2 (Level 1 Surface) -->
+<article class="bg-surface-container-lowest rounded-xl p-4 shadow-[0_4px_16px_rgba(0,109,119,0.08)] border border-outline-variant flex gap-4">
+<div class="w-24 h-24 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
+<img alt="Minimalist Table Lamp" class="w-full h-full object-cover" data-alt="A sleek, modern minimalist table lamp with a brushed brass base and a matte white geometric shade. The image is captured in a brightly lit, sterile studio environment to emphasize the product's clean lines. The lighting is even and soft, contributing to a high-contrast 'light mode' visual style. The overall composition is highly structured and organized, reflecting a premium corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc2bw30wguVEfRrpywhGnUzCoYbAl6UBCsQUysCF_QPGsBCqUtxxlJNHohin30OeT7dv0LaM2hsgkY3TNV10qBbCaKVMhfJKIogmYfVOwvf_n2PbHaGJDRHVp2pfxkUoD-UhildpEKIkETk-yhxIH_ER9dxJHYgOEh627L3kcbFe-aMOXGEWpEwuGeu6NEco2ClKwU96K8oFyi0r2YidJygLgOQPM4IxJhHCeOwB2Swm5gBangZFmjdnMOBYNBjw-W39wqS8d8OJI"/>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface line-clamp-1">Lumina Table Lamp</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Matte White / Brass</p>
+</div>
+<div class="flex justify-between items-end mt-2">
+<span class="font-title-lg text-title-lg font-bold text-secondary">Rp 850.000</span>
+</div>
+<!-- Controls & Actions -->
+<div class="flex justify-between items-center mt-3">
+<!-- Quantity Control -->
+<div class="flex items-center border border-outline-variant rounded-full bg-surface">
+<button class="w-8 h-8 flex items-center justify-center text-primary active:bg-surface-container-high rounded-l-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<span class="font-body-md text-body-md w-8 text-center text-on-surface">2</span>
+<button class="w-8 h-8 flex items-center justify-center text-primary active:bg-surface-container-high rounded-r-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<!-- Remove Action -->
+<button class="w-8 h-8 flex items-center justify-center text-outline hover:text-error active:bg-error-container rounded-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Order Note (Optional Context) -->
+<div class="mt-4 bg-surface-container-low rounded-lg p-4 border border-outline-variant/50">
+<label class="flex gap-2 items-start text-on-surface-variant">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">edit_note</span>
+<textarea class="flex-1 bg-transparent border-none outline-none font-body-md text-body-md resize-none h-10 placeholder-on-surface-variant/70 focus:ring-0 p-0" placeholder="Add a note to your order..."></textarea>
+</label>
+</div>
+</main>
+<!-- Sticky Bottom Checkout Bar (Level 2 Elevation) -->
+<div class="fixed bottom-0 left-0 w-full bg-surface-container-lowest rounded-t-2xl shadow-[0_-8px_24px_rgba(0,109,119,0.12)] border-t border-outline-variant/30 px-4 py-5 z-50">
+<!-- Summary Stack -->
+<div class="flex flex-col gap-2 mb-4">
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-md text-body-md">Subtotal (3 items)</span>
+<span class="font-body-md text-body-md">Rp 3.150.000</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-md text-body-md">Estimated Shipping</span>
+<span class="font-body-md text-body-md text-tertiary">Calculated at next step</span>
+</div>
+<div class="border-t border-outline-variant/40 my-1"></div>
+<div class="flex justify-between items-end">
+<span class="font-title-lg text-title-lg text-on-surface">Total</span>
+<span class="font-headline-md text-headline-md font-bold text-secondary">Rp 3.150.000</span>
+</div>
+</div>
+<!-- Primary Action Button -->
+<button class="w-full bg-secondary text-on-secondary rounded-full py-3.5 px-6 font-title-lg text-title-lg font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform shadow-sm">
+            Proceed to Checkout
+            <span class="material-symbols-outlined">lock</span>
+</button>
+</div>
+</body></html>

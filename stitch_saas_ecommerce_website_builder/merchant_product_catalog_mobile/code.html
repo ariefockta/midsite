@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Product Catalog - GotongCommerce</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed-dim": "#6fd8c8",
+                      "on-tertiary-container": "#88f1e1",
+                      "inverse-surface": "#2d3135",
+                      "on-tertiary-fixed": "#00201c",
+                      "on-secondary": "#ffffff",
+                      "primary-fixed-dim": "#82d3de",
+                      "on-primary": "#ffffff",
+                      "on-surface": "#181c20",
+                      "surface-container-lowest": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "on-secondary-fixed": "#2f1400",
+                      "secondary-container": "#ffab69",
+                      "surface-bright": "#f7f9ff",
+                      "on-primary-fixed": "#001f23",
+                      "on-tertiary-fixed-variant": "#005048",
+                      "on-secondary-container": "#783d01",
+                      "outline-variant": "#bec8ca",
+                      "tertiary": "#00554c",
+                      "surface-dim": "#d7dadf",
+                      "on-surface-variant": "#3e494a",
+                      "on-primary-container": "#9becf7",
+                      "outline": "#6f797a",
+                      "inverse-primary": "#82d3de",
+                      "inverse-on-surface": "#eef1f6",
+                      "on-background": "#181c20",
+                      "surface-tint": "#006972",
+                      "on-primary-fixed-variant": "#004f56",
+                      "primary": "#00535b",
+                      "on-error": "#ffffff",
+                      "secondary-fixed": "#ffdcc4",
+                      "secondary-fixed-dim": "#ffb780",
+                      "surface-container-highest": "#e0e3e8",
+                      "tertiary-fixed": "#8cf5e4",
+                      "error": "#ba1a1a",
+                      "background": "#f7f9ff",
+                      "tertiary-container": "#006f64",
+                      "primary-fixed": "#9ff0fb",
+                      "secondary": "#8e4e14",
+                      "primary-container": "#006d77",
+                      "surface-container-low": "#f1f4f9",
+                      "surface-container": "#ebeef3",
+                      "surface-variant": "#e0e3e8",
+                      "on-tertiary": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "surface": "#f7f9ff",
+                      "surface-container-high": "#e5e8ee",
+                      "on-secondary-fixed-variant": "#6f3800"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "unit": "4px",
+                      "gutter": "24px",
+                      "margin-desktop": "40px",
+                      "container-max": "1280px",
+                      "margin-mobile": "16px"
+              },
+              "fontFamily": {
+                      "display-lg-mobile": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "display-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "title-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "body-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "body-lg": [
+                              "Plus Jakarta Sans"
+                      ]
+              },
+              "fontSize": {
+                      "display-lg-mobile": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "60px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "title-lg": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .filled-icon {
+           font-variation-settings: 'FILL' 1;
+        }
+      </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="bg-surface docked full-width top-0 z-40 border-b border-outline-variant shadow-sm shadow-primary/5 flex justify-between items-center h-16 px-4 w-full sticky">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl">shopping_bag</span>
+<h1 class="font-display-lg-mobile text-title-lg font-bold text-primary">GotongCommerce</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-on-surface-variant hover:bg-surface-container rounded-full p-2 transition-all">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container rounded-full p-2 transition-all">
+<span class="material-symbols-outlined">chat_bubble</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container rounded-full p-2 transition-all">
+<img alt="Merchant Profile" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzlhVKy2Kw4NUggEiZSpubxLGag7y42JCEFcrbyJW7Gf4A36myy0Ds6WHkmWrdhM_g1aVuQjldA4lZkzOz-qOqpOcaSSdpAbl1WYbKdglDR4lIQfDUcwxHtUDpPo8ZiAOlu9WRUanH6rtdF2ezrAVKxnTowPM0ILH87o6dPZfXxqjbiusUmi3hxqllc2eekcNXAMhyRt_lSVtmgFRtlgwnQ5iZ0Cb8YYAnYWixG6b0hIJ3uZUpRGmWpMVAg4B4XpnwQS6_vieGyxE"/>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="p-margin-mobile flex flex-col gap-6">
+<!-- Header & Search -->
+<div class="flex flex-col gap-4">
+<h2 class="font-headline-md text-headline-md text-on-surface">Products</h2>
+<div class="flex gap-3 w-full">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-full py-2.5 pl-10 pr-4 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search products..." type="text"/>
+</div>
+<button class="bg-surface-container-lowest border border-outline-variant rounded-full p-2.5 text-on-surface-variant hover:bg-surface-container transition-colors shadow-sm">
+<span class="material-symbols-outlined">filter_list</span>
+</button>
+</div>
+</div>
+<!-- Product List -->
+<div class="flex flex-col gap-4">
+<!-- Product Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-3 flex gap-4 border border-outline-variant/50 shadow-[0_4px_16px_rgba(0,109,119,0.04)]">
+<div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container-low flex items-center justify-center">
+<img alt="Product Image" class="w-full h-full object-cover" data-alt="A clean, brightly lit product shot of a single, vibrant red athletic shoe resting on a pure white background. The lighting is studio quality, soft but directional, highlighting the texture of the shoe's fabric. The composition is simple and minimalist, fitting for a modern e-commerce catalog in light mode." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBIfMINaO4Jgbb2YJLdGraXNPyWruIzo_qCbt4inG-mQAsVJlSWRuvHTOItXHP5RrSURnSB9CD8yt09aG2W-5FmLFBwQpbWQAUV7-YkxaWJyfivFqtMr-RBqzVQUeXkWgRC3WOkoaTbpsF6bLP5m_Xvmt-fnksYkYOHJQ_WNJq9Fnw_mKdrC9EXT3wLD_MVr08hCnchUggRYFW9UXU5aueuBBnS4E8hpdsdnwR9fG4JhbWUN1GXmOlC4Rz9BZ1Wb9iw-p5SP64oZY"/>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div>
+<h3 class="font-title-lg text-body-md font-semibold text-on-surface line-clamp-1">Classic Red Sneakers</h3>
+<p class="font-body-md text-label-sm text-on-surface-variant mt-0.5">SKU: SHOE-RED-001</p>
+</div>
+<div class="flex items-end justify-between mt-2">
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-secondary">Rp 450.000</span>
+<span class="font-body-md text-label-sm text-on-surface-variant mt-0.5">Stock: 45</span>
+</div>
+<span class="bg-tertiary-container/10 text-tertiary-container font-label-sm text-label-sm px-2 py-1 rounded-md">Active</span>
+</div>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-3 flex gap-4 border border-outline-variant/50 shadow-[0_4px_16px_rgba(0,109,119,0.04)]">
+<div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container-low flex items-center justify-center">
+<img alt="Product Image" class="w-full h-full object-cover" data-alt="A modern smartwatch with a white band displayed clearly against a pristine white background. The image uses soft, professional studio lighting to minimize shadows and emphasize the clean lines of the device. The aesthetic is highly minimalist, tailored for a premium, light-mode e-commerce platform interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKNWj2-32qumOva_GS0ZRxaGSrg-gkJNRKDD_-fx8ZhdEsXyMAKwyHf8Oan2dXdV3PxC5NKefDE2ktrhthXz15XD1i9i6BXL1Sdw0QpZHZASbAQRqqEBYdVXFIJ-QAEAFWb8xUrGOWaLqSZHKsQIHzJ__9klNRV_-djD69ZVIF7YdM6IO8JAV2iDbaZZGIgk6jrlodyQlF6InIraGuAHB4HXkDe83EMq9IA6HvlLKaKZ738y6wQSm1eH6T23o8YxrfX5qh3oruwVg"/>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div>
+<h3 class="font-title-lg text-body-md font-semibold text-on-surface line-clamp-1">Minimalist Smart Watch</h3>
+<p class="font-body-md text-label-sm text-on-surface-variant mt-0.5">SKU: TECH-SW-002</p>
+</div>
+<div class="flex items-end justify-between mt-2">
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-secondary">Rp 1.250.000</span>
+<span class="font-body-md text-label-sm text-on-surface-variant mt-0.5">Stock: 12</span>
+</div>
+<span class="bg-tertiary-container/10 text-tertiary-container font-label-sm text-label-sm px-2 py-1 rounded-md">Active</span>
+</div>
+</div>
+</div>
+<!-- Product Card 3 (Out of Stock) -->
+<div class="bg-surface-container-lowest rounded-xl p-3 flex gap-4 border border-outline-variant/50 shadow-[0_4px_16px_rgba(0,109,119,0.04)] opacity-75">
+<div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container-low flex items-center justify-center">
+<img alt="Product Image" class="w-full h-full object-cover grayscale" data-alt="A sleek pair of black over-ear wireless headphones resting on a minimalist white surface. The lighting is bright and soft, creating a clean, high-key look. The overall mood is sophisticated and modern, fitting perfectly within a light-mode digital catalog design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDETzm386LdRwflAvXTyOL5sB9oxrvqVuBxkQ5qFtEtQrqbnHzLW87O0vjDqAPTtvbEJs2QNIInOqPJEMgTpVZTshydrx9IEdMVEHHGn-fInwdpgAXGBjwYkwNhxERUaN_3FQzkcK4SfhZhIVNQr4Htyawk188THwwv4DN4UMLkOYfldxdrUv8SucCoPkT3HjF-URJXcRAymI2KKs5qYGedPDjOZAzqXJC0ZykesfFwa9WVFfjZcKtMXU5ir2whB0RrUan4iI9V7mg"/>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div>
+<h3 class="font-title-lg text-body-md font-semibold text-on-surface line-clamp-1">Wireless Headphones Pro</h3>
+<p class="font-body-md text-label-sm text-on-surface-variant mt-0.5">SKU: AUDIO-WH-003</p>
+</div>
+<div class="flex items-end justify-between mt-2">
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-on-surface-variant">Rp 890.000</span>
+<span class="font-body-md text-label-sm text-error mt-0.5">Stock: 0</span>
+</div>
+<span class="bg-error/10 text-error font-label-sm text-label-sm px-2 py-1 rounded-md">Out of Stock</span>
+</div>
+</div>
+</div>
+<!-- Product Card 4 -->
+<div class="bg-surface-container-lowest rounded-xl p-3 flex gap-4 border border-outline-variant/50 shadow-[0_4px_16px_rgba(0,109,119,0.04)]">
+<div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container-low flex items-center justify-center">
+<div class="bg-surface-container w-full h-full flex items-center justify-center text-outline-variant">
+<span class="material-symbols-outlined text-3xl">image</span>
+</div>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div>
+<h3 class="font-title-lg text-body-md font-semibold text-on-surface line-clamp-1">Ceramic Coffee Mug</h3>
+<p class="font-body-md text-label-sm text-on-surface-variant mt-0.5">SKU: HOME-MUG-004</p>
+</div>
+<div class="flex items-end justify-between mt-2">
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-secondary">Rp 85.000</span>
+<span class="font-body-md text-label-sm text-on-surface-variant mt-0.5">Stock: 150</span>
+</div>
+<span class="bg-surface-variant text-on-surface-variant font-label-sm text-label-sm px-2 py-1 rounded-md">Draft</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB for adding product -->
+<button class="fixed bottom-24 right-6 bg-primary text-on-primary w-14 h-14 rounded-2xl shadow-lg flex items-center justify-center hover:scale-105 transition-transform z-40">
+<span class="material-symbols-outlined text-3xl filled-icon">add</span>
+</button>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-3 pb-safe bg-surface-container-lowest shadow-[0_-4px_16px_rgba(0,109,119,0.08)] rounded-t-xl z-50">
+<button class="flex flex-col items-center justify-center text-on-surface-variant py-1">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm mt-1">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant py-1">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-sm text-label-sm mt-1">Orders</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 active:bg-surface-container-high transition-transform active:scale-95">
+<span class="material-symbols-outlined filled-icon">box</span>
+<span class="font-label-sm text-label-sm mt-1">Products</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant py-1">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm mt-1">Profile</span>
+</button>
+</nav>
+</body></html>

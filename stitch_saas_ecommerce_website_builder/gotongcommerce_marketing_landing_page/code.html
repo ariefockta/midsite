@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GotongCommerce - Bangun Toko Online Premium</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Inter:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#f7f9ff",
+                        "on-tertiary-fixed-variant": "#005048",
+                        "outline": "#6f797a",
+                        "outline-variant": "#bec8ca",
+                        "on-secondary-fixed-variant": "#6f3800",
+                        "on-background": "#181c20",
+                        "secondary-fixed": "#ffdcc4",
+                        "primary": "#00535b",
+                        "primary-fixed": "#9ff0fb",
+                        "secondary": "#8e4e14",
+                        "surface-container-low": "#f1f4f9",
+                        "secondary-fixed-dim": "#ffb780",
+                        "on-primary-fixed-variant": "#004f56",
+                        "surface-variant": "#e0e3e8",
+                        "error": "#ba1a1a",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#ffab69",
+                        "on-primary-fixed": "#001f23",
+                        "surface-container": "#ebeef3",
+                        "on-secondary-fixed": "#2f1400",
+                        "tertiary-fixed-dim": "#6fd8c8",
+                        "surface-bright": "#f7f9ff",
+                        "surface-container-highest": "#e0e3e8",
+                        "background": "#f7f9ff",
+                        "inverse-on-surface": "#eef1f6",
+                        "primary-container": "#006d77",
+                        "on-tertiary-fixed": "#00201c",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#82d3de",
+                        "surface-container-high": "#e5e8ee",
+                        "on-surface": "#181c20",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "tertiary-container": "#006f64",
+                        "inverse-surface": "#2d3135",
+                        "on-tertiary-container": "#88f1e1",
+                        "on-secondary-container": "#783d01",
+                        "on-primary-container": "#9becf7",
+                        "tertiary": "#00554c",
+                        "on-surface-variant": "#3e494a",
+                        "surface-dim": "#d7dadf",
+                        "primary-fixed-dim": "#82d3de",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed": "#8cf5e4",
+                        "on-error-container": "#93000a",
+                        "surface-tint": "#006972"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-desktop": "40px",
+                        "container-max": "1280px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Plus Jakarta Sans"],
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "label-sm": ["Inter"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="bg-surface/80 dark:bg-surface-container-low/80 docked full-width top-0 sticky backdrop-blur-md border-b border-outline-variant/30 flat no shadows z-50">
+<div class="flex justify-between items-center px-margin-desktop py-4 max-w-container-max mx-auto md:px-margin-desktop px-margin-mobile">
+<!-- Brand Logo -->
+<a class="font-display-lg-mobile text-display-lg-mobile text-primary dark:text-primary-fixed-dim tracking-tight" href="#">GotongCommerce</a>
+<!-- Navigation Links (Desktop) -->
+<nav class="hidden md:flex gap-8 items-center">
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-300" href="#visual-builder">Visual Builder</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-300" href="#logistics">Logistics</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-300" href="#analytics">Analytics</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-300" href="#pricing">Pricing</a>
+</nav>
+<!-- Actions -->
+<div class="flex items-center gap-4">
+<a class="hidden md:block text-primary font-title-lg text-title-lg hover:text-primary-container transition-colors duration-200" href="#">Log In</a>
+<a class="bg-primary text-on-primary font-title-lg text-title-lg px-6 py-2 rounded-full hover:bg-primary-container transition-all duration-300 shadow-sm shadow-primary/20 hover:scale-95 duration-150" href="#">Start Free Trial</a>
+</div>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative pt-20 pb-32 px-margin-mobile md:px-margin-desktop overflow-hidden">
+<!-- Decorative Background Element -->
+<div class="absolute top-0 right-0 -z-10 w-[800px] h-[800px] bg-primary-fixed-dim/20 rounded-full blur-3xl translate-x-1/3 -translate-y-1/4"></div>
+<div class="max-w-container-max mx-auto flex flex-col lg:flex-row items-center gap-16">
+<div class="flex-1 space-y-8 z-10 text-center lg:text-left">
+<h1 class="font-display-lg text-display-lg md:text-display-lg text-primary">Bangun Toko Online Premium Anda dalam Hitungan Menit.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto lg:mx-0">Platform e-commerce buatan Indonesia yang dirancang untuk skala global. Gotong Royong Digital untuk kemajuan UMKM. Mudah, cepat, dan elegan.</p>
+<div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4">
+<a class="bg-primary text-on-primary font-title-lg text-title-lg px-8 py-4 rounded-full hover:bg-primary-container transition-all duration-300 shadow-md shadow-primary/20 text-center" href="#">Mulai Uji Coba Gratis</a>
+<a class="border border-outline text-primary font-title-lg text-title-lg px-8 py-4 rounded-full hover:bg-surface-container-high transition-all duration-300 text-center" href="#demo">Lihat Demo</a>
+</div>
+</div>
+<div class="flex-1 relative w-full max-w-2xl lg:max-w-none">
+<!-- Dashboard Mockup Image -->
+<div class="relative rounded-xl overflow-hidden shadow-2xl shadow-primary-container/20 border border-outline-variant/30 bg-surface-container-lowest transform perspective-1000 rotate-y-[-5deg] rotate-x-[5deg] transition-transform duration-500 hover:rotate-y-0 hover:rotate-x-0">
+<!-- Simulated browser header -->
+<div class="h-8 bg-surface-container flex items-center px-4 gap-2 border-b border-outline-variant/30">
+<div class="w-3 h-3 rounded-full bg-error"></div>
+<div class="w-3 h-3 rounded-full bg-secondary-container"></div>
+<div class="w-3 h-3 rounded-full bg-tertiary-fixed-dim"></div>
+</div>
+<img alt="GotongCommerce Dashboard" class="w-full h-auto object-cover" data-alt="A sleek, modern digital dashboard interface displayed on a high-resolution screen, angled slightly to show depth. The UI features a clean, minimalist design with a light mode aesthetic, utilizing a soft color palette of deep teals, crisp whites, and gentle grays. It shows various data charts, product listings, and a clean navigation sidebar. The lighting is soft and professional, conveying a sense of advanced technology and ease of use in a corporate environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-c0b77bNarQfI0HYGwgrdPS19N6JEN2gGVDCgo2-v31o8qFqLLA8K1pZAwMto8OAfHa4l2Y2J1kBe9JkM0Kyhpjo_EOH3WBuORKzMTa0RMDAEgApEhiZbEu2vJZFKslnUcaw-l80wgPRhWt0UA8MSZ_vs3mc_20dFmMP0302Kqq5hNWySzLcbeXswijxOMtqasl4_xa3TRi6oLVd9aJp5KuNQaMo_XdHH7EC8cVRkVZTQqBGA6ulLY7HP07xNVrN4sEV_ckRe2bM"/>
+</div>
+<!-- Floating Stat Card -->
+<div class="absolute -bottom-8 -left-8 bg-surface-container-lowest p-6 rounded-xl shadow-lg shadow-primary/10 border border-outline-variant/30 animate-bounce" style="animation-duration: 3s;">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-primary-container/10 rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Rata-rata Peningkatan</p>
+<p class="font-headline-md text-headline-md text-primary">+45% Penjualan</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Features Grid (Bento Style) -->
+<section class="py-24 bg-surface-container-low px-margin-mobile md:px-margin-desktop">
+<div class="max-w-container-max mx-auto space-y-16">
+<div class="text-center max-w-3xl mx-auto space-y-4">
+<h2 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-on-surface">Fitur Unggulan untuk Skala Global</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Desain elegan dan fungsionalitas mumpuni, semua dalam satu platform yang mudah digunakan.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px]">
+<!-- Feature 1: Visual Builder (Large) -->
+<div class="md:col-span-2 bg-surface-container-lowest rounded-2xl p-8 border border-outline-variant/30 shadow-sm shadow-primary/5 hover:shadow-md hover:shadow-primary/10 transition-all duration-300 flex flex-col justify-between group overflow-hidden relative" id="visual-builder">
+<div class="z-10">
+<div class="w-14 h-14 bg-primary-container/10 rounded-xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">view_quilt</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Visual Builder</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">Desain toko online Anda dengan mudah menggunakan antarmuka seret-dan-lepas yang intuitif. Tidak perlu keahlian coding.</p>
+</div>
+<!-- Abstract decorative background for card -->
+<div class="absolute right-0 bottom-0 w-64 h-64 bg-gradient-to-br from-primary-fixed/20 to-transparent rounded-tl-full opacity-50 group-hover:opacity-100 transition-opacity"></div>
+</div>
+<!-- Feature 2: Logistics -->
+<div class="bg-surface-container-lowest rounded-2xl p-8 border border-outline-variant/30 shadow-sm shadow-primary/5 hover:shadow-md hover:shadow-primary/10 transition-all duration-300 flex flex-col justify-between group" id="logistics">
+<div>
+<div class="w-14 h-14 bg-secondary-container/20 rounded-xl flex items-center justify-center text-secondary mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">local_shipping</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface mb-2">Integrated Logistics</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Manajemen pengiriman yang terintegrasi langsung dengan kurir lokal terkemuka.</p>
+</div>
+</div>
+<!-- Feature 3: Analytics -->
+<div class="bg-surface-container-lowest rounded-2xl p-8 border border-outline-variant/30 shadow-sm shadow-primary/5 hover:shadow-md hover:shadow-primary/10 transition-all duration-300 flex flex-col justify-between group" id="analytics">
+<div>
+<div class="w-14 h-14 bg-tertiary-fixed/30 rounded-xl flex items-center justify-center text-tertiary mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">analytics</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface mb-2">Deep Analytics</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Pantau performa penjualan dan perilaku pelanggan dengan data real-time.</p>
+</div>
+</div>
+<!-- Feature 4: Mobile Optimized (Wide) -->
+<div class="md:col-span-2 bg-surface-container-lowest rounded-2xl p-8 border border-outline-variant/30 shadow-sm shadow-primary/5 hover:shadow-md hover:shadow-primary/10 transition-all duration-300 flex flex-col md:flex-row items-center gap-8 group">
+<div class="flex-1">
+<div class="w-14 h-14 bg-primary-container/10 rounded-xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">smartphone</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Mobile Optimized</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Toko yang tampil sempurna dan responsif di setiap perangkat. Pengalaman belanja mobile terbaik untuk pelanggan Anda.</p>
+</div>
+<div class="hidden md:block w-48 h-32 bg-surface-container rounded-lg border border-outline-variant/20 flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-4xl">devices</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Trust / Social Proof -->
+<section class="py-24 bg-surface px-margin-mobile md:px-margin-desktop">
+<div class="max-w-container-max mx-auto text-center space-y-12">
+<p class="font-label-sm text-label-sm text-outline tracking-widest uppercase">Dipercaya oleh ribuan UMKM Indonesia</p>
+<!-- Simple Logo Strip (Using text as placeholders for logos) -->
+<div class="flex flex-wrap justify-center items-center gap-12 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+<span class="font-title-lg text-title-lg text-on-surface font-bold tracking-tighter">BatikKultur.</span>
+<span class="font-title-lg text-title-lg text-on-surface italic">KopiKenangan</span>
+<span class="font-title-lg text-title-lg text-on-surface font-bold uppercase">Erigo</span>
+<span class="font-title-lg text-title-lg text-on-surface tracking-widest">KRAV.</span>
+<span class="font-title-lg text-title-lg text-on-surface font-serif">SariAyu</span>
+</div>
+<!-- Testimonial -->
+<div class="max-w-3xl mx-auto mt-16 bg-surface-container-low p-8 rounded-2xl border border-outline-variant/20">
+<div class="flex items-center justify-center gap-1 mb-6 text-secondary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-headline-md text-headline-md text-on-surface italic mb-8">"GotongCommerce mengubah cara kami berbisnis. Interface yang bersih sangat membantu tim kami memproses pesanan dengan cepat tanpa kebingungan."</p>
+<div class="flex items-center justify-center gap-4">
+<div class="w-12 h-12 bg-surface-dim rounded-full flex items-center justify-center font-bold text-on-surface">BS</div>
+<div class="text-left">
+<p class="font-title-lg text-title-lg text-on-surface">Budi Santoso</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Founder, KriyaLokal</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Final CTA Banner -->
+<section class="py-32 px-margin-mobile md:px-margin-desktop bg-primary text-on-primary relative overflow-hidden">
+<!-- Decorative Background -->
+<div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 32px 32px;"></div>
+<div class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-primary-fixed/20 rounded-full blur-3xl translate-x-1/2 translate-y-1/2"></div>
+<div class="max-w-4xl mx-auto text-center space-y-8 relative z-10">
+<h2 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg">Siap menduniakan produk Anda?</h2>
+<p class="font-body-lg text-body-lg text-primary-fixed-dim max-w-2xl mx-auto">Bergabunglah dengan komunitas GotongCommerce dan mulai perjalanan bisnis global Anda hari ini.</p>
+<div class="pt-8">
+<a class="inline-block bg-on-primary text-primary font-title-lg text-title-lg px-10 py-4 rounded-full hover:bg-surface-container-low transition-all duration-300 shadow-lg shadow-on-primary/10 hover:scale-105" href="#">Daftar Sekarang</a>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-highest dark:bg-inverse-surface full-width border-t border-outline-variant flat no shadows">
+<div class="flex flex-col md:flex-row justify-between items-center py-10 px-margin-desktop max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop gap-6 text-center md:text-left">
+<div class="font-title-lg text-title-lg text-primary">GotongCommerce</div>
+<nav class="flex flex-wrap justify-center gap-6">
+<a class="text-on-surface-variant hover:text-primary transition-all font-body-md text-body-md" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant hover:text-primary transition-all font-body-md text-body-md" href="#">Terms of Service</a>
+<a class="text-on-surface-variant hover:text-primary transition-all font-body-md text-body-md" href="#">Contact Us</a>
+</nav>
+<div class="text-on-surface dark:text-inverse-on-surface font-body-md text-body-md">
+                © 2024 GotongCommerce. Nusantara Digital Cooperation.
+            </div>
+</div>
+</footer>
+</body></html>

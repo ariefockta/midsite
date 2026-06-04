@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Customer Account - Order History</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-tertiary-fixed-variant": "#005048",
+                        "surface-variant": "#e0e3e8",
+                        "surface": "#f7f9ff",
+                        "on-background": "#181c20",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "primary": "#00535b",
+                        "inverse-primary": "#82d3de",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed": "#00201c",
+                        "secondary-container": "#ffab69",
+                        "surface-dim": "#d7dadf",
+                        "outline": "#6f797a",
+                        "tertiary": "#00554c",
+                        "inverse-surface": "#2d3135",
+                        "on-tertiary": "#ffffff",
+                        "primary-container": "#006d77",
+                        "on-secondary-fixed": "#2f1400",
+                        "outline-variant": "#bec8ca",
+                        "background": "#f7f9ff",
+                        "secondary": "#8e4e14",
+                        "on-primary-fixed-variant": "#004f56",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#3e494a",
+                        "inverse-on-surface": "#eef1f6",
+                        "secondary-fixed": "#ffdcc4",
+                        "surface-container-highest": "#e0e3e8",
+                        "on-surface": "#181c20",
+                        "tertiary-fixed": "#8cf5e4",
+                        "on-secondary-fixed-variant": "#6f3800",
+                        "surface-tint": "#006972",
+                        "primary-fixed": "#9ff0fb",
+                        "on-secondary-container": "#783d01",
+                        "tertiary-fixed-dim": "#6fd8c8",
+                        "tertiary-container": "#006f64",
+                        "on-primary-container": "#9becf7",
+                        "surface-container-high": "#e5e8ee",
+                        "secondary-fixed-dim": "#ffb780",
+                        "surface-bright": "#f7f9ff",
+                        "primary-fixed-dim": "#82d3de",
+                        "on-secondary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "surface-container-low": "#f1f4f9",
+                        "on-tertiary-container": "#88f1e1",
+                        "on-primary-fixed": "#001f23",
+                        "surface-container": "#ebeef3"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px",
+                        "unit": "4px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "label-sm": ["Inter"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"]
+                    },
+                    fontSize: {
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }]
+                    },
+                    boxShadow: {
+                        'teal-soft': '0 8px 24px -4px rgba(0, 109, 119, 0.08), 0 4px 12px -2px rgba(0, 109, 119, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .label-font { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col pt-16 pb-20 lg:pb-0">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop h-16 bg-surface dark:bg-on-background border-b border-outline-variant dark:border-outline shadow-sm transition-all duration-200 active:opacity-80">
+<div class="flex items-center gap-6">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-inverse-primary">GotongCommerce</span>
+<div class="hidden md:flex items-center bg-surface-container px-4 py-2 rounded-full border border-outline-variant">
+<span class="material-symbols-outlined text-on-surface-variant mr-2 text-[20px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md font-body-md p-0 text-on-surface w-64 placeholder-on-surface-variant" placeholder="Search orders..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="hidden md:flex items-center justify-center bg-primary text-on-primary font-label-sm text-label-sm px-4 py-2 rounded-full hover:opacity-90 transition-opacity">
+                Add Product
+            </button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<img alt="Merchant Profile Avatar" class="w-8 h-8 rounded-full border border-outline-variant object-cover cursor-pointer" data-alt="A small, professional headshot photograph of a young businessman smiling softly. The portrait is warmly lit, evoking a modern, approachable corporate aesthetic typical of high-end business profiles. The background is slightly blurred to emphasize the subject." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAk7Hdf6n26fqgh7gO1MJI_fy_S1aax30bQbBbc64_C5IFnLf9_AXi5GNikwcoE_CdO0o2qeduK3KhvIJDBcPEnjTghgci4eTKdfyadGRt0naZGR3MBSY2s4Rb3oOfR6hfaDj7OvzhGOMVeEeXU3h3nNRfioetOYZNGc2zCWwGK2-0xrBCll1SEnTgax-0a4lSmhIK1L0JaSPX88VvNnZlwn4ACHujWyKxFl5oXo0BEKll0AKPzAn2p3vM3sMa-hZMbe_r8NgofTEE"/>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="flex-grow max-w-container-max w-full mx-auto px-margin-mobile md:px-margin-desktop py-8 flex flex-col lg:flex-row gap-gutter">
+<!-- Left Sub-Navigation -->
+<aside class="w-full lg:w-64 flex-shrink-0">
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-teal-soft border border-outline-variant/50 sticky top-24">
+<div class="flex items-center gap-4 mb-8">
+<img alt="Customer Profile" class="w-12 h-12 rounded-full object-cover border border-outline-variant" data-alt="A small, professional headshot photograph of a young woman with a neutral, pleasant expression. The portrait is well-lit with natural light, suitable for a minimalist user profile avatar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4sOAzzCMTkHLct-sdRXhiLl7kMpdzTZGpCjaatT8uvJ5YZuNTo4dmIeBKL9lpzhsaqM3189EWKBWJCcQLcSC-NXiF1GnleyKrKqOaQSZQg2mD4ZS8kLpO5jWonCqYiW4P1Dka4l5IDORYMgMBDJEw8y4wr0_LViCP0gFcmwiL8LCFqQGRIouBgDpwMIgexAA9IuO7PLpcqaghMqNYpuZht-DzU7aqex9jCzuevaoCe2X3DzTcn5UYjvbm7opsbogkKRnz313lTFc"/>
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Sarah Connor</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">sarah.c@example.com</p>
+</div>
+</div>
+<nav class="flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">person</span>
+                        Profile
+                    </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary-container text-on-primary-container font-body-md text-body-md font-medium" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">local_mall</span>
+                        Orders
+                    </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">location_on</span>
+                        Addresses
+                    </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-variant transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">security</span>
+                        Security
+                    </a>
+</nav>
+</div>
+</aside>
+<!-- Orders Area -->
+<section class="flex-grow">
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface">Order History</h1>
+<div class="flex items-center bg-surface-container rounded-lg p-1 border border-outline-variant w-fit">
+<button class="px-4 py-1.5 rounded-md bg-surface-container-lowest text-primary font-label-sm text-label-sm shadow-sm">All</button>
+<button class="px-4 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors">In Transit</button>
+<button class="px-4 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors">Delivered</button>
+</div>
+</div>
+<div class="flex flex-col gap-6">
+<!-- Order Card: In Transit -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-teal-soft overflow-hidden">
+<div class="p-6 border-b border-outline-variant/30 flex flex-col md:flex-row justify-between md:items-center gap-4 bg-surface-container-low/50">
+<div class="flex flex-col md:flex-row md:gap-8 gap-2">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Order Placed</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Oct 24, 2023</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Rp 1.450.000</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Order #</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">LH-8924-BNC</p>
+</div>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm w-fit">
+<span class="material-symbols-outlined text-[16px]">local_shipping</span>
+                            In Transit
+                        </div>
+</div>
+<div class="p-6 flex flex-col md:flex-row gap-6">
+<img alt="Ceramic Vase" class="w-24 h-24 object-cover rounded-lg border border-outline-variant/50" data-alt="A sleek, modern ceramic vase with a matte white finish sitting on a clean, light wood surface. The lighting is soft and natural, emphasizing the subtle curves and minimalist aesthetic of the object. The background is a crisp, out-of-focus white wall." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4JFNtic6JgVlLGgoDVgZvreBlhZLHUWSLHYiqJoKHIrSVNJuG5yKVH9zFpOh_M7d7GIfLEMbeo5llBd4oFYkgDuLCSeOPoAzg2uZcTt2XHcrhuCm1m7x_N8x-xNrZ8O-hSh6qmI1nK-6daeEPBOpKSLJZB5kTN6TtfMcpMTBgAaxF4YOVaQlLwdCurTLhWfLJfgZ1eGu5TzfZu3Y-PEPPYA5J3733d7UxSHEuJOo6HWhrXWHl4_C_EJNE3OVfv62kxCHa8Jn3tyw"/>
+<div class="flex-grow flex flex-col justify-center">
+<h3 class="font-title-lg text-title-lg text-on-surface">Minimalist Ceramic Vase</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Matte White • Qty: 2</p>
+<p class="font-body-md text-body-md text-primary font-medium mt-2">Expected delivery: Oct 28</p>
+</div>
+<div class="flex flex-col justify-center gap-3 min-w-[140px]">
+<button class="w-full py-2 px-4 rounded-full border border-primary text-primary font-label-sm text-label-sm hover:bg-primary-container hover:text-on-primary-container transition-colors text-center">View Details</button>
+<button class="w-full py-2 px-4 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm hover:opacity-90 transition-opacity text-center">Track Package</button>
+</div>
+</div>
+</div>
+<!-- Order Card: Delivered -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-teal-soft overflow-hidden">
+<div class="p-6 border-b border-outline-variant/30 flex flex-col md:flex-row justify-between md:items-center gap-4">
+<div class="flex flex-col md:flex-row md:gap-8 gap-2">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Order Placed</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Sep 12, 2023</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Rp 850.000</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Order #</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">LH-7102-MXP</p>
+</div>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm w-fit">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                            Delivered
+                        </div>
+</div>
+<div class="p-6 flex flex-col md:flex-row gap-6">
+<img alt="Pendant Lamp" class="w-24 h-24 object-cover rounded-lg border border-outline-variant/50" data-alt="A stylish, industrial-chic pendant lamp hanging from the ceiling. It features a matte black metal dome shade with a brass fitting. The lighting is moody yet clear, showcasing the lamp's design details against a soft, off-white background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCH9SaDdOg9z_8Nabxz81IGr151VyHBTc_M5hcOQ0go_UxM6FyY6BCzvXF94g1u6hTRxVxoRxx8-s3jF2zR-xGk_JS91uQXXWqJNMcGK3NGSNp6lNAyv-89TErZUMeNTwb4P6LuRZzRtezpS_WT_5BBoGoyaBBloQKkjB59hDZgw8SIgsXggWDKkziN0Lx3VEgCCLjacvtnINxgcA-k6r4QBmlEAinewbEwAyTDu6GfZbOeJfo6DGU23nPnxS6UroR4ZgvlRgsxZ3w"/>
+<div class="flex-grow flex flex-col justify-center">
+<h3 class="font-title-lg text-title-lg text-on-surface">Industrial Pendant Lamp</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Matte Black • Qty: 1</p>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">Delivered on Sep 15, 2023</p>
+</div>
+<div class="flex flex-col justify-center gap-3 min-w-[140px]">
+<button class="w-full py-2 px-4 rounded-full border border-outline text-on-surface font-label-sm text-label-sm hover:bg-surface-variant transition-colors text-center">View Details</button>
+<button class="w-full py-2 px-4 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm hover:bg-primary-container transition-colors text-center">Buy Again</button>
+</div>
+</div>
+</div>
+<!-- Order Card: Cancelled -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-sm overflow-hidden opacity-75 grayscale-[20%]">
+<div class="p-6 border-b border-outline-variant/30 flex flex-col md:flex-row justify-between md:items-center gap-4">
+<div class="flex flex-col md:flex-row md:gap-8 gap-2">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Order Placed</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Aug 05, 2023</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Rp 3.200.000</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Order #</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">LH-4419-XCT</p>
+</div>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm w-fit">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+                            Cancelled
+                        </div>
+</div>
+<div class="p-6 flex flex-col md:flex-row gap-6">
+<img alt="Armchair" class="w-24 h-24 object-cover rounded-lg border border-outline-variant/50" data-alt="A modern, mid-century style armchair upholstered in a soft, teal-colored fabric. It features slender, tapered wooden legs. The chair is positioned in a bright, minimalist studio setting with neutral lighting, emphasizing its clean lines and texture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5dlGL0Idv3GYwQyQSYZNNBnM0mMXFgl_FjWvLgvqGxRx4FKE20Dk6mUIncVS12IBaCvRJ7sV-5vhLETHnuIwl9P1yNfcByZN1tRcQ2C1tgimi7G1Bz253YWFFMTi4Oq5TmHu5Lf7T87UF82ufaZlNNALL7AmJei0luHpYwLSzzcBiy8ynXGB7wtwHQ5VUnqqmwzuJAIwu2rKDKjWefIbYRyPC2U5okdd2PGlVcLeHzePd1b2yzBeV07SKTnG1qnGLwm8hU17YTeo"/>
+<div class="flex-grow flex flex-col justify-center">
+<h3 class="font-title-lg text-title-lg text-on-surface">Mid-Century Armchair</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Teal Fabric • Qty: 1</p>
+<p class="font-body-md text-body-md text-on-error mt-2">Cancelled by user on Aug 06</p>
+</div>
+<div class="flex flex-col justify-center gap-3 min-w-[140px]">
+<button class="w-full py-2 px-4 rounded-full border border-outline text-on-surface font-label-sm text-label-sm hover:bg-surface-variant transition-colors text-center">View Details</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full py-10 mt-auto bg-surface-container-highest flex flex-col md:flex-row justify-between items-center px-margin-desktop max-w-container-max mx-auto flat">
+<div class="font-title-lg text-title-lg font-bold text-on-surface mb-4 md:mb-0">
+            GotongCommerce
+        </div>
+<nav class="flex gap-6">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">Contact Support</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">Merchant Guide</a>
+</nav>
+<div class="mt-6 md:mt-0 font-body-md text-body-md text-on-surface-variant">
+            © 2024 GotongCommerce. Digital Gotong Royong for SMEs.
+        </div>
+</footer>
+<!-- BottomNavBar (Mobile) -->
+<nav class="lg:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-3 bg-surface dark:bg-on-background z-50 rounded-t-xl border-t border-outline-variant dark:border-outline shadow-lg scale-95 transition-transform duration-150">
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant active:bg-surface-variant p-2 rounded-lg">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm mt-1">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant active:bg-surface-variant p-2 rounded-lg">
+<span class="material-symbols-outlined">storefront</span>
+<span class="font-label-sm text-label-sm mt-1">Shop</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant active:bg-surface-variant p-2 rounded-lg">
+<span class="material-symbols-outlined">shopping_bag</span>
+<span class="font-label-sm text-label-sm mt-1">Cart</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-label-sm text-label-sm mt-1 font-medium">Account</span>
+</button>
+</nav>
+</body></html>
