@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchTenantBySubdomain, parseSubdomainFromHost } from "./lib/insforge";
+import { fetchTenantByCustomHost, fetchTenantBySubdomain, parseSubdomainFromHost } from "./lib/insforge";
 import { SUBDOMAIN_HEADER, TENANT_HEADER } from "./lib/tenant";
-import { checkRateLimit, RATE_LIMITS } from "./lib/rate-limit";
+import { checkRateLimit, RATE_LIMITS, type RateLimitConfig } from "./lib/rate-limit";
 
 // Resolusi tenant tunggal di edge: Host -> tenant_id.
 // Lihat design.md "Tenant Isolation Strategy / Lapisan 1".
@@ -23,7 +23,7 @@ export async function middleware(req: NextRequest) {
     const path = req.nextUrl.pathname;
 
     // Select rate limit based on endpoint
-    let config_rl = RATE_LIMITS.general;
+    let config_rl: RateLimitConfig = RATE_LIMITS.general;
     if (path.includes("/checkout") || path === "/checkout") config_rl = RATE_LIMITS.checkout;
     else if (path.includes("/track")) config_rl = RATE_LIMITS.track;
     else if (path.includes("/auth")) config_rl = RATE_LIMITS.auth;
@@ -31,7 +31,7 @@ export async function middleware(req: NextRequest) {
 
     const result = checkRateLimit(`${ip}:${path}`, config_rl);
     if (!result.allowed) {
-      return NextResponse.json(
+      return secure(NextResponse.json(
         { error: "Too many requests. Please try again later." },
         {
           status: 429,
@@ -40,7 +40,7 @@ export async function middleware(req: NextRequest) {
             "X-RateLimit-Remaining": "0",
           },
         },
-      );
+      ));
     }
   }
 
@@ -51,33 +51,55 @@ export async function middleware(req: NextRequest) {
       ?? "unknown";
     const result = checkRateLimit(`${ip}:checkout-post`, RATE_LIMITS.checkout);
     if (!result.allowed) {
-      return NextResponse.json(
+      return secure(NextResponse.json(
         { error: "Terlalu banyak percobaan. Coba lagi nanti." },
         { status: 429 },
-      );
+      ));
     }
   }
 
   const host = req.headers.get("host");
-  const subdomain = parseSubdomainFromHost(host);
+  const hostname = host?.split(":")[0]?.toLowerCase() ?? "";
+  const isPlatformHost =
+    hostname === "localhost"
+    || hostname.endsWith(".localhost")
+    || hostname === "midsite.id"
+    || hostname.endsWith(".midsite.id");
+  const detectedSubdomain = isPlatformHost ? parseSubdomainFromHost(host) : null;
+  const defaultDevSubdomain =
+    process.env.DEFAULT_TENANT_SUBDOMAIN?.trim()
+    || (process.env.NODE_ENV === "development" ? "bear-thrift" : "");
+  const subdomain = detectedSubdomain || defaultDevSubdomain || null;
 
   const res = NextResponse.next();
 
-  // Default: tanpa subdomain berarti landing platform (kami biarkan landing).
+  // Production root tetap dapat dipakai sebagai landing platform. Di local
+  // development, bare localhost:3000 diarahkan ke tenant default agar port
+  // storefront tidak tertukar dengan landing app di port 3003.
   if (!subdomain) {
     res.headers.set(SUBDOMAIN_HEADER, "");
     res.headers.set(TENANT_HEADER, "");
-    return res;
+    return secure(res);
   }
 
   try {
-    const tenant = await fetchTenantBySubdomain(subdomain);
-    res.headers.set(SUBDOMAIN_HEADER, subdomain);
+    const tenant = isPlatformHost
+      ? await fetchTenantBySubdomain(subdomain)
+      : await fetchTenantByCustomHost(hostname);
+    res.headers.set(SUBDOMAIN_HEADER, tenant?.subdomain ?? subdomain);
     res.headers.set(TENANT_HEADER, tenant?.id ?? "");
   } catch {
     res.headers.set(SUBDOMAIN_HEADER, subdomain);
     res.headers.set(TENANT_HEADER, "");
   }
 
-  return res;
+  return secure(res);
+}
+
+function secure(response: NextResponse) {
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "SAMEORIGIN");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  return response;
 }

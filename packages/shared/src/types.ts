@@ -20,7 +20,7 @@ export const asOrderId = (s: string): OrderId => s as OrderId;
 export type Role = "owner" | "admin" | "staff";
 export type ActorKind = "customer" | "staff" | "anonymous" | "system";
 
-export type Plan = "free" | "basic" | "pro" | "business";
+export type Plan = "starter" | "pro" | "business";
 
 export type Locale = "id" | "en";
 

@@ -1,8 +1,9 @@
-// Storefront editor — wired to DB (theme_settings table)
+// Storefront Editor — full-page experience (no admin sidebar)
 import { adminListTenants } from "@/lib/insforge";
 import { getTenantQuota, hasFeature } from "@/lib/quota";
-import EditorForm from "./form";
 import { saveThemeAction } from "./actions";
+import { saveContentAction } from "./content/actions";
+import StudioEditor from "./studio-editor";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
@@ -29,9 +30,11 @@ export default async function EditorPage() {
 
   if (!tenant) {
     return (
-      <div>
-        <h1 className="text-headline-md text-on-surface">Storefront Editor</h1>
-        <p className="mt-4 text-body-md text-on-surface-variant">Belum ada tenant.</p>
+      <div className="min-h-screen flex items-center justify-center bg-surface">
+        <div className="text-center">
+          <h1 className="text-headline-md text-on-surface">Storefront Editor</h1>
+          <p className="mt-4 text-body-md text-on-surface-variant">Belum ada tenant.</p>
+        </div>
       </div>
     );
   }
@@ -40,29 +43,47 @@ export default async function EditorPage() {
   const quota = await getTenantQuota(tenant.id);
   const canMultiTemplate = hasFeature(quota.planId, "multiTemplate");
 
-  return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-headline-md text-on-surface">Storefront Editor</h1>
-        <p className="text-body-md text-on-surface-variant mt-1">
-          Kustomisasi tampilan toko <strong>{tenant.name}</strong>.
-          {theme?.published_at && (
-            <span className="ml-2 text-label-sm font-label text-tertiary">
-              Terakhir publish: {new Date(theme.published_at).toLocaleString("id-ID")}
-            </span>
-          )}
-        </p>
-      </div>
+  const contentJson = theme?.content_json ?? {};
+  const initialContent = {
+    hero: {
+      headline: contentJson.hero?.headline ?? "",
+      subtitle: contentJson.hero?.subtitle ?? "",
+      buttonText: contentJson.hero?.buttonText ?? "",
+      buttonLink: contentJson.hero?.buttonLink ?? "/shop",
+      imageUrl: contentJson.hero?.imageUrl ?? "",
+    },
+    navbar: {
+      logoText: contentJson.navbar?.logoText ?? "",
+      showShop: contentJson.navbar?.showShop ?? true,
+      showFaq: contentJson.navbar?.showFaq ?? true,
+      showTrack: contentJson.navbar?.showTrack ?? true,
+    },
+    featured: {
+      enabled: contentJson.featured?.enabled ?? true,
+      title: contentJson.featured?.title ?? "",
+      subtitle: contentJson.featured?.subtitle ?? "",
+      limit: contentJson.featured?.limit ?? 3,
+    },
+    footer: {
+      description: contentJson.footer?.description ?? "",
+      email: contentJson.footer?.email ?? "",
+      phone: contentJson.footer?.phone ?? "",
+      showBranding: contentJson.footer?.showBranding ?? true,
+    },
+  };
 
-      <EditorForm
-        tenantId={tenant.id}
-        subdomain={tenant.subdomain}
-        currentTemplate={theme?.template_id ?? "lentera"}
-        currentPrimaryColor={theme?.primary_color ?? "#00535b"}
-        currentSecondaryColor={theme?.secondary_color ?? "#8e4e14"}
-        action={saveThemeAction}
-        canMultiTemplate={canMultiTemplate}
-      />
-    </div>
+  return (
+    <StudioEditor
+      tenantId={tenant.id}
+      tenantName={tenant.name}
+      subdomain={tenant.subdomain}
+      currentTemplate={theme?.template_id ?? "lentera"}
+      currentPrimaryColor={theme?.primary_color ?? "#00535b"}
+      currentSecondaryColor={theme?.secondary_color ?? "#8e4e14"}
+      initialContent={initialContent}
+      canMultiTemplate={canMultiTemplate}
+      saveThemeAction={saveThemeAction}
+      saveContentAction={saveContentAction}
+    />
   );
 }

@@ -3,44 +3,29 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { createTenantAction } from "./actions";
+import { PLANS as PLAN_CONFIG, PLAN_ORDER, getPlanFeatureLabels } from "@midsite/shared/plans";
+import { STOREFRONT_TEMPLATES, templatesForPlan } from "@midsite/shared/templates";
 
-const PLANS = [
-  {
-    code: "free",
-    name: "Starter",
-    price: "Gratis",
-    desc: "Untuk yang baru mulai",
-    features: ["20 produk", "1 staff", "Subdomain .midsite.id", "100 MB storage"],
-  },
-  {
-    code: "basic",
-    name: "Basic",
-    price: "Rp99.000/bln",
-    desc: "Toko yang mulai berkembang",
-    features: ["200 produk", "3 staff", "1 custom domain", "1 GB storage"],
-  },
-  {
-    code: "pro",
-    name: "Pro",
-    price: "Rp299.000/bln",
-    desc: "Untuk bisnis serius",
-    features: ["2.000 produk", "10 staff", "3 custom domain", "10 GB storage", "Tanpa branding"],
-    recommended: true,
-  },
-  {
-    code: "business",
-    name: "Business",
-    price: "Rp999.000/bln",
-    desc: "Enterprise-grade",
-    features: ["Produk unlimited", "Staff unlimited", "10 custom domain", "50 GB storage", "Priority support"],
-  },
-];
+const PLANS = PLAN_ORDER.map((code) => {
+  const plan = PLAN_CONFIG[code];
+  return {
+    code: plan.id,
+    name: plan.name,
+    price: plan.priceIdr === 0 ? "Gratis" : `Rp${plan.priceIdr.toLocaleString("id-ID")}/bln`,
+    desc: plan.tagline,
+    features: getPlanFeatureLabels(plan.id),
+    recommended: plan.id === "pro",
+  };
+});
 
 export default function OnboardingPage() {
   const [step, setStep] = useState(1);
+  const [ownerName, setOwnerName] = useState("");
+  const [ownerPhone, setOwnerPhone] = useState("");
   const [storeName, setStoreName] = useState("");
   const [subdomain, setSubdomain] = useState("");
-  const [selectedPlan, setSelectedPlan] = useState("free");
+  const [selectedPlan, setSelectedPlan] = useState("starter");
+  const [selectedTemplate, setSelectedTemplate] = useState("lentera");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -49,8 +34,16 @@ export default function OnboardingPage() {
   const isSubdomainValid = subdomain.length >= 3 && subdomain.length <= 20 && subdomainRegex.test(subdomain);
 
   function handleStep1Next() {
+    if (!ownerName.trim()) {
+      setError("Nama owner wajib diisi");
+      return;
+    }
     if (!storeName.trim()) {
       setError("Nama toko wajib diisi");
+      return;
+    }
+    if (!/^(\+62|62|0)[0-9]{8,13}$/.test(ownerPhone.replace(/[\s-]/g, ""))) {
+      setError("Nomor telepon owner belum valid");
       return;
     }
     if (!isSubdomainValid) {
@@ -67,21 +60,32 @@ export default function OnboardingPage() {
     startTransition(async () => {
       const fd = new FormData();
       fd.set("store_name", storeName.trim());
+      fd.set("owner_name", ownerName.trim());
+      fd.set("owner_phone", ownerPhone.trim());
       fd.set("subdomain", subdomain);
       fd.set("plan_code", selectedPlan);
+      fd.set("template_id", selectedTemplate);
 
       const result = await createTenantAction(fd);
       if (!result.ok) {
         setError(result.error ?? "Terjadi kesalahan");
         return;
       }
+
+      // If paid plan returns a payment URL, redirect to Midtrans
+      if (result.paymentUrl) {
+        window.location.href = result.paymentUrl;
+        return;
+      }
+
+      // Free plan — go to success step
       setStep(3);
     });
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-surface to-surface-container-low flex items-center justify-center px-margin-mobile py-12">
-      <div className="w-full max-w-3xl">
+    <div className="min-h-screen bg-gradient-to-br from-surface to-surface-container-low flex items-center justify-center px-3 py-6 sm:px-margin-mobile sm:py-12">
+      <div className="w-full max-w-5xl">
         {/* Progress */}
         <div className="flex items-center justify-center gap-2 mb-8">
           {[1, 2, 3].map((s) => (
@@ -108,7 +112,7 @@ export default function OnboardingPage() {
           ))}
         </div>
 
-        <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 shadow-card p-8 md:p-10">
+        <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 shadow-card p-4 sm:p-8 md:p-10">
           {/* Step 1: Store name + subdomain */}
           {step === 1 && (
             <div className="space-y-6">
@@ -120,6 +124,15 @@ export default function OnboardingPage() {
                 </p>
               </div>
               <div className="space-y-4">
+                <div className="flex flex-col gap-2">
+                  <label className="text-body-md font-semibold text-on-surface">Nama Owner</label>
+                  <input
+                    value={ownerName}
+                    onChange={(e) => setOwnerName(e.target.value)}
+                    placeholder="Nama Anda"
+                    className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md focus:outline-none focus:ring-2 focus:ring-primary transition-all"
+                  />
+                </div>
                 <div className="flex flex-col gap-2">
                   <label className="text-body-md font-semibold text-on-surface">Nama Toko</label>
                   <input
@@ -136,6 +149,16 @@ export default function OnboardingPage() {
                       );
                     }}
                     placeholder="Lentera Home"
+                    className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md focus:outline-none focus:ring-2 focus:ring-primary transition-all"
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="text-body-md font-semibold text-on-surface">Nomor Telepon Owner</label>
+                  <input
+                    type="tel"
+                    value={ownerPhone}
+                    onChange={(e) => setOwnerPhone(e.target.value)}
+                    placeholder="08xxxxxxxxxx"
                     className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md focus:outline-none focus:ring-2 focus:ring-primary transition-all"
                   />
                 </div>
@@ -189,7 +212,7 @@ export default function OnboardingPage() {
 
               <button
                 onClick={handleStep1Next}
-                disabled={!storeName || !subdomain}
+                disabled={!ownerName || !ownerPhone || !storeName || !subdomain}
                 className="w-full bg-primary text-on-primary text-body-md font-semibold py-3.5 rounded-full hover:bg-primary-container transition-all shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Lanjut
@@ -208,12 +231,15 @@ export default function OnboardingPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 {PLANS.map((plan) => (
                   <button
                     key={plan.code}
                     type="button"
-                    onClick={() => setSelectedPlan(plan.code)}
+                    onClick={() => {
+                      setSelectedPlan(plan.code);
+                      if (!templatesForPlan(plan.code).some((template) => template.id === selectedTemplate)) setSelectedTemplate("lentera");
+                    }}
                     className={`relative text-left p-5 rounded-2xl border transition-all ${
                       selectedPlan === plan.code
                         ? "border-primary bg-primary-container/5 shadow-card ring-2 ring-primary/30"
@@ -238,6 +264,29 @@ export default function OnboardingPage() {
                     </ul>
                   </button>
                 ))}
+              </div>
+
+              <div>
+                <h2 className="text-title-lg font-bold text-on-surface">Pilih Template Awal</h2>
+                <p className="mt-1 text-body-sm text-on-surface-variant">Starter mendapat satu template. Pro dan Business dapat memakai semua template.</p>
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {STOREFRONT_TEMPLATES.map((template) => {
+                    const allowed = templatesForPlan(selectedPlan).some((item) => item.id === template.id);
+                    return (
+                      <button
+                        key={template.id}
+                        type="button"
+                        disabled={!allowed}
+                        onClick={() => setSelectedTemplate(template.id)}
+                        className={`rounded-xl border p-4 text-left transition-all disabled:cursor-not-allowed disabled:opacity-40 ${selectedTemplate === template.id ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-outline-variant/30"}`}
+                      >
+                        <span className="material-symbols-outlined text-primary">web</span>
+                        <p className="mt-2 text-body-md font-semibold">{template.name}</p>
+                        <p className="mt-1 text-label-sm text-on-surface-variant">{template.description}</p>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {error && (

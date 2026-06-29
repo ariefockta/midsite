@@ -1,0 +1,34 @@
+name: Production Preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Create protected production environment file
+        shell: bash
+        env:
+          PRODUCTION_ENV_FILE: ${{ secrets.PRODUCTION_ENV_FILE }}
+        run: |
+          test -n "$PRODUCTION_ENV_FILE"
+          umask 077
+          printf '%s\n' "$PRODUCTION_ENV_FILE" > .env.preflight
+
+      - name: Validate production secrets
+        run: node scripts/production-preflight.mjs .env.preflight
+
+      - name: Validate production Compose
+        run: docker compose --env-file .env.preflight -f docker/docker-compose.prod.yml config --quiet

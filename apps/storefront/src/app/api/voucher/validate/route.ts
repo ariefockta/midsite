@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { applyVoucher, type Voucher } from "@midsite/domain";
+import { TENANT_HEADER } from "@/lib/tenant";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 
@@ -11,14 +12,15 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ valid: false, reason: "invalid_body" }, { status: 400 });
 
-  const { tenant_id, code, subtotal_idr } = body;
-  if (!tenant_id || !code || subtotal_idr == null) {
+  const { code, subtotal_idr } = body;
+  const tenantId = req.headers.get(TENANT_HEADER);
+  if (!tenantId || !code || subtotal_idr == null) {
     return NextResponse.json({ valid: false, reason: "missing_fields" }, { status: 400 });
   }
 
   // Fetch voucher from DB
   const res = await fetch(
-    `${POSTGREST_URL}/voucher?tenant_id=eq.${encodeURIComponent(tenant_id)}&code=eq.${encodeURIComponent(code)}&select=*&limit=1`,
+    `${POSTGREST_URL}/voucher?tenant_id=eq.${encodeURIComponent(tenantId)}&code=eq.${encodeURIComponent(String(code).toUpperCase())}&select=*&limit=1`,
     { cache: "no-store" },
   );
   if (!res.ok) return NextResponse.json({ valid: false, reason: "db_error" }, { status: 500 });

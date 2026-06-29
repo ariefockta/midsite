@@ -3,6 +3,8 @@
 // Real integration requires MIDTRANS_SERVER_KEY to be set.
 
 import "server-only";
+import { getPlanById } from "@midsite/shared/plans";
+import { randomUUID } from "node:crypto";
 
 const MIDTRANS_SERVER_KEY = process.env.MIDTRANS_SERVER_KEY ?? "";
 const MIDTRANS_IS_PRODUCTION = process.env.MIDTRANS_IS_PRODUCTION === "true";
@@ -15,13 +17,6 @@ function svcHeaders(): HeadersInit {
     ...(INSFORGE_SERVICE_KEY ? { Authorization: `Bearer ${INSFORGE_SERVICE_KEY}` } : {}),
   };
 }
-
-const PLAN_PRICES: Record<string, number> = {
-  free: 0,
-  basic: 99000,
-  pro: 299000,
-  business: 999000,
-};
 
 export interface BillingCycleResult {
   success: boolean;
@@ -45,40 +40,12 @@ export async function processBillingCycle(subscriptionId: string): Promise<Billi
   const sub = subs[0];
   if (!sub) return { success: false, error: "Subscription not found" };
 
-  const amount = PLAN_PRICES[sub.plan_code] ?? 0;
+  const amount = getPlanById(sub.plan_code === "free" ? "starter" : sub.plan_code).priceIdr;
   if (amount === 0) return { success: true }; // Free plan, no charge
 
-  if (!MIDTRANS_SERVER_KEY) {
-    // Stub: simulate successful charge
-    const newPeriodEnd = new Date();
-    newPeriodEnd.setDate(newPeriodEnd.getDate() + 30);
-
-    // Create invoice
-    const invRes = await fetch(`${POSTGREST_URL}/invoice`, {
-      method: "POST",
-      headers: { ...svcHeaders(), Prefer: "return=representation" },
-      body: JSON.stringify({
-        tenant_id: sub.tenant_id,
-        subscription_id: sub.id,
-        amount_idr: amount,
-        status: "paid",
-        period_start: sub.current_period_end ?? new Date().toISOString().slice(0, 10),
-        period_end: newPeriodEnd.toISOString().slice(0, 10),
-      }),
-    });
-
-    // Update subscription period
-    await fetch(`${POSTGREST_URL}/subscription?id=eq.${sub.id}`, {
-      method: "PATCH",
-      headers: svcHeaders(),
-      body: JSON.stringify({
-        current_period_start: sub.current_period_end ?? new Date().toISOString().slice(0, 10),
-        current_period_end: newPeriodEnd.toISOString().slice(0, 10),
-      }),
-    });
-
-    const inv = invRes.ok ? (await invRes.json())[0] : null;
-    return { success: true, invoiceId: inv?.id };
+  if (!MIDTRANS_SERVER_KEY) return { success: false, error: "Midtrans belum dikonfigurasi" };
+  if (!sub.midtrans_subscription_id) {
+    return { success: false, error: "Metode pembayaran recurring belum tersimpan" };
   }
 
   // Real Midtrans charge (Core API)
@@ -87,6 +54,7 @@ export async function processBillingCycle(subscriptionId: string): Promise<Billi
     : "https://api.sandbox.midtrans.com/v2/charge";
 
   const auth = Buffer.from(`${MIDTRANS_SERVER_KEY}:`).toString("base64");
+  const orderId = `SUB-${sub.id}-${Date.now()}`;
   const chargeRes = await fetch(baseUrl, {
     method: "POST",
     headers: {
@@ -96,7 +64,7 @@ export async function processBillingCycle(subscriptionId: string): Promise<Billi
     body: JSON.stringify({
       payment_type: "credit_card",
       transaction_details: {
-        order_id: `SUB-${sub.id}-${Date.now()}`,
+        order_id: orderId,
         gross_amount: amount,
       },
       credit_card: {
@@ -112,7 +80,52 @@ export async function processBillingCycle(subscriptionId: string): Promise<Billi
 
   const chargeData = await chargeRes.json();
   if (chargeData.transaction_status === "capture" || chargeData.transaction_status === "settlement") {
-    return { success: true };
+    const periodStart = sub.current_period_end ?? new Date().toISOString().slice(0, 10);
+    const periodEndDate = new Date(periodStart);
+    periodEndDate.setDate(periodEndDate.getDate() + 30);
+    const periodEnd = periodEndDate.toISOString().slice(0, 10);
+    const txRes = await fetch(`${POSTGREST_URL}/billing_transaction`, {
+      method: "POST",
+      headers: { ...svcHeaders(), Prefer: "return=representation" },
+      body: JSON.stringify({
+        tenant_id: sub.tenant_id,
+        subscription_id: sub.id,
+        external_order_id: orderId,
+        provider: "midtrans",
+        purpose: "renewal",
+        target_plan_code: sub.plan_code,
+        amount_idr: amount,
+        status: "paid",
+        provider_transaction_id: chargeData.transaction_id ?? null,
+        provider_payment_type: chargeData.payment_type ?? "credit_card",
+        provider_status: chargeData.transaction_status,
+        paid_at: new Date().toISOString(),
+        raw_payload: chargeData,
+      }),
+    });
+    const tx = txRes.ok ? (await txRes.json())[0] : null;
+    await fetch(`${POSTGREST_URL}/subscription?id=eq.${sub.id}`, {
+      method: "PATCH",
+      headers: svcHeaders(),
+      body: JSON.stringify({ current_period_start: periodStart, current_period_end: periodEnd, status: "active" }),
+    });
+    const invRes = await fetch(`${POSTGREST_URL}/invoice`, {
+      method: "POST",
+      headers: { ...svcHeaders(), Prefer: "return=representation" },
+      body: JSON.stringify({
+        tenant_id: sub.tenant_id,
+        subscription_id: sub.id,
+        billing_transaction_id: tx?.id ?? null,
+        invoice_number: `INV-${periodStart.replaceAll("-", "")}-${randomUUID().slice(0, 8).toUpperCase()}`,
+        amount_idr: amount,
+        status: "paid",
+        period_start: periodStart,
+        period_end: periodEnd,
+        paid_at: new Date().toISOString(),
+      }),
+    });
+    const invoice = invRes.ok ? (await invRes.json())[0] : null;
+    return { success: true, invoiceId: invoice?.id };
   }
 
   return { success: false, error: chargeData.status_message ?? "Charge failed" };
@@ -125,6 +138,13 @@ export async function downgradeToFree(tenantId: string): Promise<void> {
   await fetch(`${POSTGREST_URL}/subscription?tenant_id=eq.${tenantId}`, {
     method: "PATCH",
     headers: svcHeaders(),
-    body: JSON.stringify({ plan_code: "free", status: "past_due" }),
+    body: JSON.stringify({
+      plan_code: "starter",
+      status: "active",
+      current_period_start: null,
+      current_period_end: null,
+      midtrans_subscription_id: null,
+      updated_at: new Date().toISOString(),
+    }),
   });
 }

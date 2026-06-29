@@ -11,6 +11,27 @@
 
 BEGIN;
 
+-- Make the migration safe to re-run after a partial or previous deployment.
+DO $$
+DECLARE
+  policy_row record;
+BEGIN
+  FOR policy_row IN
+    SELECT schemaname, tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND policyname LIKE '%\_prod\_%' ESCAPE '\'
+  LOOP
+    EXECUTE format(
+      'DROP POLICY IF EXISTS %I ON %I.%I',
+      policy_row.policyname,
+      policy_row.schemaname,
+      policy_row.tablename
+    );
+  END LOOP;
+END
+$$;
+
 -- ============================================================
 -- TENANT
 -- ============================================================

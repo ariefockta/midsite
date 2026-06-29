@@ -1,58 +1,132 @@
-#!/bin/bash
-# Automated PostgreSQL backup script
-# Add to cron: 0 2 * * * /opt/midsite/scripts/backup.sh
-#
-# Keeps last 7 daily backups locally.
-# Optional: upload to Cloudflare R2 or S3.
+#!/usr/bin/env bash
+# Encrypted PostgreSQL + Insforge storage backup with mandatory offsite upload.
+# Cron example: 0 2 * * * /opt/midsite/scripts/backup.sh
 
-set -e
+set -Eeuo pipefail
+umask 077
 
-BACKUP_DIR="/opt/midsite/backups"
-DB_CONTAINER="midsite-postgres"
+ENV_FILE="${ENV_FILE:-/opt/midsite/.env}"
+if [[ -f "$ENV_FILE" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "$ENV_FILE"
+  set +a
+fi
+
+BACKUP_DIR="${BACKUP_DIR:-/opt/midsite/backups}"
+DB_CONTAINER="${DB_CONTAINER:-midsite-postgres}"
 DB_USER="${POSTGRES_USER:-midsite_prod}"
 DB_NAME="${POSTGRES_DB:-insforge}"
-RETENTION_DAYS=7
-TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-BACKUP_FILE="${BACKUP_DIR}/midsite_${TIMESTAMP}.sql.gz"
+STORAGE_VOLUME="${STORAGE_VOLUME:-midsite-storage-data}"
+RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
+S3_BUCKET="${BACKUP_S3_BUCKET:-}"
+S3_PREFIX="${BACKUP_S3_PREFIX:-production}"
+S3_ENDPOINT="${BACKUP_S3_ENDPOINT:-}"
+S3_REGION="${BACKUP_S3_REGION:-auto}"
+TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 
-# Create backup directory
+DB_PLAIN="${BACKUP_DIR}/midsite-db-${TIMESTAMP}.sql.gz"
+STORAGE_PLAIN="${BACKUP_DIR}/midsite-storage-${TIMESTAMP}.tar.gz"
+DB_ENCRYPTED="${DB_PLAIN}.gpg"
+STORAGE_ENCRYPTED="${STORAGE_PLAIN}.gpg"
+
+cleanup() {
+  rm -f "$DB_PLAIN" "$STORAGE_PLAIN"
+}
+trap cleanup EXIT
+
+fail() {
+  echo "[$(date -u --iso-8601=seconds)] ERROR: $*" >&2
+  exit 1
+}
+
+command -v docker >/dev/null || fail "docker tidak ditemukan"
+command -v gzip >/dev/null || fail "gzip tidak ditemukan"
+command -v gpg >/dev/null || fail "gpg tidak ditemukan"
+command -v sha256sum >/dev/null || fail "sha256sum tidak ditemukan"
+command -v aws >/dev/null || fail "aws CLI wajib untuk backup offsite"
+
+[[ -n "${BACKUP_PASSPHRASE:-}" ]] || fail "BACKUP_PASSPHRASE wajib diisi"
+[[ ${#BACKUP_PASSPHRASE} -ge 32 ]] || fail "BACKUP_PASSPHRASE minimal 32 karakter"
+[[ -n "$S3_BUCKET" ]] || fail "BACKUP_S3_BUCKET wajib diisi"
+[[ -n "${POSTGRES_PASSWORD:-}" ]] || fail "POSTGRES_PASSWORD wajib diisi"
+
 mkdir -p "$BACKUP_DIR"
+echo "[$(date -u --iso-8601=seconds)] Memulai backup database dan storage"
 
-echo "[$(date)] Starting backup..."
+docker run --rm \
+  --network "container:${DB_CONTAINER}" \
+  -e PGPASSWORD="$POSTGRES_PASSWORD" \
+  postgres:15-alpine \
+  pg_dump \
+  -h 127.0.0.1 \
+  -p 5432 \
+  --no-owner \
+  --no-privileges \
+  -U "$DB_USER" \
+  "$DB_NAME" | gzip -9 > "$DB_PLAIN"
 
-# Dump and compress
-docker exec "$DB_CONTAINER" pg_dump -U "$DB_USER" "$DB_NAME" | gzip > "$BACKUP_FILE"
+[[ -s "$DB_PLAIN" ]] || fail "dump database kosong"
+gzip -t "$DB_PLAIN" || fail "arsip database rusak"
 
-# Check if backup was created successfully
-if [ -f "$BACKUP_FILE" ] && [ -s "$BACKUP_FILE" ]; then
-    SIZE=$(du -h "$BACKUP_FILE" | cut -f1)
-    echo "[$(date)] Backup successful: $BACKUP_FILE ($SIZE)"
-else
-    echo "[$(date)] ERROR: Backup failed!"
-    exit 1
+docker volume inspect "$STORAGE_VOLUME" >/dev/null \
+  || fail "Docker volume storage tidak ditemukan: $STORAGE_VOLUME"
+docker run --rm \
+  -v "${STORAGE_VOLUME}:/data:ro" \
+  alpine:3.20 \
+  tar -C /data -czf - . > "$STORAGE_PLAIN"
+
+[[ -s "$STORAGE_PLAIN" ]] || fail "backup storage kosong"
+gzip -t "$STORAGE_PLAIN" || fail "arsip storage rusak"
+
+encrypt_file() {
+  local source_file="$1"
+  local output_file="$2"
+  printf '%s' "$BACKUP_PASSPHRASE" | gpg \
+    --batch \
+    --yes \
+    --pinentry-mode loopback \
+    --passphrase-fd 0 \
+    --symmetric \
+    --cipher-algo AES256 \
+    --output "$output_file" \
+    "$source_file"
+  [[ -s "$output_file" ]] || fail "hasil enkripsi kosong: $output_file"
+  sha256sum "$output_file" > "${output_file}.sha256"
+}
+
+encrypt_file "$DB_PLAIN" "$DB_ENCRYPTED"
+encrypt_file "$STORAGE_PLAIN" "$STORAGE_ENCRYPTED"
+
+AWS_ARGS=(--region "$S3_REGION")
+if [[ -n "$S3_ENDPOINT" ]]; then
+  AWS_ARGS+=(--endpoint-url "$S3_ENDPOINT")
 fi
 
-# Remove old backups
-find "$BACKUP_DIR" -name "midsite_*.sql.gz" -mtime +${RETENTION_DAYS} -delete
-echo "[$(date)] Cleaned up backups older than ${RETENTION_DAYS} days"
+upload_file() {
+  local file="$1"
+  local destination="s3://${S3_BUCKET}/${S3_PREFIX}/$(basename "$file")"
+  aws s3 cp "$file" "$destination" "${AWS_ARGS[@]}" --only-show-errors
+  aws s3api head-object \
+    --bucket "$S3_BUCKET" \
+    --key "${S3_PREFIX}/$(basename "$file")" \
+    "${AWS_ARGS[@]}" >/dev/null
+}
 
-# Optional: Upload to Cloudflare R2 (uncomment if configured)
-# Requires: apt install awscli
-# Configure: aws configure --profile r2
-#
-# R2_BUCKET="midsite-backups"
-# R2_ENDPOINT="https://<ACCOUNT_ID>.r2.cloudflarestorage.com"
-# aws s3 cp "$BACKUP_FILE" "s3://${R2_BUCKET}/$(basename $BACKUP_FILE)" \
-#   --endpoint-url "$R2_ENDPOINT" --profile r2
-# echo "[$(date)] Uploaded to R2: $(basename $BACKUP_FILE)"
+for file in \
+  "$DB_ENCRYPTED" \
+  "${DB_ENCRYPTED}.sha256" \
+  "$STORAGE_ENCRYPTED" \
+  "${STORAGE_ENCRYPTED}.sha256"
+do
+  upload_file "$file"
+done
 
-# Encrypt backup (uncomment if BACKUP_PASSPHRASE is set)
-if [ -n "${BACKUP_PASSPHRASE:-}" ]; then
-    gpg --batch --yes --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 "$BACKUP_FILE"
-    rm -f "$BACKUP_FILE"
-    BACKUP_FILE="${BACKUP_FILE}.gpg"
-    echo "[$(date)] Backup encrypted: $BACKUP_FILE"
-    echo "  To decrypt: gpg --decrypt --output backup.sql.gz $BACKUP_FILE"
-fi
+find "$BACKUP_DIR" \
+  -type f \
+  \( -name 'midsite-db-*.gpg' -o -name 'midsite-db-*.gpg.sha256' \
+     -o -name 'midsite-storage-*.gpg' -o -name 'midsite-storage-*.gpg.sha256' \) \
+  -mtime "+${RETENTION_DAYS}" \
+  -delete
 
-echo "[$(date)] Backup complete!"
+echo "[$(date -u --iso-8601=seconds)] Backup terenkripsi dan offsite berhasil"

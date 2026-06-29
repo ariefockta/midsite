@@ -53,7 +53,9 @@ npm run dev:admin
 
 | URL | Untuk |
 |---|---|
+| http://localhost:3000 | Storefront tenant default development (`DEFAULT_TENANT_SUBDOMAIN`) |
 | http://demo.localhost:3000 | Storefront tenant `demo` (subdomain wildcard di localhost) |
+| http://localhost:3003 | Landing page Midsite |
 | http://localhost:3001 | Admin dashboard Midsite (login dulu) |
 | http://localhost:7130/dashboard | Insforge dashboard (kelola DB, Auth, Storage, Functions) |
 | http://localhost:5430 | PostgREST API langsung (tabel domain) |

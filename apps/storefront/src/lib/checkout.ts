@@ -1,11 +1,12 @@
 // Checkout orchestrator (storefront server-side).
-// MVP: panggil PostgREST untuk create order + order_items, lalu init payment
-// via Midtrans Snap (dengan stub fallback bila kredensial belum diset).
+// MVP: panggil PostgREST untuk create order + order_items.
+// Customer-tenant payment v1 memakai manual transfer/QRIS/COD tenant.
 // Idempotency: Idempotency-Key di-generate dari hash payload + timestamp,
 // dicek via UNIQUE constraint (tenant_id, idempotency_key).
 
 import "server-only";
 import { randomBytes } from "node:crypto";
+import { serviceHeaders } from "@/lib/postgrest-service";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const MIDTRANS_SERVER_KEY = process.env.MIDTRANS_SERVER_KEY ?? "";
@@ -15,6 +16,15 @@ export interface CheckoutInput {
   tenantId: string;
   customerEmail: string;
   customerName: string;
+  customerPhone?: string;
+  shippingAddress?: string;
+  shippingProvince?: string;
+  shippingCity?: string;
+  shippingDistrict?: string;
+  shippingVillage?: string;
+  shippingPostalCode?: string;
+  shippingCourier?: string;
+  shippingService?: string;
   items: Array<{
     variantId: string;
     sku: string;
@@ -25,6 +35,8 @@ export interface CheckoutInput {
   }>;
   shippingCostIdr: number;
   voucherDiscountIdr?: number;
+  voucherCode?: string;
+  paymentMethod?: "manual_transfer" | "cod";
   idempotencyKey?: string;
 }
 
@@ -33,7 +45,7 @@ export interface CheckoutResult {
   totalIdr: number;
   paymentToken: string | null;
   paymentRedirectUrl: string | null;
-  paymentMode: "midtrans-snap" | "stub";
+  paymentMode: "manual" | "midtrans-snap" | "stub";
 }
 
 export async function createOrderAndInitPayment(
@@ -51,18 +63,32 @@ export async function createOrderAndInitPayment(
   // Create order
   const orderRes = await fetch(`${POSTGREST_URL}/order`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+    headers: serviceHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
     body: JSON.stringify({
       tenant_id: input.tenantId,
       customer_email: input.customerEmail,
       customer_name: input.customerName,
+      customer_phone: input.customerPhone ?? "",
+      shipping_address: input.shippingAddress ?? "",
+      shipping_province: input.shippingProvince ?? "",
+      shipping_city: input.shippingCity ?? "",
+      shipping_district: input.shippingDistrict ?? "",
+      shipping_village: input.shippingVillage ?? "",
+      shipping_postal_code: input.shippingPostalCode ?? "",
+      shipping_courier: input.shippingCourier ?? "",
+      shipping_service: input.shippingService ?? "",
       status: "pending_payment",
       subtotal_idr: subtotal,
       voucher_discount_idr: voucherDiscount,
+      voucher_code: input.voucherCode ?? "",
       shipping_cost_idr: shipping,
       total_idr: total,
       idempotency_key: idempotencyKey,
       payment_expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      metadata: {
+        payment_method: input.paymentMethod ?? "manual_transfer",
+        payment_flow: "tenant_manual_v1",
+      },
     }),
   });
   if (!orderRes.ok) {
@@ -85,7 +111,7 @@ export async function createOrderAndInitPayment(
   }));
   const itemsRes = await fetch(`${POSTGREST_URL}/order_item`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: serviceHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(itemsPayload),
   });
   if (!itemsRes.ok) {
@@ -100,20 +126,25 @@ export async function createOrderAndInitPayment(
         `${POSTGREST_URL}/rpc/deduct_inventory`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: serviceHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({ p_variant_id: it.variantId, p_quantity: it.quantity }),
         },
       ).catch(() => {}); // best-effort; full atomic via Insforge Function later
     }
   }
 
-  // Init payment
-  const payment = await initMidtransSnap(order.id, total, input.customerEmail, input.customerName);
+  // Customer-tenant checkout v1 intentionally uses tenant manual payment.
+  // Midtrans Merchant is reserved for tenant subscription billing to Midsite.
+  const payment: MidtransResult = {
+    token: `MANUAL-${order.id}`,
+    redirectUrl: null,
+    mode: "manual",
+  };
 
   // Persist payment token to order
   const patchRes = await fetch(`${POSTGREST_URL}/order?id=eq.${order.id}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: serviceHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({
       payment_provider_token: payment.token,
       payment_provider_url: payment.redirectUrl,
@@ -135,7 +166,7 @@ export async function createOrderAndInitPayment(
 interface MidtransResult {
   token: string | null;
   redirectUrl: string | null;
-  mode: "midtrans-snap" | "stub";
+  mode: "manual" | "midtrans-snap" | "stub";
 }
 
 async function initMidtransSnap(
@@ -145,7 +176,9 @@ async function initMidtransSnap(
   name: string,
 ): Promise<MidtransResult> {
   if (!MIDTRANS_SERVER_KEY) {
-    // Stub mode: tidak ada kredensial, generate fake token agar UI bisa demo.
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Gateway pembayaran belum dikonfigurasi");
+    }
     return {
       token: `STUB-${orderId}`,
       redirectUrl: `/payment/stub?order_id=${orderId}`,
@@ -177,6 +210,9 @@ async function initMidtransSnap(
     // Midtrans rejected (wrong key, sandbox/prod mismatch, etc.)
     // Fallback to stub payment page so user can still complete demo
     console.error(`[midtrans] Snap init failed: ${res.status} — fallback to stub`);
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Gateway pembayaran gagal membuat transaksi");
+    }
     return {
       token: `STUB-${orderId}`,
       redirectUrl: `/payment/stub?order_id=${orderId}`,

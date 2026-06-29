@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { signIn, signUp } from "@/lib/insforge-auth";
 import { setSession } from "@/lib/session";
+import { sendOtp } from "@/lib/send-otp";
 
 export interface LoginResult {
   ok: boolean;
@@ -35,9 +36,17 @@ export async function loginAction(formData: FormData): Promise<LoginResult> {
     };
   }
 
-  // Signup → redirect to onboarding, Login → redirect to dashboard
+  // Signup → send OTP email → redirect to verify page
   if (mode === "signup") {
-    redirect("/onboarding");
+    try {
+      await sendOtp(email);
+    } catch (e) {
+      console.error("[login] Failed to send OTP:", e);
+      // Still redirect to verify — user can resend
+    }
+    redirect("/verify");
   }
+
+  // Login → redirect to dashboard
   redirect("/");
 }

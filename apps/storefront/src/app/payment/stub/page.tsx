@@ -14,6 +14,7 @@ interface Props {
 }
 
 export default async function StubPaymentPage({ searchParams }: Props) {
+  if (process.env.NODE_ENV === "production") notFound();
   const sp = await searchParams;
   const orderId = sp.order_id;
   if (!orderId) notFound();

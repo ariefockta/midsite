@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
+import { getCurrentTenantContext } from "@/lib/rbac";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export async function POST(request: NextRequest) {
   try {
+    const context = await getCurrentTenantContext();
+    if (!context.tenant || !context.role) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        { error: "Upload lokal dinonaktifkan di production. Gunakan storage media tenant." },
+        { status: 503 },
+      );
+    }
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
 
@@ -41,10 +52,10 @@ export async function POST(request: NextRequest) {
     const filePath = path.join(uploadsDir, filename);
     await writeFile(filePath, buffer);
 
-    // Return the public URL path
     const url = `/uploads/${filename}`;
+    const absoluteUrl = new URL(url, request.nextUrl.origin).toString();
 
-    return NextResponse.json({ ok: true, url });
+    return NextResponse.json({ ok: true, url, absoluteUrl });
   } catch (error) {
     console.error("Upload error:", error);
     return NextResponse.json(

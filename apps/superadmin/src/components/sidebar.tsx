@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -6,24 +6,26 @@ import { usePathname } from "next/navigation";
 const NAV_ITEMS = [
   { href: "/", icon: "dashboard", label: "Dashboard" },
   { href: "/merchants", icon: "storefront", label: "Merchant" },
+  { href: "/customers", icon: "groups", label: "Pelanggan" },
   { href: "/subscriptions", icon: "credit_card", label: "Langganan" },
-  { href: "/chats", icon: "chat", label: "Chat" },
+  { href: "/plans", icon: "workspace_premium", label: "Paket" },
+  { href: "/demo", icon: "store", label: "Demo Store" },
+  { href: "/chats", icon: "chat", label: "Live Support" },
+  { href: "/support", icon: "support", label: "Support" },
+  { href: "/audit", icon: "history", label: "Audit Log" },
+  { href: "/system", icon: "monitor_heart", label: "Status Sistem" },
+  { href: "/settings", icon: "settings", label: "Pengaturan" },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <nav className="hidden lg:flex flex-col py-6 px-4 bg-surface-container-low border-r border-outline-variant w-[260px] h-screen fixed left-0 top-0 z-50">
+    <nav className="hidden lg:flex flex-col py-6 px-4 bg-surface-container-low border-r border-outline-variant w-[260px] h-screen fixed left-0 top-0 z-50 overflow-y-auto">
       {/* Brand */}
-      <div className="px-4 mb-8">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-tertiary text-on-tertiary flex items-center justify-center text-title-lg font-bold shadow-md">M</div>
-          <div>
-            <h1 className="text-title-md font-bold text-on-surface">Midsite</h1>
-            <p className="text-label-sm text-on-surface-variant">Super Admin</p>
-          </div>
-        </div>
+      <div className="px-4 mb-8 flex items-center gap-3">
+        <img src="/images/logo.png" alt="Midsite" className="h-7 mix-blend-multiply" />
+        <span className="text-title-lg text-on-surface font-bold">Super Admin</span>
       </div>
 
       {/* Nav */}

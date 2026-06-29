@@ -11,6 +11,7 @@ dist/
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
 .idea/
 .vscode/
@@ -33,3 +34,6 @@ next-env.d.ts
 
 # docker
 docker/data/
+
+# local runtime uploads
+apps/*/public/uploads/

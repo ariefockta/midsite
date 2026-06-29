@@ -16,7 +16,15 @@ export async function GET() {
   const allOk = Object.values(checks).every((v) => v === "ok");
 
   return NextResponse.json(
-    { status: allOk ? "healthy" : "degraded", checks, timestamp: new Date().toISOString() },
-    { status: allOk ? 200 : 503 },
+    {
+      status: allOk ? "healthy" : "degraded",
+      checks,
+      timestamp: new Date().toISOString(),
+      release: process.env.APP_RELEASE ?? "development",
+    },
+    {
+      status: allOk ? 200 : 503,
+      headers: { "Cache-Control": "no-store, max-age=0" },
+    },
   );
 }

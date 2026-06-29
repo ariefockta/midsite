@@ -4,6 +4,7 @@ import Link from "next/link";
 import { fetchOrderById } from "@/lib/orders";
 import { formatRupiah } from "@/lib/utils";
 import { syncPaymentStatus } from "@/lib/midtrans-status";
+import { PaymentStatusPoller } from "./poller";
 
 interface Props {
   searchParams: Promise<{ order_id?: string; transaction_status?: string }>;
@@ -21,7 +22,7 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
     );
   }
 
-  // Sync payment status from Midtrans (fallback for webhook not reaching localhost)
+  // Sync payment status from Midtrans (with retry for sandbox delay)
   await syncPaymentStatus(orderId);
 
   const order = await fetchOrderById(orderId);
@@ -30,10 +31,15 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
     <main className="flex-grow bg-surface">
       <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-20">
         <div className="max-w-lg mx-auto text-center">
+          {/* Auto-refresh if still pending */}
+          {order?.status === "pending_payment" && (
+            <PaymentStatusPoller orderId={orderId} />
+          )}
+
           {/* Success icon */}
           <div className="w-20 h-20 rounded-full bg-tertiary-container/20 mx-auto flex items-center justify-center mb-6">
             <span className="material-symbols-outlined text-tertiary text-[48px] fill">
-              check_circle
+              {order?.status === "paid" ? "check_circle" : "hourglass_top"}
             </span>
           </div>
 
@@ -44,7 +50,7 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
           <p className="text-body-lg text-on-surface-variant mt-3">
             {order?.status === "paid"
               ? "Terima kasih! Pembayaran Anda telah dikonfirmasi."
-              : "Pesanan Anda sedang diproses. Kami akan mengonfirmasi setelah pembayaran diterima."}
+              : "Pesanan Anda sedang diproses. Halaman ini akan otomatis memperbarui status pembayaran."}
           </p>
 
           {order && (

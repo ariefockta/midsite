@@ -10,6 +10,7 @@ interface OrderResult {
   total_idr: number;
   created_at: string;
   customer_email: string;
+  customer_phone?: string;
 }
 
 const STATUS_LABEL: Record<string, { text: string; color: string }> = {
@@ -24,6 +25,7 @@ const STATUS_LABEL: Record<string, { text: string; color: string }> = {
 
 export default function TrackForm({ tenantId }: { tenantId: string }) {
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [orderId, setOrderId] = useState("");
   const [orders, setOrders] = useState<OrderResult[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -33,18 +35,24 @@ export default function TrackForm({ tenantId }: { tenantId: string }) {
     e.preventDefault();
     setError(null);
     setOrders([]);
+    if (!orderId.trim() || (!email.trim() && !phone.trim())) {
+      setError("Nomor pesanan dan email atau nomor HP wajib diisi.");
+      return;
+    }
     startTransition(async () => {
-      const params = new URLSearchParams({ tenant_id: tenantId, email });
+      const params = new URLSearchParams();
+      if (email.trim()) params.set("email", email.trim());
+      if (phone.trim()) params.set("phone", phone.trim());
       if (orderId.trim()) params.set("order_id", orderId.trim());
 
       const res = await fetch(`/api/track?${params.toString()}`);
       if (!res.ok) {
-        setError("Pesanan tidak ditemukan. Pastikan email yang digunakan benar.");
+        setError("Pesanan tidak ditemukan. Pastikan email atau nomor HP yang digunakan benar.");
         return;
       }
       const data = await res.json();
       if (!data.orders || data.orders.length === 0) {
-        setError("Tidak ada pesanan ditemukan untuk email ini.");
+        setError("Tidak ada pesanan ditemukan untuk data ini.");
         return;
       }
       setOrders(data.orders);
@@ -58,7 +66,6 @@ export default function TrackForm({ tenantId }: { tenantId: string }) {
           <label className="text-body-md font-semibold text-on-surface">Email</label>
           <input
             type="email"
-            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md focus:outline-none focus:ring-2 focus:ring-primary transition-all"
@@ -67,14 +74,30 @@ export default function TrackForm({ tenantId }: { tenantId: string }) {
         </div>
         <div className="flex flex-col gap-2">
           <label className="text-body-md font-semibold text-on-surface">
-            Nomor Pesanan <span className="text-on-surface-variant font-normal">(opsional)</span>
+            Nomor HP <span className="text-on-surface-variant font-normal">(opsional jika email diisi)</span>
+          </label>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md focus:outline-none focus:ring-2 focus:ring-primary transition-all"
+            placeholder="08xxxxxxxxxx"
+          />
+          <p className="text-label-sm text-on-surface-variant">
+            Isi email atau nomor HP. Salah satu wajib diisi.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label className="text-body-md font-semibold text-on-surface">
+            Nomor Pesanan
           </label>
           <input
             type="text"
             value={orderId}
             onChange={(e) => setOrderId(e.target.value)}
             className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md font-mono focus:outline-none focus:ring-2 focus:ring-primary transition-all"
-            placeholder="Kosongkan untuk lihat semua pesanan"
+            placeholder="Contoh: 550e8400-e29b-..."
+            required
           />
         </div>
         <button

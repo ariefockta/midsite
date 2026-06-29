@@ -1,16 +1,46 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { fetchTenantBySubdomain } from "@/lib/insforge";
 import { getTenantFromHeaders } from "@/lib/tenant";
 import { readCart } from "@/lib/cart-store";
 import { formatRupiah } from "@/lib/utils";
-import { cartSubtotal } from "@midsite/domain";
 import { StorefrontHeader } from "@/components/storefront-header";
 import CheckoutForm from "./form";
 import { checkoutAction } from "@/app/actions/checkout";
+import { getThemeForTenant } from "@/lib/theme";
+import { getCustomerSession } from "@/lib/customer-session";
+import { serviceHeaders } from "@/lib/postgrest-service";
+import { cartSubtotalIdr, cartTotalWeightGram, resolveCartItems } from "@/lib/cart-pricing";
+import { getManualPaymentSettings } from "@/lib/manual-payment";
 
 const SHIPPING_COST = 15000;
 const MIDTRANS_CLIENT_KEY = process.env.MIDTRANS_CLIENT_KEY ?? "";
 const MIDTRANS_IS_SANDBOX = process.env.MIDTRANS_IS_PRODUCTION !== "true";
+
+interface SavedAddress {
+  id: string;
+  label: string;
+  recipient: string;
+  phone: string;
+  address_line: string;
+  province: string;
+  city: string;
+  district: string;
+  village: string;
+  postal_code: string;
+  is_primary: boolean;
+}
+
+async function getCustomerCheckoutData(tenantId: string, customerId: string) {
+  const base = process.env.POSTGREST_URL ?? "http://localhost:5430";
+  const [customerRes, addressRes] = await Promise.all([
+    fetch(`${base}/customer?tenant_id=eq.${encodeURIComponent(tenantId)}&id=eq.${encodeURIComponent(customerId)}&select=name,email,phone&limit=1`, { headers: serviceHeaders(), cache: "no-store" }),
+    fetch(`${base}/address?tenant_id=eq.${encodeURIComponent(tenantId)}&customer_id=eq.${encodeURIComponent(customerId)}&select=*&order=is_primary.desc,created_at.desc`, { headers: serviceHeaders(), cache: "no-store" }),
+  ]);
+  const customers = customerRes.ok ? await customerRes.json() : [];
+  const addresses = addressRes.ok ? await addressRes.json() as SavedAddress[] : [];
+  return { customer: customers[0] ?? null, addresses };
+}
 
 export default async function CheckoutPage() {
   const { tenantId, subdomain } = await getTenantFromHeaders();
@@ -23,12 +53,20 @@ export default async function CheckoutPage() {
   }
   const tenant = await fetchTenantBySubdomain(subdomain);
   if (!tenant) return null;
+  const theme = await getThemeForTenant(tenant.id);
+  const customerSession = await getCustomerSession();
+  const checkoutData = customerSession
+    ? await getCustomerCheckoutData(tenant.id, customerSession.id)
+    : { customer: null, addresses: [] as SavedAddress[] };
+  if (customerSession && !String(checkoutData.customer?.phone ?? "").trim()) {
+    redirect("/account/profile?complete=phone&next=/checkout");
+  }
 
   const cart = await readCart(tenant.id);
   if (cart.items.length === 0) {
     return (
       <>
-        <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} />
+        <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
         <main className="flex-grow flex flex-col items-center justify-center py-20">
           <span className="material-symbols-outlined text-[64px] text-outline-variant/50">
             shopping_cart
@@ -45,16 +83,17 @@ export default async function CheckoutPage() {
     );
   }
 
-  const subtotal = cartSubtotal(
-    cart.items.map((i) => ({ sku: i.sku, quantity: i.quantity, unitPriceIdr: i.unitPriceIdr })),
-  );
+  const resolvedItems = await resolveCartItems(tenant.id, cart);
+  const subtotal = cartSubtotalIdr(resolvedItems);
+  const totalWeightGram = cartTotalWeightGram(resolvedItems);
   const total = subtotal + SHIPPING_COST;
+  const manualPayment = await getManualPaymentSettings(tenant.id);
 
   return (
     <>
-      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} />
+      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
       <main className="flex-grow bg-surface">
-        <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
+        <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-5 md:py-12">
           {/* Breadcrumbs */}
           <nav className="flex items-center gap-2 text-on-surface-variant font-label text-label-sm mb-6">
             <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -64,12 +103,48 @@ export default async function CheckoutPage() {
             <span className="text-on-surface font-medium">Checkout</span>
           </nav>
 
-          <h1 className="text-headline-md text-on-surface mb-8">Checkout</h1>
+          <h1 className="text-headline-md text-on-surface mb-5 md:mb-8">Checkout</h1>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-8">
             {/* Form */}
             <div className="lg:col-span-2">
-              <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 md:p-8 shadow-card">
+              {customerSession ? (
+                <div className="mb-4 rounded-2xl border border-tertiary/20 bg-tertiary-container/10 p-4 flex items-start gap-3">
+                  <span className="material-symbols-outlined text-tertiary text-[22px] mt-0.5">verified_user</span>
+                  <div>
+                    <p className="text-body-md font-semibold text-on-surface">
+                      Checkout sebagai {customerSession.name || customerSession.email}
+                    </p>
+                    <p className="text-body-sm text-on-surface-variant mt-1">
+                      Data akun akan dipakai untuk mempermudah checkout.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="mb-4 rounded-2xl border border-outline-variant/20 bg-surface-container-lowest p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <p className="text-body-md font-semibold text-on-surface">Masuk untuk benefit member</p>
+                    <p className="text-body-sm text-on-surface-variant mt-1">
+                      Keranjang tetap aman. Anda juga bisa lanjut checkout tanpa login.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href="/auth?mode=login&next=/checkout"
+                      className="px-4 py-2 rounded-full border border-outline-variant text-body-sm font-semibold text-on-surface hover:border-primary hover:text-primary transition-colors"
+                    >
+                      Masuk
+                    </Link>
+                    <Link
+                      href="/auth?mode=register&next=/checkout"
+                      className="px-4 py-2 rounded-full bg-primary text-on-primary text-body-sm font-semibold hover:bg-primary/90 transition-colors"
+                    >
+                      Daftar
+                    </Link>
+                  </div>
+                </div>
+              )}
+              <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-4 md:p-8 shadow-card">
                 <h2 className="text-title-lg text-on-surface mb-6 flex items-center gap-2">
                   <span className="material-symbols-outlined text-primary">person</span>
                   Informasi Pembeli
@@ -79,6 +154,18 @@ export default async function CheckoutPage() {
                   shippingCostIdr={SHIPPING_COST}
                   midtransClientKey={MIDTRANS_CLIENT_KEY}
                   isSandbox={MIDTRANS_IS_SANDBOX}
+                  initialCustomer={
+                    customerSession
+                      ? {
+                          name: checkoutData.customer?.name ?? customerSession.name,
+                          email: checkoutData.customer?.email ?? customerSession.email,
+                          phone: checkoutData.customer?.phone ?? "",
+                        }
+                      : null
+                  }
+                  savedAddresses={checkoutData.addresses}
+                  subtotalIdr={subtotal}
+                  manualPayment={manualPayment}
                   action={checkoutAction}
                 />
               </div>
@@ -86,7 +173,7 @@ export default async function CheckoutPage() {
 
             {/* Order Summary */}
             <div className="lg:col-span-1">
-              <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 shadow-card sticky top-24">
+              <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-4 md:p-6 shadow-card lg:sticky lg:top-24">
                 <h2 className="text-title-lg text-on-surface mb-6">Ringkasan</h2>
                 <ul className="divide-y divide-outline-variant/30">
                   {cart.items.map((it) => (
@@ -105,6 +192,12 @@ export default async function CheckoutPage() {
                   <div className="flex justify-between">
                     <dt className="text-on-surface-variant">Subtotal</dt>
                     <dd className="text-on-surface font-medium">{formatRupiah(subtotal)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-on-surface-variant">Berat</dt>
+                    <dd className="text-on-surface font-medium">
+                      {(totalWeightGram / 1000).toLocaleString("id-ID", { maximumFractionDigits: 3 })} kg
+                    </dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-on-surface-variant">Ongkir (flat)</dt>

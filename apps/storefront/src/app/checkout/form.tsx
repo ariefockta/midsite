@@ -3,7 +3,8 @@
 import { useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { formatRupiah } from "@/lib/utils";
-import { INDONESIA_CITIES, type CityData } from "@/lib/indonesia-cities";
+import { AddressRegionFields, type AddressRegion } from "@/components/address-region-fields";
+import type { ManualPaymentSettings } from "@/lib/manual-payment";
 
 interface CheckoutResult {
   ok: boolean;
@@ -27,41 +28,96 @@ interface Props {
   shippingCostIdr: number;
   midtransClientKey: string;
   isSandbox: boolean;
+  initialCustomer?: { name: string; email: string; phone: string } | null;
+  savedAddresses?: Array<{
+    id: string;
+    label: string;
+    recipient: string;
+    phone: string;
+    address_line: string;
+    province: string;
+    city: string;
+    district: string;
+    village: string;
+    postal_code: string;
+    is_primary: boolean;
+  }>;
+  subtotalIdr: number;
+  manualPayment: ManualPaymentSettings;
   action: (formData: FormData) => Promise<CheckoutResult>;
 }
 
-export default function CheckoutForm({ tenantId, shippingCostIdr, action }: Props) {
+export default function CheckoutForm({ tenantId, shippingCostIdr, initialCustomer, savedAddresses = [], subtotalIdr, manualPayment, action }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [shippingRates, setShippingRates] = useState<ShippingRate[]>([]);
   const [selectedShipping, setSelectedShipping] = useState<ShippingRate | null>(null);
-  const [selectedCity, setSelectedCity] = useState<CityData | null>(null);
+  const [region, setRegion] = useState<AddressRegion>({ province: "", city: "", district: "", village: "", postalCode: "" });
   const [loadingRates, setLoadingRates] = useState(false);
+  const [totalWeightGram, setTotalWeightGram] = useState(0);
+  const [customerName, setCustomerName] = useState(initialCustomer?.name ?? "");
+  const [phone, setPhone] = useState(initialCustomer?.phone ?? "");
+  const [address, setAddress] = useState("");
+  const [voucherCode, setVoucherCode] = useState("");
+  const [voucherDiscount, setVoucherDiscount] = useState(0);
+  const [voucherMessage, setVoucherMessage] = useState("");
+  const [checkingVoucher, setCheckingVoucher] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"manual_transfer" | "cod">("manual_transfer");
 
   // Fetch shipping rates when city selected
   useEffect(() => {
-    if (!selectedCity) return;
+    if (region.postalCode.length !== 5) return;
     setLoadingRates(true);
-    fetch(`/api/shipping/rates?postal_code=${selectedCity.postalCode}&weight=1000`)
+    setSelectedShipping(null);
+    fetch(`/api/shipping/rates?postal_code=${region.postalCode}`)
       .then((r) => r.json())
       .then((data) => {
         const rates = data.rates ?? [];
         setShippingRates(rates);
+        setTotalWeightGram(Number(data.totalWeightGram) || 0);
         if (rates.length > 0) setSelectedShipping(rates[0]);
         setLoadingRates(false);
       })
       .catch(() => setLoadingRates(false));
-  }, [selectedCity]);
+  }, [region.postalCode]);
 
   const finalShippingCost = selectedShipping?.priceIdr ?? shippingCostIdr;
+  const grandTotal = Math.max(0, subtotalIdr - voucherDiscount + finalShippingCost);
+
+  async function applyVoucher() {
+    const code = voucherCode.trim().toUpperCase();
+    if (!code) return;
+    setCheckingVoucher(true);
+    setVoucherMessage("");
+    try {
+      const res = await fetch("/api/voucher/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tenant_id: tenantId, code, subtotal_idr: subtotalIdr }),
+      });
+      const data = await res.json();
+      if (data.valid) {
+        const discount = Number(data.discount_idr) || 0;
+        setVoucherCode(code);
+        setVoucherDiscount(discount);
+        setVoucherMessage(`Voucher aktif: hemat ${formatRupiah(discount)}`);
+      } else {
+        setVoucherDiscount(0);
+        setVoucherMessage("Kode voucher tidak valid atau belum memenuhi syarat.");
+      }
+    } finally {
+      setCheckingVoucher(false);
+    }
+  }
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
-        fd.set("shipping_cost_idr", String(finalShippingCost));
+        fd.set("shipping_courier", selectedShipping?.courierCode ?? "");
+        fd.set("shipping_service", selectedShipping?.serviceCode ?? "");
         setError(null);
         startTransition(async () => {
           const r = await action(fd);
@@ -69,73 +125,72 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, action }: Prop
             setError(r.error ?? "Gagal");
             return;
           }
-          // Redirect to Midtrans payment page or stub/success
+          // Redirect to payment page when available; manual payment opens order detail.
           if (r.paymentRedirectUrl) {
             window.location.href = r.paymentRedirectUrl;
           } else if (r.orderId) {
-            router.push(`/payment/success?order_id=${r.orderId}`);
+            router.push(`/order/${r.orderId}`);
           }
         });
       }}
       className="space-y-6"
     >
       <input type="hidden" name="tenant_id" value={tenantId} />
-      <input type="hidden" name="shipping_cost_idr" value={finalShippingCost} />
+      <input type="hidden" name="voucher_code" value={voucherDiscount > 0 ? voucherCode : ""} />
 
       {/* Customer info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
           <label htmlFor="customer_name" className="text-body-md font-semibold text-on-surface">Nama Lengkap</label>
-          <input id="customer_name" name="customer_name" required maxLength={100} className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" placeholder="Nama lengkap" />
+          <input id="customer_name" name="customer_name" required maxLength={100} value={customerName} onChange={(event) => setCustomerName(event.target.value)} className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" placeholder="Nama lengkap" />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="customer_email" className="text-body-md font-semibold text-on-surface">Email</label>
-          <input id="customer_email" name="customer_email" type="email" required className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" placeholder="email@contoh.com" />
+          <input id="customer_email" name="customer_email" type="email" required defaultValue={initialCustomer?.email ?? ""} className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" placeholder="email@contoh.com" />
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="phone" className="text-body-md font-semibold text-on-surface">Nomor Telepon</label>
-        <input id="phone" name="phone" type="tel" className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" placeholder="08xxxxxxxxxx" />
+        <input id="phone" name="phone" type="tel" required value={phone} onChange={(event) => setPhone(event.target.value)} className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" placeholder="08xxxxxxxxxx" />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="address" className="text-body-md font-semibold text-on-surface">Alamat Pengiriman</label>
-        <textarea id="address" name="address" rows={3} className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all resize-none" placeholder="Jalan, RT/RW, Kelurahan, Kecamatan" />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {savedAddresses.length > 0 && (
         <div className="flex flex-col gap-2">
-          <label htmlFor="city" className="text-body-md font-semibold text-on-surface">Kota</label>
+          <label htmlFor="saved_address" className="text-body-md font-semibold text-on-surface">Pilih Alamat Tersimpan</label>
           <select
-            id="city"
-            name="city"
-            required
-            className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
-            value={selectedCity?.city ?? ""}
-            onChange={(e) => {
-              const city = INDONESIA_CITIES.find((c) => c.city === e.target.value);
-              setSelectedCity(city ?? null);
+            id="saved_address"
+            className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+            defaultValue=""
+            onChange={(event) => {
+              const selectedAddress = savedAddresses.find((entry) => entry.id === event.target.value);
+              if (!selectedAddress) return;
+              setCustomerName(selectedAddress.recipient);
+              setPhone(selectedAddress.phone);
+              setAddress(selectedAddress.address_line);
+              setRegion({
+                province: selectedAddress.province ?? "",
+                city: selectedAddress.city,
+                district: selectedAddress.district ?? "",
+                village: selectedAddress.village ?? "",
+                postalCode: selectedAddress.postal_code,
+              });
             }}
           >
-            <option value="">Pilih kota...</option>
-            {INDONESIA_CITIES.map((c) => (
-              <option key={c.city} value={c.city}>{c.city} — {c.province}</option>
+            <option value="">Isi alamat baru</option>
+            {savedAddresses.map((entry) => (
+              <option key={entry.id} value={entry.id}>{entry.label || "Alamat"} — {entry.recipient}, {entry.city}</option>
             ))}
           </select>
         </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="postal_code" className="text-body-md font-semibold text-on-surface">Kode Pos</label>
-          <input
-            id="postal_code"
-            name="postal_code"
-            readOnly
-            value={selectedCity?.postalCode ?? ""}
-            className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-low text-body-md text-on-surface-variant cursor-not-allowed"
-            placeholder="Otomatis dari kota"
-          />
-        </div>
+      )}
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="address" className="text-body-md font-semibold text-on-surface">Alamat Pengiriman</label>
+        <textarea id="address" name="address" rows={3} required value={address} onChange={(event) => setAddress(event.target.value)} className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all resize-none" placeholder="Jalan, RT/RW, Kelurahan, Kecamatan" />
       </div>
+
+      <AddressRegionFields initial={region} onChange={setRegion} />
 
       {/* Shipping method selection */}
       <div>
@@ -143,6 +198,11 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, action }: Prop
           <span className="material-symbols-outlined text-primary text-[20px]">local_shipping</span>
           Pilih Kurir
         </h3>
+        {totalWeightGram > 0 && (
+          <p className="mb-3 text-label-sm text-on-surface-variant">
+            Berat kiriman: {(totalWeightGram / 1000).toLocaleString("id-ID", { maximumFractionDigits: 3 })} kg
+          </p>
+        )}
         <div className="space-y-2">
           {shippingRates.length > 0 ? (
             shippingRates.map((rate) => (
@@ -178,7 +238,7 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, action }: Prop
                 <div>
                   <p className="text-body-md font-semibold text-on-surface">Pengiriman Reguler</p>
                   <p className="text-label-sm font-label text-on-surface-variant">
-                    {!selectedCity ? "Pilih kota untuk melihat opsi kurir" : loadingRates ? "Memuat tarif..." : "Tidak ada tarif tersedia"}
+                    {region.postalCode.length !== 5 ? "Lengkapi kode pos untuk melihat opsi kurir" : loadingRates ? "Memuat tarif..." : "Tidak ada tarif tersedia"}
                   </p>
                 </div>
                 <span className="ml-auto text-body-md font-semibold text-on-surface">{formatRupiah(shippingCostIdr)}</span>
@@ -188,6 +248,34 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, action }: Prop
         </div>
       </div>
 
+      <div>
+        <h3 className="text-body-md font-semibold text-on-surface mb-3 flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary text-[20px]">sell</span>
+          Voucher
+        </h3>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            value={voucherCode}
+            onChange={(event) => setVoucherCode(event.target.value.toUpperCase())}
+            placeholder="Masukkan kode voucher"
+            className="min-w-0 flex-1 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 font-mono text-body-md uppercase text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          <button
+            type="button"
+            onClick={applyVoucher}
+            disabled={checkingVoucher || !voucherCode.trim()}
+            className="rounded-xl border border-primary px-5 py-3 text-body-md font-semibold text-primary disabled:opacity-50"
+          >
+            {checkingVoucher ? "Memeriksa..." : "Gunakan"}
+          </button>
+        </div>
+        {voucherMessage && (
+          <p className={`mt-2 text-body-sm ${voucherDiscount > 0 ? "text-tertiary" : "text-error"}`}>
+            {voucherMessage}
+          </p>
+        )}
+      </div>
+
       {/* Payment method info */}
       <div>
         <h3 className="text-body-md font-semibold text-on-surface mb-3 flex items-center gap-2">
@@ -195,18 +283,55 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, action }: Prop
           Metode Pembayaran
         </h3>
         <div className="p-4 rounded-xl border border-outline-variant/30 bg-surface-container-low">
-          <p className="text-body-md text-on-surface font-medium mb-2">Midtrans — Multi Channel</p>
-          <div className="flex flex-wrap gap-2">
-            <span className="px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/30 text-label-sm font-label text-on-surface-variant">Bank Transfer (VA)</span>
-            <span className="px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/30 text-label-sm font-label text-on-surface-variant">GoPay</span>
-            <span className="px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/30 text-label-sm font-label text-on-surface-variant">OVO</span>
-            <span className="px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/30 text-label-sm font-label text-on-surface-variant">DANA</span>
-            <span className="px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/30 text-label-sm font-label text-on-surface-variant">ShopeePay</span>
-            <span className="px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/30 text-label-sm font-label text-on-surface-variant">QRIS</span>
-            <span className="px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/30 text-label-sm font-label text-on-surface-variant">Kartu Kredit</span>
+          <div className="space-y-3">
+            <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${paymentMethod === "manual_transfer" ? "border-primary bg-primary-container/5" : "border-outline-variant/30"}`}>
+              <input
+                type="radio"
+                name="payment_method"
+                value="manual_transfer"
+                checked={paymentMethod === "manual_transfer"}
+                onChange={() => setPaymentMethod("manual_transfer")}
+                className="mt-1 h-4 w-4 text-primary"
+              />
+              <span>
+                <span className="block text-body-md font-semibold text-on-surface">Transfer Bank / QRIS Toko</span>
+                <span className="mt-1 block text-label-sm text-on-surface-variant">
+                  Dana masuk langsung ke toko. Admin toko akan memverifikasi pembayaran Anda.
+                </span>
+              </span>
+            </label>
+            {manualPayment.codEnabled && (
+              <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${paymentMethod === "cod" ? "border-primary bg-primary-container/5" : "border-outline-variant/30"}`}>
+                <input
+                  type="radio"
+                  name="payment_method"
+                  value="cod"
+                  checked={paymentMethod === "cod"}
+                  onChange={() => setPaymentMethod("cod")}
+                  className="mt-1 h-4 w-4 text-primary"
+                />
+                <span>
+                  <span className="block text-body-md font-semibold text-on-surface">COD / Bayar di Tempat</span>
+                  <span className="mt-1 block text-label-sm text-on-surface-variant">
+                    Bayar langsung saat pesanan diterima jika toko mengaktifkan layanan ini.
+                  </span>
+                </span>
+              </label>
+            )}
           </div>
-          <p className="text-label-sm font-label text-on-surface-variant mt-2">
-            Popup pembayaran Midtrans akan muncul setelah klik Bayar. Pilih metode pembayaran dan selesaikan.
+          <div className="mt-4 rounded-xl bg-surface-container-lowest p-4 text-label-sm text-on-surface-variant">
+            <p className="font-semibold text-on-surface">Instruksi pembayaran</p>
+            {(manualPayment.bankName || manualPayment.accountNumber || manualPayment.accountHolder) && (
+              <p className="mt-2">
+                {manualPayment.bankName} {manualPayment.accountNumber}
+                {manualPayment.accountHolder ? ` a.n. ${manualPayment.accountHolder}` : ""}
+              </p>
+            )}
+            {manualPayment.qrisLabel && <p className="mt-1">QRIS: {manualPayment.qrisLabel}</p>}
+            <p className="mt-2 whitespace-pre-line">{manualPayment.instructions}</p>
+          </div>
+          <p className="text-label-sm font-label text-on-surface-variant mt-3">
+            Midtrans untuk transaksi customer tenant tidak dipakai pada v1. Payment gateway online akan tersedia saat tenant menghubungkan gateway miliknya sendiri.
           </p>
         </div>
       </div>
@@ -231,7 +356,7 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, action }: Prop
         ) : (
           <>
             <span className="material-symbols-outlined text-[20px]">lock</span>
-            Bayar Sekarang — {formatRupiah(finalShippingCost)} ongkir
+            Buat Pesanan — {formatRupiah(grandTotal)}
           </>
         )}
       </button>

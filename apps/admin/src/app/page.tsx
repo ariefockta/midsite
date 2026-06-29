@@ -1,7 +1,7 @@
-// Dashboard — pixel-match to merchant_dashboard_overview/code.html reference
+// Dashboard — real data from PostgREST
 import Link from "next/link";
 import { adminListTenants } from "@/lib/insforge";
-import { adminListOrders, adminFulfillmentStats } from "@/lib/insforge-orders";
+import { adminRecentOrders, adminFulfillmentStats, adminProductCount, adminTopProducts } from "@/lib/insforge-orders";
 import { formatRupiah } from "@/lib/utils";
 import { getLocale } from "@/lib/locale";
 import { t } from "@midsite/shared/i18n";
@@ -9,9 +9,13 @@ import { t } from "@midsite/shared/i18n";
 export default async function DashboardPage() {
   const tenants = await adminListTenants();
   const tenant = tenants[0];
-  const stats = tenant ? await adminFulfillmentStats(tenant.id) : null;
-  const orders = tenant ? await adminListOrders(tenant.id) : [];
   const locale = await getLocale();
+
+  // Fetch real stats from PostgREST
+  const stats = tenant ? await adminFulfillmentStats(tenant.id) : null;
+  const orders = tenant ? await adminRecentOrders(tenant.id, 5) : [];
+  const productCount = tenant ? await adminProductCount(tenant.id) : 0;
+  const topProducts = tenant ? await adminTopProducts(tenant.id, 5) : [];
 
   return (
     <div className="max-w-container mx-auto">
@@ -22,7 +26,7 @@ export default async function DashboardPage() {
             <h2 className="text-headline-md text-on-surface">{t("dashboard.overview", locale)}</h2>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label bg-tertiary-container/20 text-tertiary border border-tertiary/20 shadow-sm">
               <span className="w-1.5 h-1.5 bg-tertiary rounded-full mr-1.5 animate-pulse" />
-              Pro Plan
+              Paket Aktif
             </span>
           </div>
           <p className="text-body-md text-on-surface-variant mt-1">{t("dashboard.subtitle", locale)}</p>
@@ -41,7 +45,7 @@ export default async function DashboardPage() {
 
       {/* Metrics Bento Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter mb-gutter">
-        {/* Card 1: Total Sales */}
+        {/* Card 1: Total Revenue */}
         <div className="bg-surface-container-lowest rounded-xl p-5 shadow-card border border-outline-variant/30 flex flex-col justify-between group hover:border-primary/30 transition-colors">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -50,20 +54,6 @@ export default async function DashboardPage() {
             </div>
             <div className="w-10 h-10 rounded-full bg-primary-container/10 flex items-center justify-center text-primary">
               <span className="material-symbols-outlined">payments</span>
-            </div>
-          </div>
-          <div className="flex items-end justify-between mt-4">
-            <div className="flex items-center gap-1 text-tertiary text-label-sm font-label bg-tertiary/10 px-2 py-1 rounded-md">
-              <span className="material-symbols-outlined text-[14px]">trending_up</span>
-              +12.5%
-            </div>
-            <div className="flex items-end gap-1 h-8 opacity-70 group-hover:opacity-100 transition-opacity">
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"30%"}} />
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"50%"}} />
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"40%"}} />
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"70%"}} />
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"60%"}} />
-              <div className="w-1.5 bg-primary rounded-t-sm" style={{height:"90%"}} />
             </div>
           </div>
         </div>
@@ -79,72 +69,30 @@ export default async function DashboardPage() {
               <span className="material-symbols-outlined">local_mall</span>
             </div>
           </div>
-          <div className="flex items-end justify-between mt-4">
-            <div className="flex items-center gap-1 text-tertiary text-label-sm font-label bg-tertiary/10 px-2 py-1 rounded-md">
-              <span className="material-symbols-outlined text-[14px]">trending_up</span>
-              +8.2%
+        </div>
+
+        {/* Card 3: Total Products */}
+        <div className="bg-surface-container-lowest rounded-xl p-5 shadow-card border border-outline-variant/30 flex flex-col justify-between group hover:border-primary/30 transition-colors">
+          <div className="flex justify-between items-start mb-4">
+            <div>
+              <p className="text-body-md text-on-surface-variant mb-1">{t("dashboard.totalProducts", locale)}</p>
+              <h3 className="text-headline-md text-on-surface">{productCount}</h3>
             </div>
-            <div className="flex items-end gap-1 h-8 opacity-70 group-hover:opacity-100 transition-opacity">
-              <div className="w-1.5 bg-secondary/40 rounded-t-sm" style={{height:"40%"}} />
-              <div className="w-1.5 bg-secondary/40 rounded-t-sm" style={{height:"60%"}} />
-              <div className="w-1.5 bg-secondary/40 rounded-t-sm" style={{height:"50%"}} />
-              <div className="w-1.5 bg-secondary/40 rounded-t-sm" style={{height:"80%"}} />
-              <div className="w-1.5 bg-secondary/40 rounded-t-sm" style={{height:"70%"}} />
-              <div className="w-1.5 bg-secondary rounded-t-sm" style={{height:"100%"}} />
+            <div className="w-10 h-10 rounded-full bg-primary-container/10 flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined">inventory_2</span>
             </div>
           </div>
         </div>
 
-        {/* Card 3: Store Visitors */}
+        {/* Card 4: Paid Orders */}
         <div className="bg-surface-container-lowest rounded-xl p-5 shadow-card border border-outline-variant/30 flex flex-col justify-between group hover:border-primary/30 transition-colors">
           <div className="flex justify-between items-start mb-4">
             <div>
               <p className="text-body-md text-on-surface-variant mb-1">{t("dashboard.paidOrders", locale)}</p>
               <h3 className="text-headline-md text-on-surface">{stats?.paid ?? 0}</h3>
             </div>
-            <div className="w-10 h-10 rounded-full bg-primary-container/10 flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined">visibility</span>
-            </div>
-          </div>
-          <div className="flex items-end justify-between mt-4">
-            <div className="flex items-center gap-1 text-tertiary text-label-sm font-label bg-tertiary/10 px-2 py-1 rounded-md">
-              <span className="material-symbols-outlined text-[14px]">trending_up</span>
-              —
-            </div>
-            <div className="flex items-end gap-1 h-8 opacity-70 group-hover:opacity-100 transition-opacity">
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"80%"}} />
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"90%"}} />
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"60%"}} />
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"70%"}} />
-              <div className="w-1.5 bg-primary/40 rounded-t-sm" style={{height:"50%"}} />
-              <div className="w-1.5 bg-primary rounded-t-sm" style={{height:"40%"}} />
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4: Conversion Rate */}
-        <div className="bg-surface-container-lowest rounded-xl p-5 shadow-card border border-outline-variant/30 flex flex-col justify-between group hover:border-primary/30 transition-colors">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <p className="text-body-md text-on-surface-variant mb-1">{t("dashboard.pendingOrders", locale)}</p>
-              <h3 className="text-headline-md text-on-surface">{stats?.pending ?? 0}</h3>
-            </div>
             <div className="w-10 h-10 rounded-full bg-tertiary-container/20 flex items-center justify-center text-tertiary">
-              <span className="material-symbols-outlined">schedule</span>
-            </div>
-          </div>
-          <div className="flex items-end justify-between mt-4">
-            <div className="flex items-center gap-1 text-tertiary text-label-sm font-label bg-tertiary/10 px-2 py-1 rounded-md">
-              <span className="material-symbols-outlined text-[14px]">trending_up</span>
-              +1.1%
-            </div>
-            <div className="flex items-end gap-1 h-8 opacity-70 group-hover:opacity-100 transition-opacity">
-              <div className="w-1.5 bg-tertiary/40 rounded-t-sm" style={{height:"20%"}} />
-              <div className="w-1.5 bg-tertiary/40 rounded-t-sm" style={{height:"30%"}} />
-              <div className="w-1.5 bg-tertiary/40 rounded-t-sm" style={{height:"40%"}} />
-              <div className="w-1.5 bg-tertiary/40 rounded-t-sm" style={{height:"40%"}} />
-              <div className="w-1.5 bg-tertiary/40 rounded-t-sm" style={{height:"60%"}} />
-              <div className="w-1.5 bg-tertiary rounded-t-sm" style={{height:"80%"}} />
+              <span className="material-symbols-outlined">check_circle</span>
             </div>
           </div>
         </div>
@@ -164,17 +112,17 @@ export default async function DashboardPage() {
             <table className="w-full text-left border-collapse min-w-[600px]">
               <thead>
                 <tr className="bg-surface-container-low text-on-surface-variant text-label-sm font-label uppercase tracking-wider">
-                  <th className="p-4 font-medium">Order ID</th>
-                  <th className="p-4 font-medium">Customer</th>
-                  <th className="p-4 font-medium">Date</th>
-                  <th className="p-4 font-medium">Amount</th>
-                  <th className="p-4 font-medium">Status</th>
+                  <th className="p-4 font-medium">{t("orders.orderId", locale)}</th>
+                  <th className="p-4 font-medium">{t("orders.customer", locale)}</th>
+                  <th className="p-4 font-medium">{t("orders.date", locale)}</th>
+                  <th className="p-4 font-medium">{t("orders.amount", locale)}</th>
+                  <th className="p-4 font-medium">{t("orders.status", locale)}</th>
                 </tr>
               </thead>
               <tbody className="text-body-md text-on-surface">
                 {orders.length === 0 ? (
-                  <tr><td colSpan={5} className="p-8 text-center text-on-surface-variant">No orders yet</td></tr>
-                ) : orders.slice(0, 4).map((o, idx) => {
+                  <tr><td colSpan={5} className="p-8 text-center text-on-surface-variant">{t("general.noData", locale)}</td></tr>
+                ) : orders.map((o, idx) => {
                   const initials = (o.customer_name || o.customer_email || "??").slice(0, 2).toUpperCase();
                   const colors = ["bg-primary-container text-on-primary-container", "bg-secondary-container text-on-secondary-container", "bg-tertiary-container text-on-tertiary-container", "bg-error-container text-on-error-container"];
                   const statusStyles: Record<string, string> = {
@@ -183,6 +131,7 @@ export default async function DashboardPage() {
                     shipped: "bg-primary/10 text-primary",
                     cancelled: "bg-error/10 text-error",
                     delivered: "bg-tertiary/10 text-tertiary",
+                    packed: "bg-secondary/10 text-secondary",
                   };
                   return (
                     <tr key={o.id} className={`border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors ${idx % 2 ? "bg-surface-container-lowest" : ""}`}>
@@ -193,7 +142,7 @@ export default async function DashboardPage() {
                           {o.customer_name || o.customer_email}
                         </div>
                       </td>
-                      <td className="p-4 text-on-surface-variant">{new Date(o.created_at).toLocaleDateString("id-ID")}</td>
+                      <td className="p-4 text-on-surface-variant">{new Date(o.created_at).toLocaleDateString(locale === "en" ? "en-US" : "id-ID")}</td>
                       <td className="p-4 font-medium">{formatRupiah(o.total_idr)}</td>
                       <td className="p-4">
                         <span className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-label font-semibold uppercase tracking-wider ${statusStyles[o.status] ?? "bg-surface-container-high text-on-surface-variant"}`}>
@@ -212,15 +161,21 @@ export default async function DashboardPage() {
         <div className="bg-surface-container-lowest rounded-xl shadow-card border border-outline-variant/30 flex flex-col h-full">
           <div className="p-5 border-b border-outline-variant/50 flex justify-between items-center rounded-t-xl">
             <h3 className="text-title-lg text-on-surface">{t("dashboard.topProducts", locale)}</h3>
-            <button className="text-on-surface-variant hover:text-primary transition-colors">
-              <span className="material-symbols-outlined">more_vert</span>
-            </button>
           </div>
           <div className="p-5 flex flex-col gap-4 flex-1">
-            {/* Product items */}
-            <ProductItem name="Kaos Polos Hitam" sales={124} price="Rp 79k" gradient="from-primary-container to-tertiary-container" />
-            <ProductItem name="Tote Bag Canvas" sales={98} price="Rp 65k" gradient="from-secondary-container to-surface-tint" />
-            <ProductItem name="Double Wall Glass" sales={75} price="Rp 45k" gradient="from-surface-dim to-primary" />
+            {topProducts.length === 0 ? (
+              <p className="text-body-md text-on-surface-variant text-center py-8">{t("general.noData", locale)}</p>
+            ) : (
+              topProducts.map((product, idx) => (
+                <TopProductItem
+                  key={product.product_id}
+                  name={product.title}
+                  sales={product.order_count}
+                  revenue={formatRupiah(product.revenue_idr)}
+                  index={idx}
+                />
+              ))
+            )}
           </div>
           <div className="p-4 border-t border-outline-variant/30 text-center bg-surface-container-low/30 rounded-b-xl mt-auto">
             <Link href="/products" className="text-label-sm font-label font-semibold text-primary uppercase tracking-widest hover:text-tertiary transition-colors">
@@ -233,18 +188,25 @@ export default async function DashboardPage() {
   );
 }
 
-function ProductItem({ name, sales, price, gradient }: { name: string; sales: number; price: string; gradient: string }) {
+function TopProductItem({ name, sales, revenue, index }: { name: string; sales: number; revenue: string; index: number }) {
+  const gradients = [
+    "from-primary-container to-tertiary-container",
+    "from-secondary-container to-surface-tint",
+    "from-surface-dim to-primary",
+    "from-tertiary-container to-primary-container",
+    "from-primary to-secondary-container",
+  ];
   return (
     <div className="flex items-center gap-4 group cursor-pointer p-2 -mx-2 rounded-lg hover:bg-surface-container-low transition-colors">
       <div className="w-16 h-16 rounded-lg bg-surface-container-highest overflow-hidden flex-shrink-0 relative">
-        <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-80`} />
+        <div className={`absolute inset-0 bg-gradient-to-br ${gradients[index % gradients.length]} opacity-80`} />
       </div>
       <div className="flex-1 min-w-0">
         <h4 className="text-[15px] leading-tight font-semibold text-on-surface truncate group-hover:text-primary transition-colors">{name}</h4>
-        <p className="text-label-sm font-label text-on-surface-variant mt-1">{sales} Sales</p>
+        <p className="text-label-sm font-label text-on-surface-variant mt-1">{sales} sold</p>
       </div>
       <div className="text-right">
-        <span className="text-body-md font-semibold text-secondary">{price}</span>
+        <span className="text-body-md font-semibold text-secondary">{revenue}</span>
       </div>
     </div>
   );

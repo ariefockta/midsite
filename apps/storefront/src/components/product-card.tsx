@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatRupiah } from "@/lib/utils";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+const ADMIN_PUBLIC_ORIGIN = process.env.ADMIN_PUBLIC_ORIGIN ?? "http://localhost:3001";
 
 interface Props {
   slug: string;
@@ -10,6 +11,9 @@ interface Props {
   imageUrl?: string | null;
   productId?: string;
   priceIdr: number;
+  ratingAverage?: number;
+  ratingCount?: number;
+  soldCount?: number;
 }
 
 async function getProductImage(productId?: string): Promise<string | null> {
@@ -17,21 +21,38 @@ async function getProductImage(productId?: string): Promise<string | null> {
   try {
     const res = await fetch(
       `${POSTGREST_URL}/product_image?product_id=eq.${productId}&select=public_url&order=order_index.asc&limit=1`,
-      { next: { revalidate: 300 } },
+      { cache: "no-store" },
     );
     if (!res.ok) return null;
     const rows = await res.json();
-    return rows[0]?.public_url ?? null;
+    return normalizePublicUrl(rows[0]?.public_url);
   } catch { return null; }
 }
 
-export async function ProductCard({ slug, title, category, imageUrl, productId, priceIdr }: Props) {
-  const imgSrc = imageUrl ?? await getProductImage(productId);
+function normalizePublicUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  if (url.startsWith("/uploads/")) return `${ADMIN_PUBLIC_ORIGIN}${url}`;
+  return url;
+}
+
+export async function ProductCard({
+  slug,
+  title,
+  category,
+  imageUrl,
+  productId,
+  priceIdr,
+  ratingAverage = 0,
+  ratingCount = 0,
+  soldCount = 0,
+}: Props) {
+  const imgSrc = normalizePublicUrl(imageUrl) ?? await getProductImage(productId);
 
   return (
-    <div className="group flex flex-col gap-4 bg-surface-container-lowest p-4 rounded-2xl shadow-card hover:shadow-card-hover transition-all duration-300 border border-outline-variant/20">
+    <div className="group flex flex-col gap-3 bg-surface-container-lowest p-3 rounded-2xl shadow-card hover:shadow-card-hover transition-all duration-300 border border-outline-variant/20">
       <Link href={`/p/${slug}`} className="block">
-        <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-surface-container">
+        <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-surface-container">
           {imgSrc ? (
             <img
               src={imgSrc}
@@ -75,6 +96,21 @@ export async function ProductCard({ slug, title, category, imageUrl, productId, 
         <span className="text-body-lg text-secondary font-semibold mt-2">
           {formatRupiah(priceIdr)}
         </span>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-label-sm text-on-surface-variant">
+          <span className="inline-flex items-center gap-1 text-secondary">
+            <span
+              className="material-symbols-outlined text-[16px]"
+              style={{ fontVariationSettings: ratingAverage > 0 ? "'FILL' 1" : "'FILL' 0" }}
+            >
+              star
+            </span>
+            <span>{ratingAverage > 0 ? ratingAverage.toFixed(1) : "0.0"}</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{ratingCount > 0 ? `${ratingCount} ulasan` : "Belum ada ulasan"}</span>
+          <span aria-hidden="true">·</span>
+          <span>{soldCount} terjual</span>
+        </div>
       </div>
     </div>
   );

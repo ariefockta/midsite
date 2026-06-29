@@ -16,13 +16,14 @@ interface Voucher {
   id: string;
   tenant_id: string;
   code: string;
-  discount_type: "percent" | "fixed";
+  discount_type: "percent" | "nominal";
   discount_value: number;
-  min_order_idr: number;
-  max_usage: number | null;
+  min_purchase_idr: number;
+  max_discount_idr: number | null;
+  usage_limit: number;
   usage_count: number;
-  is_active: boolean;
-  expires_at: string | null;
+  starts_at: string;
+  ends_at: string;
   created_at: string;
 }
 
@@ -35,9 +36,8 @@ async function getVouchers(tenantId: string): Promise<Voucher[]> {
   return (await res.json()) as Voucher[];
 }
 
-function isExpired(expiresAt: string | null): boolean {
-  if (!expiresAt) return false;
-  return new Date(expiresAt) < new Date();
+function isExpired(endsAt: string): boolean {
+  return new Date(endsAt) < new Date();
 }
 
 export default async function VouchersPage() {
@@ -87,7 +87,7 @@ export default async function VouchersPage() {
         <div>
           <h1 className="text-headline-md text-on-surface">Voucher & Diskon</h1>
           <p className="text-body-md text-on-surface-variant mt-1">
-            {activeTenant.name} — {vouchers.length} voucher
+            {activeTenant.name} {vouchers.length} voucher
           </p>
         </div>
       </div>
@@ -115,8 +115,9 @@ export default async function VouchersPage() {
               </thead>
               <tbody className="divide-y divide-outline-variant/20">
                 {vouchers.map((v) => {
-                  const expired = isExpired(v.expires_at);
-                  const active = v.is_active && !expired;
+                  const expired = isExpired(v.ends_at);
+                  const started = new Date(v.starts_at) <= new Date();
+                  const active = started && !expired;
                   return (
                     <tr key={v.id} className="hover:bg-surface-container-low/50 transition-colors">
                       <td className="px-6 py-4">
@@ -129,24 +130,22 @@ export default async function VouchersPage() {
                             : `Rp ${v.discount_value.toLocaleString("id-ID")}`}
                         </span>
                         <span className="ml-2 text-label-sm font-label text-on-surface-variant">
-                          ({v.discount_type === "percent" ? "Persen" : "Tetap"})
+                          ({v.discount_type === "percent" ? "Persen" : "Nominal"})
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right hidden md:table-cell">
                         <span className="text-body-md text-on-surface-variant">
-                          {v.min_order_idr > 0 ? `Rp ${v.min_order_idr.toLocaleString("id-ID")}` : "—"}
+                          {v.min_purchase_idr > 0 ? `Rp ${v.min_purchase_idr.toLocaleString("id-ID")}` : "-"}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-center hidden md:table-cell">
                         <span className="text-body-md text-on-surface">
-                          {v.usage_count}{v.max_usage ? `/${v.max_usage}` : ""}
+                          {v.usage_count}/{v.usage_limit}
                         </span>
                       </td>
                       <td className="px-6 py-4 hidden lg:table-cell">
                         <span className="text-body-md text-on-surface-variant">
-                          {v.expires_at
-                            ? new Date(v.expires_at).toLocaleDateString("id-ID", { dateStyle: "medium" })
-                            : "Tanpa batas"}
+                          {new Date(v.ends_at).toLocaleDateString("id-ID", { dateStyle: "medium" })}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-center">
@@ -164,14 +163,14 @@ export default async function VouchersPage() {
                         <div className="flex items-center justify-end gap-1">
                           <form action={toggleVoucherAction} className="inline">
                             <input type="hidden" name="id" value={v.id} />
-                            <input type="hidden" name="is_active" value={String(v.is_active)} />
+                            <input type="hidden" name="ends_at" value={v.ends_at} />
                             <button
                               type="submit"
                               className="text-primary hover:text-tertiary transition-colors p-1 rounded-lg hover:bg-primary-container/10"
-                              title={v.is_active ? "Nonaktifkan" : "Aktifkan"}
+                              title={active ? "Nonaktifkan" : "Aktifkan"}
                             >
                               <span className="material-symbols-outlined text-[18px]">
-                                {v.is_active ? "toggle_on" : "toggle_off"}
+                                {active ? "toggle_on" : "toggle_off"}
                               </span>
                             </button>
                           </form>
@@ -216,7 +215,7 @@ export default async function VouchersPage() {
             className="px-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md text-on-surface focus:outline-none focus:border-primary transition-colors"
           >
             <option value="percent">Persentase (%)</option>
-            <option value="fixed">Nominal Tetap (Rp)</option>
+            <option value="nominal">Nominal Tetap (Rp)</option>
           </select>
           <input
             name="discount_value"

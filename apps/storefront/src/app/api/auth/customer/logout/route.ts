@@ -1,12 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
+// Customer logout — clear session cookie and redirect
+import { NextResponse } from "next/server";
+import { clearCustomerSession } from "@/lib/customer-session";
 
-export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
-  const tenantId = body.tenant_id ?? "";
-  if (tenantId) {
-    const store = await cookies();
-    store.delete(`midsite_customer_${tenantId.replace(/-/g, "")}`);
-  }
+export async function POST() {
+  await clearCustomerSession();
   return NextResponse.json({ ok: true });
+}
+
+export async function GET() {
+  await clearCustomerSession();
+  return NextResponse.redirect(new URL("/", "http://localhost:3000"));
 }

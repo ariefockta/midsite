@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
-import { ChatWidget } from "@/components/chat-widget";
+import { ChatWidgetVisibility } from "@/components/chat-widget-visibility";
+import { ThemeProvider } from "@/components/theme-provider";
+import { getTenantFromHeaders } from "@/lib/tenant";
+import { fetchTenantBySubdomain } from "@/lib/insforge";
+import { getThemeForTenant } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  icons: { icon: "/favicon.png", apple: "/favicon.png" },
   title: {
     default: "Midsite — Platform E-commerce UMKM Indonesia | Bangun Toko Online dalam Menit",
     template: "%s | Midsite",
   },
-  description: "Bangun toko online premium dalam hitungan menit. Platform e-commerce Indonesia dengan visual builder, logistik terintegrasi (JNE, J&T, SiCepat), pembayaran lengkap (Midtrans, QRIS, GoPay), dan analitik mendalam. Mulai gratis.",
+  description: "Buat toko online gratis untuk UMKM Indonesia. Platform jualan online dengan ongkir otomatis JNE/J&T/SiCepat, pembayaran QRIS, GoPay, VA, dan template profesional. Siap jualan dalam 5 menit tanpa coding.",
   keywords: ["e-commerce Indonesia", "toko online UMKM", "website builder", "jualan online", "platform ecommerce", "Midsite", "buat toko online gratis"],
   openGraph: {
     type: "website",
@@ -27,10 +32,28 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Fetch theme for tenant to apply colors globally
+  let primaryColor = "#00535b";
+  let secondaryColor = "#8e4e14";
+
+  try {
+    const { tenantId, subdomain } = await getTenantFromHeaders();
+    if (tenantId && subdomain) {
+      const tenant = await fetchTenantBySubdomain(subdomain);
+      if (tenant) {
+        const theme = await getThemeForTenant(tenant.id);
+        primaryColor = theme.primaryColor;
+        secondaryColor = theme.secondaryColor;
+      }
+    }
+  } catch { /* use defaults */ }
+
   return (
     <html lang="id">
       <head>
+        <link rel="icon" href="/images/logo.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/images/logo.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
@@ -43,8 +66,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen flex flex-col">
-        {children}
-        <ChatWidget />
+        <ThemeProvider primaryColor={primaryColor} secondaryColor={secondaryColor}>
+          {children}
+        </ThemeProvider>
+        <ChatWidgetVisibility />
       </body>
     </html>
   );

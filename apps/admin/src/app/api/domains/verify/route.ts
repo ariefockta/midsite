@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { resolve } from "dns/promises";
+import { getCurrentTenantContext, hasMinRole } from "@/lib/rbac";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
@@ -17,6 +18,10 @@ function svcHeaders(): HeadersInit {
 }
 
 export async function POST(req: NextRequest) {
+  const ctx = await getCurrentTenantContext();
+  if (!ctx.tenant || !hasMinRole(ctx.role, "admin")) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const body = await req.json().catch(() => null);
   if (!body?.domain_id) {
     return NextResponse.json({ error: "domain_id required" }, { status: 400 });
@@ -24,7 +29,7 @@ export async function POST(req: NextRequest) {
 
   // Fetch domain record
   const domRes = await fetch(
-    `${POSTGREST_URL}/custom_domain?id=eq.${body.domain_id}&select=*&limit=1`,
+    `${POSTGREST_URL}/custom_domain?id=eq.${body.domain_id}&tenant_id=eq.${ctx.tenant.id}&select=*&limit=1`,
     { headers: svcHeaders(), cache: "no-store" },
   );
   if (!domRes.ok) return NextResponse.json({ error: "DB error" }, { status: 500 });
@@ -56,7 +61,7 @@ export async function POST(req: NextRequest) {
       headers: svcHeaders(),
       body: JSON.stringify({
         status: "active",
-        dns_verified_at: new Date().toISOString(),
+        verified_at: new Date().toISOString(),
       }),
     });
   }

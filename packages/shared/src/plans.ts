@@ -4,6 +4,7 @@
 export interface PlanConfig {
   id: string;
   name: string;
+  tagline: string;
   priceIdr: number;
   maxProducts: number; // -1 = unlimited
   maxStaff: number; // -1 = unlimited
@@ -25,12 +26,13 @@ export interface PlanConfig {
   };
 }
 
-export const PLANS: Record<string, PlanConfig> = {
+export const PLANS = {
   starter: {
     id: "starter",
     name: "Starter",
+    tagline: "Untuk mulai berjualan online",
     priceIdr: 0,
-    maxProducts: 5,
+    maxProducts: 3,
     maxStaff: 1,
     maxDomains: 0,
     features: {
@@ -49,12 +51,13 @@ export const PLANS: Record<string, PlanConfig> = {
       whiteLabel: false,
     },
   },
-  basic: {
-    id: "basic",
-    name: "Basic",
-    priceIdr: 49000,
+  pro: {
+    id: "pro",
+    name: "Pro",
+    tagline: "Untuk toko yang sedang berkembang",
+    priceIdr: 99000,
     maxProducts: 100,
-    maxStaff: 3,
+    maxStaff: 5,
     maxDomains: 1,
     features: {
       customDomain: true,
@@ -62,8 +65,8 @@ export const PLANS: Record<string, PlanConfig> = {
       advancedAnalytics: false,
       voucher: true,
       emailNotification: true,
-      multiTemplate: false,
-      exportCsv: false,
+      multiTemplate: true,
+      exportCsv: true,
       chatSupport: true,
       prioritySupport: false,
       whatsappSupport: false,
@@ -72,13 +75,14 @@ export const PLANS: Record<string, PlanConfig> = {
       whiteLabel: false,
     },
   },
-  pro: {
-    id: "pro",
-    name: "Pro",
-    priceIdr: 199000,
-    maxProducts: 1000,
-    maxStaff: 10,
-    maxDomains: 3,
+  business: {
+    id: "business",
+    name: "Business",
+    tagline: "Untuk bisnis dengan operasi lebih besar",
+    priceIdr: 299000,
+    maxProducts: -1,
+    maxStaff: -1,
+    maxDomains: 5,
     features: {
       customDomain: true,
       analytics: true,
@@ -91,37 +95,37 @@ export const PLANS: Record<string, PlanConfig> = {
       prioritySupport: true,
       whatsappSupport: true,
       dedicatedManager: false,
-      apiAccess: false,
-      whiteLabel: false,
-    },
-  },
-  business: {
-    id: "business",
-    name: "Business",
-    priceIdr: 499000,
-    maxProducts: -1,
-    maxStaff: -1,
-    maxDomains: 10,
-    features: {
-      customDomain: true,
-      analytics: true,
-      advancedAnalytics: true,
-      voucher: true,
-      emailNotification: true,
-      multiTemplate: true,
-      exportCsv: true,
-      chatSupport: true,
-      prioritySupport: true,
-      whatsappSupport: true,
-      dedicatedManager: true,
       apiAccess: true,
       whiteLabel: true,
     },
   },
-};
+} satisfies Record<string, PlanConfig>;
+
+export const PLAN_ORDER = ["starter", "pro", "business"] as const;
+
+export function normalizePlanId(planId: string): keyof typeof PLANS {
+  if (planId === "free" || planId === "starter") return "starter";
+  if (planId === "basic") return "pro";
+  if (planId === "business") return "business";
+  if (planId === "pro") return "pro";
+  return "starter";
+}
 
 export function getPlanById(planId: string): PlanConfig {
-  return PLANS[planId] ?? PLANS.starter;
+  const fallback = PLANS.starter;
+  if (!fallback) throw new Error("Starter plan is not configured");
+  return PLANS[normalizePlanId(planId)] ?? fallback;
+}
+
+export function getPlanFeatureLabels(planId: string): string[] {
+  const plan = getPlanById(planId);
+  if (plan.id === "starter") {
+    return ["3 produk", "Unlimited varian", "1 admin", "Subdomain gratis", "Checkout & pembayaran", "1 template"];
+  }
+  if (plan.id === "pro") {
+    return ["100 produk", "Unlimited varian", "5 staff", "1 custom domain", "Voucher & diskon", "Analitik penjualan", "Multi template", "Export CSV", "Chat support"];
+  }
+  return ["Unlimited produk", "Unlimited staff", "5 custom domain", "Semua fitur Pro", "Analitik lanjutan", "API access", "White-label", "Priority + WhatsApp"];
 }
 
 /** Check if adding one more product would exceed quota */

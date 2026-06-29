@@ -1,13 +1,14 @@
 // API Access section — Business plan only
 import Link from "next/link";
 import { hasFeature } from "@/lib/quota";
+import { getApiKey, regenerateApiKeyAction } from "./api-actions";
 
 interface ApiSectionProps {
   planId: string;
   tenantId: string;
 }
 
-export function ApiSection({ planId, tenantId }: ApiSectionProps) {
+export async function ApiSection({ planId, tenantId }: ApiSectionProps) {
   const canAccess = hasFeature(planId, "apiAccess");
 
   if (!canAccess) {
@@ -30,8 +31,8 @@ export function ApiSection({ planId, tenantId }: ApiSectionProps) {
     );
   }
 
-  const maskedKey = tenantId.slice(0, 8) + "••••••••••••••••••••";
-  const webhookUrl = "https://yourdomain.com/api/webhooks/midtrans";
+  const { key, createdAt } = await getApiKey(tenantId);
+  const displayKey = key ? `${key.slice(0, 12)}${"•".repeat(20)}` : "Belum ada API key";
 
   return (
     <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 shadow-card">
@@ -45,47 +46,40 @@ export function ApiSection({ planId, tenantId }: ApiSectionProps) {
           <label className="text-label-sm font-label text-on-surface-variant uppercase tracking-wider">API Key</label>
           <div className="flex items-center gap-3 mt-2">
             <code className="text-body-md text-on-surface font-mono bg-surface-container-high px-3 py-1.5 rounded-lg flex-1 truncate">
-              {maskedKey}
+              {displayKey}
             </code>
-            <button
-              type="button"
-              className="px-3 py-1.5 rounded-full border border-outline-variant text-body-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors flex items-center gap-1"
-              title="Copy API Key"
-            >
-              <span className="material-symbols-outlined text-[16px]">content_copy</span>
-              Copy
-            </button>
           </div>
+          {createdAt && (
+            <p className="text-label-sm text-on-surface-variant mt-2">
+              Dibuat: {new Date(createdAt).toLocaleString("id-ID")}
+            </p>
+          )}
         </div>
 
-        {/* Webhook URL */}
+        {/* Endpoint */}
         <div className="p-4 rounded-xl border border-outline-variant/30 bg-surface-container-low">
-          <label className="text-label-sm font-label text-on-surface-variant uppercase tracking-wider">Webhook URL</label>
+          <label className="text-label-sm font-label text-on-surface-variant uppercase tracking-wider">API Base URL</label>
           <div className="flex items-center gap-3 mt-2">
             <code className="text-body-md text-on-surface font-mono bg-surface-container-high px-3 py-1.5 rounded-lg flex-1 truncate">
-              {webhookUrl}
+              https://api.midsite.id/v1/tenant/{tenantId.slice(0, 8)}...
             </code>
           </div>
-          <p className="text-label-sm font-label text-on-surface-variant mt-2">URL ini menerima callback dari Midtrans.</p>
+          <p className="text-label-sm text-on-surface-variant mt-2">
+            Gunakan header: <code className="bg-surface-container-high px-1.5 py-0.5 rounded text-[11px]">Authorization: Bearer YOUR_API_KEY</code>
+          </p>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-3 pt-2">
+        <form action={regenerateApiKeyAction}>
+          <input type="hidden" name="tenant_id" value={tenantId} />
           <button
-            type="button"
-            className="px-4 py-2 rounded-full border border-outline-variant text-body-sm text-on-surface-variant hover:border-error hover:text-error transition-colors flex items-center gap-2"
-          >
-            <span className="material-symbols-outlined text-[16px]">refresh</span>
-            Regenerate Key
-          </button>
-          <Link
-            href="/help"
+            type="submit"
             className="px-4 py-2 rounded-full border border-outline-variant text-body-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors flex items-center gap-2"
           >
-            <span className="material-symbols-outlined text-[16px]">menu_book</span>
-            API Documentation
-          </Link>
-        </div>
+            <span className="material-symbols-outlined text-[16px]">refresh</span>
+            {key ? "Regenerate Key" : "Generate API Key"}
+          </button>
+        </form>
       </div>
     </div>
   );

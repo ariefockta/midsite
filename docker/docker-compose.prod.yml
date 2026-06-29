@@ -88,9 +88,16 @@ services:
       INSFORGE_SERVICE_KEY: ${INSFORGE_SERVICE_KEY}
       EDGE_PLATFORM_DOMAIN: ${DOMAIN}
       STOREFRONT_URL: https://${DOMAIN}
+      APP_RELEASE: ${APP_RELEASE}
+      CUSTOMER_SESSION_SECRET: ${CUSTOMER_SESSION_SECRET}
+      ORDER_ACCESS_SECRET: ${ORDER_ACCESS_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY}
       MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY}
       MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-true}
+      ADMIN_PUBLIC_ORIGIN: https://admin.${DOMAIN}
+      BILLING_CRON_SECRET: ${BILLING_CRON_SECRET}
       BITESHIP_API_KEY: ${BITESHIP_API_KEY:-}
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -100,6 +107,35 @@ services:
     depends_on:
       - postgrest
       - insforge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - internal
+    restart: unless-stopped
+
+  superadmin:
+    build:
+      context: ..
+      dockerfile: apps/superadmin/Dockerfile
+    container_name: midsite-superadmin
+    environment:
+      POSTGREST_URL: http://postgrest:3000
+      INSFORGE_SERVICE_KEY: ${INSFORGE_SERVICE_KEY}
+      SA_USERNAME: ${SA_USERNAME}
+      SA_PASSWORD: ${SA_PASSWORD}
+      SA_SESSION_SECRET: ${SA_SESSION_SECRET}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3002/login >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      - postgrest
     networks:
       - internal
     restart: unless-stopped
@@ -114,12 +150,28 @@ services:
       INSFORGE_URL: http://insforge:7130
       INSFORGE_SERVICE_KEY: ${INSFORGE_SERVICE_KEY}
       ADMIN_DOMAIN: admin.${DOMAIN}
+      ADMIN_PUBLIC_ORIGIN: https://admin.${DOMAIN}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET}
+      BILLING_CRON_SECRET: ${BILLING_CRON_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY}
       MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY}
       MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-true}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM}
     depends_on:
       - postgrest
       - insforge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/login >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     networks:
       - internal
     restart: unless-stopped
@@ -132,31 +184,36 @@ services:
       - "443:443"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      - certbot-data:/etc/letsencrypt:ro
+      - ./nginx/conf.d/default.conf:/etc/nginx/templates/default.conf.template:ro
+      - ${LETSENCRYPT_DIR:-/etc/letsencrypt}:/etc/letsencrypt:ro
       - certbot-webroot:/var/www/certbot:ro
+    environment:
+      DOMAIN: ${DOMAIN}
     depends_on:
-      - storefront
-      - admin
+      storefront:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+      superadmin:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t && wget -qO- http://localhost/health >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     networks:
       - internal
     restart: unless-stopped
 
-  certbot:
-    image: certbot/certbot
-    container_name: midsite-certbot
-    volumes:
-      - certbot-data:/etc/letsencrypt
-      - certbot-webroot:/var/www/certbot
-    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
-    restart: unless-stopped
-
 volumes:
   postgres-data:
+    name: midsite-postgres-data
   storage-data:
+    name: midsite-storage-data
   shared-logs:
-  certbot-data:
+    name: midsite-shared-logs
   certbot-webroot:
+    name: midsite-certbot-webroot
 
 networks:
   internal:

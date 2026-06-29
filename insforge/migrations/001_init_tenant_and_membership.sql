@@ -27,21 +27,19 @@ CREATE TABLE IF NOT EXISTS public.tenant (
 -- PLAN (platform-level, tidak ber-tenant_id)
 ----------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.plan (
-  code          text PRIMARY KEY CHECK (code IN ('free','basic','pro','business')),
+  code          text PRIMARY KEY CHECK (code IN ('starter','pro','business')),
   price_idr     integer NOT NULL CHECK (price_idr >= 0),
   quota_json    jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 
 INSERT INTO public.plan (code, price_idr, quota_json) VALUES
-  ('free',     0,
-    '{"max_products":20,"max_staff":1,"max_custom_domains":0,"storage_mb":100,"emails_per_month":500,"advanced_analytics":false,"branding":true}'::jsonb),
-  ('basic',    99000,
-    '{"max_products":200,"max_staff":3,"max_custom_domains":1,"storage_mb":1000,"emails_per_month":5000,"advanced_analytics":false,"branding":false}'::jsonb),
-  ('pro',      299000,
-    '{"max_products":2000,"max_staff":10,"max_custom_domains":3,"storage_mb":10000,"emails_per_month":50000,"advanced_analytics":true,"branding":false}'::jsonb),
-  ('business', 999000,
-    '{"max_products":-1,"max_staff":-1,"max_custom_domains":10,"storage_mb":100000,"emails_per_month":-1,"advanced_analytics":true,"branding":false}'::jsonb)
+  ('starter', 0,
+    '{"max_products":3,"max_staff":1,"max_custom_domains":0,"advanced_analytics":false,"voucher":false,"multi_template":false,"export_csv":false,"chat_support":false,"priority_support":false,"whatsapp_support":false,"api_access":false,"white_label":false}'::jsonb),
+  ('pro', 99000,
+    '{"max_products":100,"max_staff":5,"max_custom_domains":1,"advanced_analytics":false,"voucher":true,"multi_template":true,"export_csv":true,"chat_support":true,"priority_support":false,"whatsapp_support":false,"api_access":false,"white_label":false}'::jsonb),
+  ('business', 299000,
+    '{"max_products":-1,"max_staff":-1,"max_custom_domains":5,"advanced_analytics":true,"voucher":true,"multi_template":true,"export_csv":true,"chat_support":true,"priority_support":true,"whatsapp_support":true,"api_access":true,"white_label":true}'::jsonb)
 ON CONFLICT (code) DO NOTHING;
 
 ----------------------------------------------------------------
@@ -52,7 +50,7 @@ CREATE TABLE IF NOT EXISTS public.subscription (
   tenant_id                uuid NOT NULL UNIQUE REFERENCES public.tenant(id) ON DELETE CASCADE,
   plan_code                text NOT NULL REFERENCES public.plan(code),
   status                   text NOT NULL DEFAULT 'active'
-                             CHECK (status IN ('active','cancelled','past_due')),
+                             CHECK (status IN ('pending_payment','active','cancelled','past_due')),
   current_period_start     date,
   current_period_end       date,
   midtrans_subscription_id text,

@@ -1,7 +1,9 @@
-import { adminListTenants } from "@/lib/insforge";
 import { getTenantQuota } from "@/lib/quota";
 import { formatRupiah } from "@/lib/utils";
+import { getCurrentTenantContext } from "@/lib/rbac";
+import { redirect } from "next/navigation";
 import { BillingClient } from "./billing-client";
+import { PLANS as PLAN_CONFIGS, PLAN_ORDER, getPlanFeatureLabels, normalizePlanId } from "@midsite/shared/plans";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
@@ -22,21 +24,30 @@ async function getSubscription(tenantId: string) {
   return rows[0] ?? null;
 }
 
-const PLANS = [
-  { code: "free", name: "Starter", price: 0, maxProducts: 20, maxStaff: 1 },
-  { code: "basic", name: "Basic", price: 99000, maxProducts: 200, maxStaff: 3 },
-  { code: "pro", name: "Pro", price: 299000, maxProducts: 2000, maxStaff: 10 },
-  { code: "business", name: "Business", price: 999000, maxProducts: -1, maxStaff: -1 },
-];
+const PLANS = PLAN_ORDER.map((code) => PLAN_CONFIGS[code]).map((plan) => ({
+  code: plan.id,
+  name: plan.name,
+  price: plan.priceIdr,
+  maxProducts: plan.maxProducts,
+  maxStaff: plan.maxStaff,
+  features: getPlanFeatureLabels(plan.id),
+}));
 
 export default async function BillingPage() {
-  const tenants = await adminListTenants();
-  const tenant = tenants[0];
+  const ctx = await getCurrentTenantContext();
+  if (ctx.role !== "owner") {
+    redirect("/");
+  }
+
+  const tenant = ctx.tenant;
   const subscription = tenant ? await getSubscription(tenant.id) : null;
-  const currentPlanCode = subscription?.plan_code ?? "free";
+  const currentPlanCode = normalizePlanId(subscription?.plan_code ?? "starter");
   const quota = tenant ? await getTenantQuota(tenant.id) : null;
 
   const currentPlan = PLANS.find((p) => p.code === currentPlanCode) ?? PLANS[0];
+  if (!currentPlan) {
+    throw new Error("Default billing plan is not configured");
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -82,7 +93,7 @@ export default async function BillingPage() {
             />
             <div className="p-3 rounded-xl border border-outline-variant/20 bg-surface-container-low">
               <p className="text-label-sm font-label text-on-surface-variant uppercase tracking-wider">Plan ID</p>
-              <p className="text-body-lg text-on-surface font-semibold mt-1 capitalize">{quota.planId}</p>
+              <p className="text-body-lg text-on-surface font-semibold mt-1">{quota.plan.name}</p>
             </div>
             <div className="p-3 rounded-xl border border-outline-variant/20 bg-surface-container-low">
               <p className="text-label-sm font-label text-on-surface-variant uppercase tracking-wider">Status</p>
@@ -106,7 +117,7 @@ export default async function BillingPage() {
           Metode Pembayaran
         </h2>
         <p className="text-body-md text-on-surface-variant">
-          {currentPlanCode === "free"
+          {currentPlanCode === "starter"
             ? "Paket Starter tidak memerlukan metode pembayaran."
             : "Pembayaran otomatis via Midtrans akan dikonfigurasi setelah integrasi selesai."}
         </p>

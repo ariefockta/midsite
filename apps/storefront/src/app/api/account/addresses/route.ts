@@ -4,40 +4,41 @@
 // PATCH: update address (set primary)
 
 import { NextRequest, NextResponse } from "next/server";
+import { getCustomerSession } from "@/lib/customer-session";
+import { serviceHeaders } from "@/lib/postgrest-service";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 
 export async function GET(req: NextRequest) {
-  const customerId = req.nextUrl.searchParams.get("customer_id");
-  const tenantId = req.nextUrl.searchParams.get("tenant_id");
-  if (!customerId || !tenantId) {
-    return NextResponse.json({ error: "customer_id and tenant_id required" }, { status: 400 });
-  }
+  const session = await getCustomerSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const res = await fetch(
-    `${POSTGREST_URL}/address?customer_id=eq.${customerId}&tenant_id=eq.${tenantId}&select=*&order=is_primary.desc,created_at.desc`,
-    { cache: "no-store" },
+    `${POSTGREST_URL}/address?customer_id=eq.${session.id}&tenant_id=eq.${session.tenantId}&select=*&order=is_primary.desc,created_at.desc`,
+    { headers: serviceHeaders(), cache: "no-store" },
   );
   if (!res.ok) return NextResponse.json([], { status: 200 });
   return NextResponse.json(await res.json());
 }
 
 export async function POST(req: NextRequest) {
+  const session = await getCustomerSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
 
-  const { tenant_id, customer_id, province, city, district, postal_code, recipient, phone, is_primary } = body;
-  if (!tenant_id || !customer_id || !recipient) {
+  const { province, city, district, village, postal_code, recipient, phone, address_line, is_primary } = body;
+  if (!recipient || !phone || !address_line || !province || !city || !district || !village || !postal_code) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
   // If setting as primary, unset all others first
   if (is_primary) {
     await fetch(
-      `${POSTGREST_URL}/address?customer_id=eq.${customer_id}&is_primary=eq.true`,
+      `${POSTGREST_URL}/address?customer_id=eq.${session.id}&tenant_id=eq.${session.tenantId}&is_primary=eq.true`,
       {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: serviceHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ is_primary: false }),
       },
     );
@@ -45,9 +46,18 @@ export async function POST(req: NextRequest) {
 
   const res = await fetch(`${POSTGREST_URL}/address`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+    headers: serviceHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
     body: JSON.stringify({
-      tenant_id, customer_id, province, city, district, postal_code, recipient, phone,
+      tenant_id: session.tenantId,
+      customer_id: session.id,
+      province,
+      city,
+      district,
+      village,
+      postal_code,
+      recipient,
+      phone,
+      address_line,
       is_primary: is_primary ?? false,
     }),
   });

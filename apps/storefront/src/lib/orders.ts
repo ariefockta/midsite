@@ -1,4 +1,5 @@
 import "server-only";
+import { serviceHeaders } from "@/lib/postgrest-service";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 
@@ -30,7 +31,7 @@ export interface OrderItemRecord {
 export async function fetchOrderById(id: string): Promise<OrderRecord | null> {
   const res = await fetch(
     `${POSTGREST_URL}/order?id=eq.${encodeURIComponent(id)}&select=*&limit=1`,
-    { cache: "no-store" },
+    { headers: serviceHeaders(), cache: "no-store" },
   );
   if (!res.ok) return null;
   const rows = (await res.json()) as OrderRecord[];
@@ -40,7 +41,7 @@ export async function fetchOrderById(id: string): Promise<OrderRecord | null> {
 export async function fetchOrderItems(orderId: string): Promise<OrderItemRecord[]> {
   const res = await fetch(
     `${POSTGREST_URL}/order_item?order_id=eq.${encodeURIComponent(orderId)}&select=*`,
-    { cache: "no-store" },
+    { headers: serviceHeaders(), cache: "no-store" },
   );
   if (!res.ok) return [];
   return (await res.json()) as OrderItemRecord[];
@@ -49,7 +50,7 @@ export async function fetchOrderItems(orderId: string): Promise<OrderItemRecord[
 export async function markOrderPaid(orderId: string): Promise<void> {
   await fetch(`${POSTGREST_URL}/order?id=eq.${encodeURIComponent(orderId)}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: serviceHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ status: "paid" }),
   });
 }

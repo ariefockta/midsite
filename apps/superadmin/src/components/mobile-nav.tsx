@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -7,52 +7,44 @@ import { usePathname } from "next/navigation";
 const NAV_ITEMS = [
   { href: "/", icon: "dashboard", label: "Dashboard" },
   { href: "/merchants", icon: "storefront", label: "Merchant" },
+  { href: "/customers", icon: "groups", label: "Pelanggan" },
   { href: "/subscriptions", icon: "credit_card", label: "Langganan" },
-  { href: "/chats", icon: "chat", label: "Chat" },
+  { href: "/plans", icon: "workspace_premium", label: "Paket" },
+  { href: "/demo", icon: "store", label: "Demo Store" },
+  { href: "/chats", icon: "chat", label: "Live Support" },
+  { href: "/support", icon: "support", label: "Support" },
+  { href: "/audit", icon: "history", label: "Audit Log" },
+  { href: "/system", icon: "monitor_heart", label: "Status Sistem" },
+  { href: "/settings", icon: "settings", label: "Pengaturan" },
 ];
 
 export function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
 
-  // Close on route change
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
 
-  // Prevent body scroll when open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
     }
-    return () => {
-      document.body.style.overflow = "";
-    };
+    return () => { document.body.style.overflow = ""; };
   }, [isOpen]);
 
   return (
     <>
-      {/* Top bar for mobile */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-surface-container-low border-b border-outline-variant px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-tertiary text-on-tertiary flex items-center justify-center text-title-sm font-bold shadow-sm">
-            M
-          </div>
-          <div>
-            <h1 className="text-title-sm font-bold text-on-surface leading-tight">Midsite</h1>
-            <p className="text-label-sm text-on-surface-variant leading-tight">Super Admin</p>
-          </div>
-        </div>
-        <button
-          onClick={() => setIsOpen(true)}
-          className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-surface-container-highest transition-all"
-          aria-label="Buka menu navigasi"
-        >
-          <span className="material-symbols-outlined text-on-surface text-[24px]">menu</span>
-        </button>
-      </header>
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className="lg:hidden fixed top-3 right-16 z-50 w-10 h-10 rounded-lg flex items-center justify-center hover:bg-surface-container-highest transition-all"
+        aria-label="Buka menu navigasi"
+      >
+        <span className="material-symbols-outlined text-on-surface text-[24px]">menu</span>
+      </button>
 
       {/* Overlay */}
       {isOpen && (
@@ -69,16 +61,10 @@ export function MobileNav() {
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        {/* Header */}
         <div className="flex items-center justify-between px-4 py-4 border-b border-outline-variant">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-tertiary text-on-tertiary flex items-center justify-center text-title-md font-bold shadow-md">
-              M
-            </div>
-            <div>
-              <h2 className="text-title-sm font-bold text-on-surface">Midsite</h2>
-              <p className="text-label-sm text-on-surface-variant">Super Admin</p>
-            </div>
+          <div className="flex items-center gap-2">
+            <img src="/images/logo.png" alt="Midsite" className="h-6 mix-blend-multiply" />
+            <span className="text-title-lg text-on-surface font-bold">Super Admin</span>
           </div>
           <button
             onClick={() => setIsOpen(false)}
@@ -89,8 +75,7 @@ export function MobileNav() {
           </button>
         </div>
 
-        {/* Nav items */}
-        <div className="flex flex-col gap-1 p-4">
+        <div className="flex max-h-[calc(100dvh-88px)] flex-col gap-1 overflow-y-auto p-4 pb-24">
           {NAV_ITEMS.map((item) => {
             const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
@@ -116,7 +101,6 @@ export function MobileNav() {
           })}
         </div>
 
-        {/* Logout at bottom */}
         <div className="absolute bottom-0 left-0 right-0 border-t border-outline-variant p-4">
           <a
             href="/logout"

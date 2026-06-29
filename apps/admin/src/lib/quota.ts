@@ -1,7 +1,8 @@
 // Quota & feature gating for merchant admin
 // Checks plan limits before allowing actions
 
-import { getPlanById, canAddProduct, canAddStaff, hasFeature, type PlanConfig } from "@midsite/shared/plans";
+import { getPlanById, normalizePlanId, canAddProduct, canAddStaff, hasFeature, type PlanConfig } from "@midsite/shared/plans";
+import { serviceHeaders } from "@/lib/postgrest-service";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 
@@ -21,30 +22,29 @@ export interface TenantQuota {
 export async function getTenantQuota(tenantId: string): Promise<TenantQuota> {
   // Fetch subscription to get plan_code
   const subRes = await fetch(
-    `${POSTGREST_URL}/subscription?tenant_id=eq.${tenantId}&status=eq.active&select=plan_code&limit=1`,
-    { cache: "no-store" },
+    `${POSTGREST_URL}/subscription?tenant_id=eq.${encodeURIComponent(tenantId)}&status=eq.active&select=plan_code&limit=1`,
+    { headers: serviceHeaders(), cache: "no-store" },
   );
   let planId = "starter";
   if (subRes.ok) {
     const subs = await subRes.json();
     if (subs.length > 0 && subs[0].plan_code) {
       // Map DB code to our plan ID (DB uses "free", we use "starter")
-      const code = subs[0].plan_code;
-      planId = code === "free" ? "starter" : code;
+      planId = normalizePlanId(subs[0].plan_code);
     }
   }
 
   // Count products
   const productRes = await fetch(
-    `${POSTGREST_URL}/product?tenant_id=eq.${tenantId}&select=id`,
-    { cache: "no-store" },
+    `${POSTGREST_URL}/product?tenant_id=eq.${encodeURIComponent(tenantId)}&select=id`,
+    { headers: serviceHeaders(), cache: "no-store" },
   );
   const productCount = productRes.ok ? (await productRes.json()).length : 0;
 
   // Count staff (user_membership)
   const staffRes = await fetch(
-    `${POSTGREST_URL}/user_membership?tenant_id=eq.${tenantId}&select=id`,
-    { cache: "no-store" },
+    `${POSTGREST_URL}/user_membership?tenant_id=eq.${encodeURIComponent(tenantId)}&select=id`,
+    { headers: serviceHeaders(), cache: "no-store" },
   );
   const staffCount = staffRes.ok ? (await staffRes.json()).length : 1;
 

@@ -1,9 +1,9 @@
 // Order fulfillment detail (ref: order_fulfillment_tracking)
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fetchAdminOrderById, fetchAdminOrderItems } from "@/lib/insforge-orders-detail";
+import { fetchAdminOrderById, fetchAdminOrderItems, syncOrderPaymentStatus } from "@/lib/insforge-orders-detail";
 import { formatRupiah } from "@/lib/utils";
-import { transitionOrderAction } from "./actions";
+import { processReturnAction, transitionOrderAction } from "./actions";
 
 const STATUS_FLOW = ["pending_payment", "paid", "packed", "shipped", "delivered"];
 const STATUS_LABELS: Record<string, string> = {
@@ -31,9 +31,16 @@ const NEXT_ACTIONS: Record<string, Array<{ label: string; status: string; varian
 
 export default async function OrderDetailAdminPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Sync payment status from Midtrans if still pending (fixes stale status issue)
+  await syncOrderPaymentStatus(id);
   const order = await fetchAdminOrderById(id);
   if (!order) notFound();
   const items = await fetchAdminOrderItems(id);
+  const returnResponse = await fetch(
+    `${process.env.POSTGREST_URL ?? "http://localhost:5430"}/return_request?order_id=eq.${encodeURIComponent(id)}&tenant_id=eq.${encodeURIComponent(order.tenant_id)}&select=*&limit=1`,
+    { headers: process.env.INSFORGE_SERVICE_KEY ? { Authorization: `Bearer ${process.env.INSFORGE_SERVICE_KEY}` } : {}, cache: "no-store" },
+  );
+  const returnRequest = returnResponse.ok ? (await returnResponse.json())[0] : null;
   const actions = NEXT_ACTIONS[order.status] ?? [];
   const currentIdx = STATUS_FLOW.indexOf(order.status);
 
@@ -49,30 +56,61 @@ export default async function OrderDetailAdminPage({ params }: { params: Promise
         <div>
           <h1 className="text-headline-md text-on-surface">Order #{order.id.slice(0, 8).toUpperCase()}</h1>
           <p className="text-body-md text-on-surface-variant mt-1">
-            {new Date(order.created_at).toLocaleString("id-ID")} · {order.customer_name || order.customer_email}
+            {new Date(order.created_at).toLocaleString("id-ID")} - {order.customer_name || order.customer_email}
           </p>
         </div>
-        {actions.length > 0 && (
-          <div className="flex gap-2">
-            {actions.map((a) => (
-              <form key={a.status} action={transitionOrderAction}>
-                <input type="hidden" name="order_id" value={order.id} />
-                <input type="hidden" name="next_status" value={a.status} />
-                <button
-                  type="submit"
-                  className={`px-5 py-2.5 rounded-full text-body-md font-semibold transition-all ${
-                    a.variant === "destructive"
-                      ? "border border-error text-error hover:bg-error-container/20"
-                      : "bg-primary text-on-primary hover:bg-primary-container shadow-card"
-                  }`}
-                >
-                  {a.label}
-                </button>
-              </form>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/orders/${order.id}/label` as never}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-outline-variant text-body-md font-semibold text-on-surface hover:bg-surface-container transition-all"
+          >
+            <span className="material-symbols-outlined text-[18px]">print</span>
+            Print Label
+          </Link>
+          {actions.map((a) => (
+            <form key={a.status} action={transitionOrderAction}>
+              <input type="hidden" name="order_id" value={order.id} />
+              <input type="hidden" name="next_status" value={a.status} />
+              <button
+                type="submit"
+                className={`px-5 py-2.5 rounded-full text-body-md font-semibold transition-all ${
+                  a.variant === "destructive"
+                    ? "border border-error text-error hover:bg-error-container/20"
+                    : "bg-primary text-on-primary hover:bg-primary-container shadow-card"
+                }`}
+              >
+                {a.label}
+              </button>
+            </form>
+          ))}
+        </div>
       </div>
+
+      {returnRequest && (
+        <section className="rounded-2xl border border-secondary/20 bg-surface-container-lowest p-6 shadow-card">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="text-title-lg font-semibold">Permintaan Retur</h2>
+              <p className="mt-1 text-body-sm text-on-surface-variant">Status: <strong className="capitalize text-secondary">{String(returnRequest.status).replaceAll("_", " ")}</strong></p>
+            </div>
+            <span className="rounded-full bg-secondary/10 px-3 py-1 text-label-sm font-semibold text-secondary">{returnRequest.reason}</span>
+          </div>
+          <p className="mt-4 rounded-xl bg-surface-container-low p-4 text-body-md">{returnRequest.details}</p>
+          {returnRequest.merchant_note && <p className="mt-3 text-body-sm text-on-surface-variant"><strong>Catatan sebelumnya:</strong> {returnRequest.merchant_note}</p>}
+          {!["rejected", "refunded"].includes(returnRequest.status) && (
+            <form action={processReturnAction} className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
+              <input type="hidden" name="order_id" value={order.id} />
+              <input type="hidden" name="request_id" value={returnRequest.id} />
+              <textarea name="merchant_note" rows={2} placeholder="Catatan atau instruksi pengembalian..." className="rounded-xl border border-outline-variant px-4 py-3" />
+              <div className="flex flex-wrap items-center gap-2">
+                {returnRequest.status === "requested" && <><button name="status" value="approved" className="rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary">Setujui</button><button name="status" value="rejected" className="rounded-full border border-error px-5 py-2.5 font-semibold text-error">Tolak</button></>}
+                {returnRequest.status === "approved" && <button name="status" value="received" className="rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary">Barang Diterima</button>}
+                {returnRequest.status === "received" && <button name="status" value="refunded" className="rounded-full bg-secondary px-5 py-2.5 font-semibold text-on-secondary">Tandai Refund</button>}
+              </div>
+            </form>
+          )}
+        </section>
+      )}
 
       {/* Status timeline */}
       <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 shadow-card">
@@ -123,7 +161,7 @@ export default async function OrderDetailAdminPage({ params }: { params: Promise
                   </div>
                   <div>
                     <p className="text-body-md font-semibold text-on-surface">{it.product_title}</p>
-                    <p className="text-label-sm font-label text-on-surface-variant">{it.variant_title || it.sku} × {it.quantity}</p>
+                    <p className="text-label-sm font-label text-on-surface-variant">{it.variant_title || it.sku} x {it.quantity}</p>
                   </div>
                 </div>
                 <span className="text-body-md font-semibold text-on-surface">{formatRupiah(it.unit_price_idr * it.quantity)}</span>
@@ -151,8 +189,14 @@ export default async function OrderDetailAdminPage({ params }: { params: Promise
               Customer
             </h2>
             <div className="space-y-2 text-body-md">
-              <p className="text-on-surface font-medium">{order.customer_name || "—"}</p>
+              <p className="text-on-surface font-medium">{order.customer_name || "-"}</p>
               <p className="text-on-surface-variant">{order.customer_email}</p>
+              {order.customer_phone && <p className="text-on-surface-variant">{order.customer_phone}</p>}
+              {(order.shipping_address || order.shipping_city || order.shipping_postal_code) && (
+                <p className="text-on-surface-variant leading-relaxed">
+                  {[order.shipping_address, order.shipping_village, order.shipping_district, order.shipping_city, order.shipping_province, order.shipping_postal_code].filter(Boolean).join(", ")}
+                </p>
+              )}
             </div>
           </div>
         </div>

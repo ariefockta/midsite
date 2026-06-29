@@ -4,25 +4,31 @@ import { getTenantFromHeaders } from "@/lib/tenant";
 import { fetchTenantBySubdomain } from "@/lib/insforge";
 import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontFooter } from "@/components/storefront-footer";
+import { getThemeForTenant } from "@/lib/theme";
 
-const FAQ_ITEMS = [
-  { q: "Bagaimana cara melakukan pemesanan?", a: "Pilih produk, tambahkan ke keranjang, lalu lanjutkan ke checkout. Isi data pengiriman dan pilih metode pembayaran." },
-  { q: "Metode pembayaran apa saja yang tersedia?", a: "Kami menerima transfer bank (VA), e-wallet (GoPay, OVO, DANA, ShopeePay), kartu kredit, QRIS, dan pembayaran di gerai retail." },
-  { q: "Berapa lama estimasi pengiriman?", a: "Pengiriman reguler memakan waktu 3-5 hari kerja tergantung lokasi. Kami bekerja sama dengan JNE, J&T, dan SiCepat." },
-  { q: "Bagaimana kebijakan pengembalian?", a: "Anda dapat mengajukan pengembalian dalam 30 hari setelah barang diterima. Barang harus dalam kondisi asli dan belum digunakan." },
-  { q: "Apakah bisa melacak pesanan saya?", a: "Ya, setelah pesanan dikirim, Anda akan menerima email berisi nomor resi dan tautan pelacakan." },
-  { q: "Bagaimana cara menghubungi customer service?", a: "Anda dapat menghubungi kami melalui email di support@midsite.id atau melalui fitur chat di halaman ini." },
-];
+function getFaqItems(email: string, phone: string) {
+  const contact = [email ? `email ${email}` : "", phone ? `telepon ${phone}` : ""].filter(Boolean).join(" atau ");
+  return [
+    { q: "Bagaimana cara melakukan pemesanan?", a: "Pilih produk, tambahkan ke keranjang, lalu lanjutkan ke checkout. Isi data pengiriman dan pilih metode pembayaran." },
+    { q: "Metode pembayaran apa saja yang tersedia?", a: "Kami menerima metode pembayaran yang aktif di toko ini saat checkout." },
+    { q: "Berapa lama estimasi pengiriman?", a: "Estimasi pengiriman mengikuti alamat tujuan dan layanan ekspedisi yang dipilih saat pesanan diproses." },
+    { q: "Bagaimana kebijakan pengembalian?", a: "Pengembalian dapat diajukan sesuai kebijakan toko. Pastikan produk masih dalam kondisi sesuai saat diterima." },
+    { q: "Apakah bisa melacak pesanan saya?", a: "Ya, gunakan halaman Lacak Pesanan dengan email atau nomor telepon yang dipakai saat checkout." },
+    { q: "Bagaimana cara menghubungi customer service?", a: contact ? `Anda dapat menghubungi toko melalui ${contact}.` : "Anda dapat menghubungi toko melalui fitur chat di halaman ini." },
+  ];
+}
 
 export default async function FaqPage() {
   const { tenantId, subdomain } = await getTenantFromHeaders();
   if (!tenantId || !subdomain) return null;
   const tenant = await fetchTenantBySubdomain(subdomain);
   if (!tenant) return null;
+  const theme = await getThemeForTenant(tenant.id);
+  const faqItems = getFaqItems(theme.content.footer.email, theme.content.footer.phone);
 
   return (
     <>
-      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} />
+      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
       <main className="flex-grow bg-surface">
         <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
           <nav className="flex items-center gap-2 text-on-surface-variant font-label text-label-sm mb-6">
@@ -50,7 +56,7 @@ export default async function FaqPage() {
 
             {/* FAQ accordion */}
             <div className="space-y-3">
-              {FAQ_ITEMS.map((item, i) => (
+              {faqItems.map((item, i) => (
                 <details
                   key={i}
                   className="group bg-surface-container-lowest rounded-2xl border border-outline-variant/20 shadow-card overflow-hidden"
@@ -67,22 +73,10 @@ export default async function FaqPage() {
                 </details>
               ))}
             </div>
-
-            {/* Contact CTA */}
-            <div className="mt-12 bg-primary-container/10 rounded-2xl border border-primary/20 p-8 text-center">
-              <span className="material-symbols-outlined text-primary text-[40px]">support_agent</span>
-              <h3 className="text-title-lg text-on-surface mt-4">Masih ada pertanyaan?</h3>
-              <p className="text-body-md text-on-surface-variant mt-2">
-                Tim kami siap membantu Anda.
-              </p>
-              <button className="mt-4 bg-primary text-on-primary text-body-md font-semibold px-6 py-3 rounded-full hover:bg-primary-container transition-all shadow-card">
-                Hubungi Kami
-              </button>
-            </div>
           </div>
         </div>
       </main>
-      <StorefrontFooter tenantName={tenant.name} />
+      <StorefrontFooter tenantName={tenant.name} content={theme.content} />
     </>
   );
 }

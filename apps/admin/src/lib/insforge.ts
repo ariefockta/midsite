@@ -3,6 +3,7 @@
 // Auth di-wire pada bagian login.
 
 import "server-only";
+import { getActiveTenant, getSessionUser } from "@/lib/session";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
@@ -10,12 +11,28 @@ const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
 export interface AdminProduct {
   id: string;
   tenant_id: string;
+  category_id: string | null;
   slug: string;
   title: string;
   description: string;
   status: "draft" | "published";
   published_at: string | null;
   created_at: string;
+}
+
+export interface AdminProductWithRelations extends AdminProduct {
+  category?: { name: string; slug: string } | null;
+  product_image?: { public_url: string }[];
+  variant?: { sku: string }[];
+}
+
+export interface AdminCategory {
+  id: string;
+  tenant_id: string;
+  slug: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface AdminVariant {
@@ -43,33 +60,91 @@ function authHeaders(): HeadersInit {
   return h;
 }
 
-export async function adminListProducts(tenantId: string): Promise<AdminProduct[]> {
+export async function adminListProducts(tenantId: string): Promise<AdminProductWithRelations[]> {
   const res = await fetch(
-    `${POSTGREST_URL}/product?tenant_id=eq.${encodeURIComponent(tenantId)}&select=*&order=created_at.desc`,
+    `${POSTGREST_URL}/product?tenant_id=eq.${encodeURIComponent(tenantId)}&select=*,category(name,slug),product_image!product_image_product_id_fkey(public_url),variant!variant_product_id_fkey(sku)&order=created_at.desc`,
     { headers: authHeaders(), cache: "no-store" },
   );
   if (!res.ok) return [];
-  return (await res.json()) as AdminProduct[];
+  return (await res.json()) as AdminProductWithRelations[];
+}
+
+export async function adminListCategories(tenantId: string): Promise<AdminCategory[]> {
+  const res = await fetch(
+    `${POSTGREST_URL}/category?tenant_id=eq.${encodeURIComponent(tenantId)}&select=*&order=name.asc`,
+    { headers: authHeaders(), cache: "no-store" },
+  );
+  if (!res.ok) return [];
+  return (await res.json()) as AdminCategory[];
+}
+
+export async function adminCreateCategory(input: {
+  tenantId: string;
+  slug: string;
+  name: string;
+}): Promise<AdminCategory> {
+  const res = await fetch(`${POSTGREST_URL}/category`, {
+    method: "POST",
+    headers: { ...authHeaders(), Prefer: "return=representation" },
+    body: JSON.stringify({
+      tenant_id: input.tenantId,
+      slug: input.slug,
+      name: input.name,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Gagal membuat kategori: ${res.status} ${await res.text()}`);
+  }
+  const [row] = (await res.json()) as AdminCategory[];
+  if (!row) throw new Error("Kategori tidak terbentuk");
+  return row;
+}
+
+export async function adminDeleteCategory(categoryId: string): Promise<void> {
+  const res = await fetch(`${POSTGREST_URL}/category?id=eq.${encodeURIComponent(categoryId)}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok) {
+    throw new Error(`Gagal menghapus kategori: ${res.status} ${await res.text()}`);
+  }
 }
 
 export async function adminListTenants(): Promise<
   Array<{ id: string; subdomain: string; name: string }>
 > {
+  const user = await getSessionUser();
+  if (!user) return [];
+  const membershipRes = await fetch(
+    `${POSTGREST_URL}/user_membership?user_id=eq.${encodeURIComponent(user.id)}&status=eq.active&select=tenant_id`,
+    { headers: authHeaders(), cache: "no-store" },
+  );
+  if (!membershipRes.ok) return [];
+  const tenantIds = ((await membershipRes.json()) as Array<{ tenant_id: string }>).map((row) => row.tenant_id);
+  if (tenantIds.length === 0) return [];
   const res = await fetch(
-    `${POSTGREST_URL}/tenant?select=id,subdomain,name&order=created_at.desc`,
+    `${POSTGREST_URL}/tenant?id=in.(${tenantIds.join(",")})&status=eq.active&select=id,subdomain,name&order=created_at.desc`,
     { headers: authHeaders(), cache: "no-store" },
   );
   if (!res.ok) return [];
-  return (await res.json()) as Array<{ id: string; subdomain: string; name: string }>;
+  const tenants = (await res.json()) as Array<{ id: string; subdomain: string; name: string }>;
+  const activeTenantId = await getActiveTenant();
+  if (!activeTenantId) return tenants;
+  return tenants.sort((a, b) => Number(b.id === activeTenantId) - Number(a.id === activeTenantId));
 }
 
 export interface CreateProductInput {
   tenantId: string;
+  categoryId?: string | null;
   slug: string;
   title: string;
   description: string;
   price_idr: number;
   sku: string;
+  weight_gram: number;
+  length_cm: number;
+  width_cm: number;
+  height_cm: number;
   publish: boolean;
 }
 
@@ -86,6 +161,7 @@ export async function adminCreateProduct(
     headers: { ...authHeaders(), Prefer: "return=representation" },
     body: JSON.stringify({
       tenant_id: input.tenantId,
+      category_id: input.categoryId || null,
       slug: input.slug,
       title: input.title,
       description: input.description,
@@ -108,6 +184,10 @@ export async function adminCreateProduct(
       sku: input.sku,
       title: "Default",
       price_idr: input.price_idr,
+      weight_gram: input.weight_gram,
+      length_cm: input.length_cm,
+      width_cm: input.width_cm,
+      height_cm: input.height_cm,
     }),
   });
   if (!variantRes.ok) {

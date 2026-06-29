@@ -10,6 +10,7 @@ interface Plan {
   price: number;
   maxProducts: number;
   maxStaff: number;
+  features?: string[];
 }
 
 interface Props {
@@ -47,7 +48,12 @@ export function BillingClient({ tenantId, currentPlanCode, plans }: Props) {
       fd.set("plan_code", planCode);
       const result = await upgradePlanAction(fd);
       if (result.ok) {
-        setMessage({ type: "success", text: `Berhasil beralih ke paket ${result.newPlan?.toUpperCase()}` });
+        if (result.paymentUrl) {
+          // Redirect to Midtrans payment page
+          window.location.href = result.paymentUrl;
+        } else {
+          setMessage({ type: "success", text: `Berhasil beralih ke paket ${result.newPlan?.toUpperCase()}` });
+        }
       } else {
         setMessage({ type: "error", text: result.error ?? "Gagal mengubah paket" });
       }
@@ -70,7 +76,7 @@ export function BillingClient({ tenantId, currentPlanCode, plans }: Props) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {plans.map((p) => {
           const isCurrent = p.code === currentPlanCode;
           const isUpgrade = p.price > currentPlanPrice;
@@ -90,8 +96,19 @@ export function BillingClient({ tenantId, currentPlanCode, plans }: Props) {
                 {p.price === 0 ? "Gratis" : `${formatRupiah(p.price)}/bln`}
               </p>
               <div className="mt-3 space-y-1.5 text-body-sm text-on-surface-variant">
-                <p>• {p.maxProducts === -1 ? "Unlimited" : p.maxProducts} produk</p>
-                <p>• {p.maxStaff === -1 ? "Unlimited" : p.maxStaff} staff</p>
+                {p.features && p.features.length > 0 ? (
+                  p.features.map((f) => (
+                    <p key={f} className="flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[14px] text-primary">check_circle</span>
+                      {f}
+                    </p>
+                  ))
+                ) : (
+                  <>
+                    <p>• {p.maxProducts === -1 ? "Unlimited" : p.maxProducts} produk</p>
+                    <p>• {p.maxStaff === -1 ? "Unlimited" : p.maxStaff} staff</p>
+                  </>
+                )}
               </div>
               <div className="flex-1" />
               {isCurrent ? (

@@ -4,12 +4,10 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 
-const POSTGREST_URL = process.env.NEXT_PUBLIC_POSTGREST_URL ?? "http://localhost:5430";
-
 interface ChatMessage {
   id: string;
   conversation_id: string;
-  sender_type: "customer" | "merchant" | "system";
+  sender_type: "merchant" | "superadmin";
   sender_name: string;
   content: string;
   created_at: string;
@@ -18,8 +16,8 @@ interface ChatMessage {
 interface Conversation {
   id: string;
   tenant_id: string;
-  customer_name: string;
-  customer_email: string;
+  tenant?: { name: string; subdomain: string } | null;
+  subject?: string;
   status: string;
   created_at: string;
 }
@@ -37,13 +35,10 @@ export default function ChatDetailPage() {
 
   const fetchConversation = async () => {
     try {
-      const res = await fetch(
-        `${POSTGREST_URL}/chat_conversation?id=eq.${conversationId}&select=*`,
-        { cache: "no-store" },
-      );
+      const res = await fetch(`/api/chats/${conversationId}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        if (data.length > 0) setConversation(data[0]);
+        setConversation(data.conversation);
       }
     } catch {
       // silent
@@ -52,13 +47,10 @@ export default function ChatDetailPage() {
 
   const fetchMessages = useCallback(async () => {
     try {
-      const res = await fetch(
-        `${POSTGREST_URL}/chat_message?conversation_id=eq.${conversationId}&select=*&order=created_at.asc`,
-        { cache: "no-store" },
-      );
+      const res = await fetch(`/api/chats/${conversationId}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data)) setMessages(data);
+        if (Array.isArray(data.messages)) setMessages(data.messages);
       }
     } catch {
       // silent
@@ -84,15 +76,10 @@ export default function ChatDetailPage() {
 
     setSending(true);
     try {
-      const res = await fetch(`${POSTGREST_URL}/chat_message`, {
+      const res = await fetch(`/api/chats/${conversationId}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Prefer: "return=representation" },
-        body: JSON.stringify({
-          conversation_id: conversationId,
-          sender_type: "system",
-          sender_name: "Admin Platform",
-          content: text,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: text }),
       });
 
       if (res.ok) {
@@ -107,10 +94,8 @@ export default function ChatDetailPage() {
   };
 
   const handleClose = async () => {
-    await fetch(`${POSTGREST_URL}/chat_conversation?id=eq.${conversationId}`, {
+    await fetch(`/api/chats/${conversationId}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "closed", updated_at: new Date().toISOString() }),
     });
     fetchConversation();
   };
@@ -139,14 +124,15 @@ export default function ChatDetailPage() {
         </Link>
         <div className="flex-1">
           <h1 className="text-lg font-bold text-on-surface">
-            {conversation?.customer_name || "Loading..."}
+            {conversation?.tenant?.name || "Loading..."}
           </h1>
           <p className="text-[12px] text-on-surface-variant">
-            {conversation?.customer_email || conversation?.tenant_id?.slice(0, 8) + "..."}
+            {conversation?.tenant?.subdomain ? `${conversation.tenant.subdomain}.midsite.id` : conversation?.tenant_id?.slice(0, 8) + "..."}
             {conversation?.status === "closed" && (
               <span className="ml-2 px-2 py-0.5 bg-error/10 text-error rounded-full text-[11px] font-medium">Closed</span>
             )}
           </p>
+          {conversation?.subject && <p className="mt-1 text-sm font-medium text-on-surface">{conversation.subject}</p>}
         </div>
         {conversation?.status === "open" && (
           <button
@@ -163,42 +149,40 @@ export default function ChatDetailPage() {
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={`flex gap-2 ${msg.sender_type === "customer" ? "" : "justify-end"}`}
+            className={`flex gap-2 ${msg.sender_type === "superadmin" ? "justify-end" : "justify-start"}`}
           >
-            {msg.sender_type === "customer" && (
+            {msg.sender_type === "merchant" && (
               <div className="w-8 h-8 rounded-full bg-tertiary/10 text-tertiary flex items-center justify-center flex-shrink-0 mt-1">
                 <span className="material-symbols-outlined text-[16px]">person</span>
               </div>
             )}
             <div
               className={`rounded-2xl px-4 py-3 max-w-[70%] ${
-                msg.sender_type === "customer"
+                msg.sender_type === "merchant"
                   ? "bg-surface-container-lowest border border-outline-variant/30 rounded-tl-sm"
-                  : msg.sender_type === "system"
-                  ? "bg-tertiary text-on-tertiary rounded-tr-sm"
-                  : "bg-primary text-on-primary rounded-tr-sm"
+                  : "bg-tertiary text-on-tertiary rounded-tr-sm"
               }`}
             >
               <div className="flex items-center gap-2 mb-1">
                 <span className={`text-[11px] font-semibold ${
-                  msg.sender_type === "customer" ? "text-on-surface-variant" : "opacity-80"
+                  msg.sender_type === "merchant" ? "text-on-surface-variant" : "opacity-80"
                 }`}>
                   {msg.sender_name}
                 </span>
                 <span className={`text-[10px] ${
-                  msg.sender_type === "customer" ? "text-on-surface-variant/60" : "opacity-60"
+                  msg.sender_type === "merchant" ? "text-on-surface-variant/60" : "opacity-60"
                 }`}>
                   {formatTime(msg.created_at)}
                 </span>
               </div>
               <p className="text-[14px]">{msg.content}</p>
             </div>
-            {msg.sender_type !== "customer" && (
+            {msg.sender_type === "superadmin" && (
               <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 ${
-                msg.sender_type === "system" ? "bg-tertiary/10 text-tertiary" : "bg-primary/10 text-primary"
+                "bg-tertiary/10 text-tertiary"
               }`}>
                 <span className="material-symbols-outlined text-[16px]">
-                  {msg.sender_type === "system" ? "shield_person" : "support_agent"}
+                  shield_person
                 </span>
               </div>
             )}

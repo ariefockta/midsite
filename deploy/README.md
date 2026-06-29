@@ -1,183 +1,143 @@
-# Deployment Guide — Midsite SaaS
+# Deployment Guide - Midsite SaaS
 
-## Prerequisites
+## Prasyarat
 
-- VPS with Docker + Docker Compose (Ubuntu 22.04+ recommended)
-- Domain pointing to your server (A record + wildcard *.domain)
-- Midtrans production account (optional: Biteship, Resend)
+- VPS Linux dengan Docker dan Docker Compose.
+- DNS `@`, `admin`, `superadmin`, dan wildcard `*` mengarah ke VPS.
+- Sertifikat TLS wildcard yang diterbitkan dengan DNS-01.
+- Akun produksi Midtrans dan SMTP.
 
-## Quick Deploy (5 Steps)
+Catatan payment v1:
 
-### 1. Setup Server
+- Midtrans Merchant digunakan untuk billing subscription tenant ke Midsite.
+- Transaksi customer tenant tidak diarahkan ke saldo/escrow Midsite pada go-live v1.
+- Untuk customer tenant, gunakan manual payment/COD/QRIS tenant sampai fitur per-tenant payment gateway siap.
 
-```bash
-# SSH into your server
-ssh root@your-server-ip
-
-# Install Docker
-curl -fsSL https://get.docker.com | sh
-
-# Clone repo
-git clone <your-repo-url> /opt/midsite
-cd /opt/midsite
-```
-
-### 2. Configure Environment
+## 1. Environment
 
 ```bash
 cp .env.production .env
-nano .env  # Fill in your real values
+nano .env
 ```
 
-Required values to change:
-- `DOMAIN` — your domain (e.g., midsite.id)
-- `POSTGRES_PASSWORD` — strong random password
-- `JWT_SECRET` — min 32 chars random string
-- `ENCRYPTION_KEY` — 32 chars random string
-- `ADMIN_EMAIL` / `ADMIN_PASSWORD`
-- `MIDTRANS_SERVER_KEY` / `MIDTRANS_CLIENT_KEY`
-- `SMTP_*` — email service credentials
+Jalankan preflight sebelum build:
 
-Generate random strings:
 ```bash
-openssl rand -hex 32  # For JWT_SECRET
-openssl rand -hex 16  # For ENCRYPTION_KEY (32 hex chars)
-openssl rand -base64 24  # For POSTGRES_PASSWORD
+node scripts/production-preflight.mjs .env
 ```
 
-### 3. Setup DNS (Cloudflare Recommended)
+Nilai wajib:
 
-Add these DNS records pointing to your server IP:
+- `DOMAIN`
+- `LETSENCRYPT_DIR`
+- `POSTGRES_PASSWORD`, `JWT_SECRET`, `ENCRYPTION_KEY`
+- `INSFORGE_SERVICE_KEY`
+- `SA_USERNAME`, `SA_PASSWORD`, `SA_SESSION_SECRET`
+- `ADMIN_SESSION_SECRET`, `CUSTOMER_SESSION_SECRET`, `ORDER_ACCESS_SECRET`
+- `BILLING_CRON_SECRET`
+- `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION=true`
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
 
-| Type | Name | Content | Proxy |
-|------|------|---------|-------|
-| A | @ | your-server-ip | ✓ |
-| A | * | your-server-ip | ✓ |
-| A | admin | your-server-ip | ✓ |
-
-Wildcard `*` enables tenant subdomains (demo.yourdomain.com, toko1.yourdomain.com, etc.)
-
-### 4. SSL Certificate
+Gunakan secret acak yang berbeda untuk setiap variabel:
 
 ```bash
-# First, start nginx without SSL for certbot challenge
-# Temporarily edit nginx conf to listen on port 80 only
+openssl rand -hex 32
+```
 
-# Get wildcard cert (requires Cloudflare DNS plugin for wildcard)
-# Option A: Cloudflare DNS validation (recommended for wildcard)
-apt install certbot python3-certbot-dns-cloudflare
+## 2. TLS wildcard
+
+Wildcard tidak dapat diterbitkan dengan HTTP challenge. Gunakan DNS-01, misalnya Cloudflare:
+
+```bash
+apt-get update
+apt-get install -y certbot python3-certbot-dns-cloudflare
+chmod 600 /root/.cloudflare.ini
+
 certbot certonly --dns-cloudflare \
   --dns-cloudflare-credentials /root/.cloudflare.ini \
-  -d yourdomain.com -d '*.yourdomain.com'
-
-# Option B: HTTP challenge (non-wildcard, simpler)
-certbot certonly --webroot -w /var/www/certbot \
-  -d yourdomain.com -d admin.yourdomain.com
+  -d example.com -d '*.example.com'
 ```
 
-### 5. Deploy
+Atur:
+
+```dotenv
+DOMAIN=example.com
+LETSENCRYPT_DIR=/etc/letsencrypt
+```
+
+Compose memasang direktori sertifikat host secara read-only ke Nginx. Renewal dijalankan di host:
 
 ```bash
-cd /opt/midsite
+systemctl enable --now certbot.timer
+certbot renew --dry-run
+```
 
-# Build and start
+## 3. Deploy
+
+```bash
+docker compose -f docker/docker-compose.prod.yml config
 docker compose -f docker/docker-compose.prod.yml up -d --build
 
-# Run migrations
-docker exec midsite-postgres psql -U midsite_prod -d insforge \
-  -f /docker-entrypoint-initdb.d/01-init.sql
-
-# Apply all migrations (run in order)
-for f in insforge/migrations/0*.sql; do
-  docker exec -i midsite-postgres psql -U midsite_prod -d insforge < "$f"
+for f in insforge/migrations/*.sql; do
+  docker exec -i midsite-postgres \
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "${POSTGRES_DB:-insforge}" < "$f"
 done
 
-# Activate production RLS
-docker exec -i midsite-postgres psql -U midsite_prod -d insforge \
-  < insforge/migrations/013_rls_production_activate.sql
-
-# Verify
 docker compose -f docker/docker-compose.prod.yml ps
-curl https://yourdomain.com  # Should return storefront
-curl https://admin.yourdomain.com  # Should return admin login
+docker exec midsite-nginx nginx -t
 ```
 
-## Post-Deploy Checklist
-
-- [ ] Midtrans: Set webhook URL to `https://yourdomain.com/api/webhooks/midtrans`
-- [ ] Midtrans: Enable "Payment Notification URL" in dashboard
-- [ ] Test checkout → payment → webhook → order status update
-- [ ] Test email delivery (check spam folder)
-- [ ] Create first tenant via admin panel
-- [ ] Verify tenant isolation (tenant A can't see tenant B data)
-
-## Updating
+Setelah sertifikat diperbarui:
 
 ```bash
-cd /opt/midsite
-git pull
+docker exec midsite-nginx nginx -s reload
+```
+
+## 4. Verifikasi wajib
+
+```bash
+curl -fsS https://example.com/api/health
+curl -I https://admin.example.com/login
+curl -I https://superadmin.example.com/login
+```
+
+- Uji registrasi/login customer dan merchant.
+- Uji subscription tenant ke Midsite: pembayaran nyata nominal kecil, webhook, invoice, status paket, dan refund.
+- Uji checkout customer tenant sesuai metode v1: manual payment/COD/QRIS tenant dan perubahan status paid oleh admin tenant.
+- Pastikan tenant A tidak dapat membaca atau mengubah data tenant B.
+- Pastikan payment stub dan local upload tidak dapat digunakan di production.
+- Set Notification URL Midtrans ke endpoint webhook aplikasi yang dipakai.
+- Uji email OTP dan notifikasi.
+- Aktifkan uptime monitoring untuk `/api/health`.
+
+## 5. Backup
+
+Pasang `gpg`, AWS CLI, dan isi konfigurasi `BACKUP_*`. Script akan gagal jika enkripsi atau upload offsite tidak tersedia.
+
+Jalankan `scripts/backup.sh` setiap hari. Script mencadangkan PostgreSQL dan volume Insforge Storage, mengenkripsi AES-256, membuat checksum, lalu mengunggah ke S3/R2.
+
+Contoh cron:
+
+```bash
+0 2 * * * /opt/midsite/scripts/backup.sh >> /var/log/midsite-backup.log 2>&1
+```
+
+Lakukan restore drill berkala:
+
+```bash
+DB_BACKUP_FILE=/path/midsite-db-....sql.gz.gpg \
+STORAGE_BACKUP_FILE=/path/midsite-storage-....tar.gz.gpg \
+./scripts/verify-backup.sh
+```
+
+Checklist UAT dan sign-off tersedia di `deploy/GO_LIVE_CHECKLIST.md`.
+
+## 6. Update
+
+```bash
+git pull --ff-only
+docker compose -f docker/docker-compose.prod.yml config
 docker compose -f docker/docker-compose.prod.yml up -d --build
 ```
 
-## Monitoring
-
-```bash
-# Logs
-docker compose -f docker/docker-compose.prod.yml logs -f storefront
-docker compose -f docker/docker-compose.prod.yml logs -f admin
-
-# Database backup (manual)
-docker exec midsite-postgres pg_dump -U midsite_prod insforge > backup_$(date +%Y%m%d).sql
-
-# Setup automated daily backup (2 AM)
-chmod +x scripts/backup.sh
-echo "0 2 * * * /opt/midsite/scripts/backup.sh >> /var/log/midsite-backup.log 2>&1" | crontab -
-
-# Health check
-curl https://yourdomain.com/api/health
-```
-
-## Uptime Monitoring (Gratis)
-
-Daftar di [Betteruptime.com](https://betteruptime.com) atau [UptimeRobot](https://uptimerobot.com):
-- Monitor: `https://yourdomain.com/api/health`
-- Interval: 5 menit
-- Alert via: email/Telegram/WhatsApp
-
-## Rollback
-
-```bash
-# Restore from backup
-docker exec -i midsite-postgres psql -U midsite_prod -d insforge < backup_20260601.sql
-
-# Revert to previous image
-docker compose -f docker/docker-compose.prod.yml down
-git checkout HEAD~1
-docker compose -f docker/docker-compose.prod.yml up -d --build
-```
-
-## Architecture
-
-```
-                    ┌─────────────┐
-                    │  Cloudflare │  (DNS + SSL + CDN)
-                    └──────┬──────┘
-                           │
-                    ┌──────▼──────┐
-                    │    Nginx    │  :80/:443
-                    └──┬──────┬──┘
-                       │      │
-          ┌────────────▼┐  ┌──▼───────────┐
-          │  Storefront │  │    Admin     │
-          │  (Next.js)  │  │  (Next.js)  │
-          │   :3000     │  │   :3001     │
-          └──────┬──────┘  └──────┬──────┘
-                 │                │
-          ┌──────▼────────────────▼──────┐
-          │         PostgREST            │  (Auto REST API)
-          └──────────────┬───────────────┘
-                         │
-          ┌──────────────▼───────────────┐
-          │     PostgreSQL + Insforge     │  (Data + Auth)
-          └──────────────────────────────┘
-```
+Jangan melakukan rollback database dengan menghapus migration. Gunakan backup dan prosedur rollback yang sudah diuji.

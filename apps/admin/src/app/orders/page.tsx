@@ -4,6 +4,7 @@ import { getTenantQuota, hasFeature } from "@/lib/quota";
 import { adminListOrders, adminFulfillmentStats } from "@/lib/insforge-orders";
 import { formatRupiah } from "@/lib/utils";
 import OrderListLive from "./live";
+import { getLocale } from "@/lib/locale";
 
 const STATUS_STYLES: Record<string, string> = {
   pending_payment: "bg-secondary-container/20 text-secondary",
@@ -22,13 +23,15 @@ interface Props {
 export default async function OrdersPage({ searchParams }: Props) {
   const sp = await searchParams;
   const tenants = await adminListTenants();
+  const locale = await getLocale();
+  const en = locale === "en";
   const activeTenant = tenants.find((t) => t.id === sp.tenant) ?? tenants[0] ?? null;
 
   if (!activeTenant) {
     return (
       <div>
-        <h1 className="text-headline-md text-on-surface">Pesanan</h1>
-        <p className="mt-4 text-body-md text-on-surface-variant">Belum ada tenant.</p>
+        <h1 className="text-headline-md text-on-surface">{en ? "Orders" : "Pesanan"}</h1>
+        <p className="mt-4 text-body-md text-on-surface-variant">{en ? "No tenant found." : "Belum ada tenant."}</p>
       </div>
     );
   }
@@ -43,19 +46,19 @@ export default async function OrdersPage({ searchParams }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-headline-md text-on-surface">Pesanan</h1>
+          <h1 className="text-headline-md text-on-surface">{en ? "Orders" : "Pesanan"}</h1>
           <p className="text-body-md text-on-surface-variant mt-1">
-            {activeTenant.name} — {orders.length} pesanan
+            {activeTenant.name} · {orders.length} {en ? "orders" : "pesanan"}
           </p>
         </div>
         <div className="flex items-center gap-3">
           {canExportCsv ? (
             <a
-              href={`/api/orders/export?tenant=${activeTenant.id}`}
+              href={`/api/orders/export?tenant_id=${activeTenant.id}`}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-outline-variant text-body-md text-on-surface-variant hover:border-primary hover:text-primary transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">download</span>
-              Export CSV
+              {en ? "Export CSV" : "Export CSV"}
             </a>
           ) : (
             <span
@@ -82,14 +85,14 @@ export default async function OrdersPage({ searchParams }: Props) {
       {orders.length === 0 ? (
         <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-12 text-center shadow-card">
           <span className="material-symbols-outlined text-[48px] text-outline-variant/50">receipt_long</span>
-          <p className="mt-4 text-body-lg text-on-surface-variant">Belum ada pesanan masuk.</p>
+          <p className="mt-4 text-body-lg text-on-surface-variant">{en ? "No orders yet." : "Belum ada pesanan masuk."}</p>
           <a
             href={`http://${activeTenant.subdomain}.localhost:3000`}
             target="_blank"
             rel="noreferrer"
             className="mt-4 inline-flex items-center gap-2 text-primary font-semibold text-body-md hover:underline"
           >
-            Buka storefront untuk simulasi order
+            {en ? "Open storefront to simulate an order" : "Buka storefront untuk simulasi order"}
             <span className="material-symbols-outlined text-[18px]">open_in_new</span>
           </a>
         </div>
@@ -102,7 +105,7 @@ export default async function OrdersPage({ searchParams }: Props) {
                   Order
                 </th>
                 <th className="text-left px-6 py-4 text-label-sm font-label text-on-surface-variant uppercase tracking-wider hidden md:table-cell">
-                  Customer
+                  {en ? "Customer" : "Pelanggan"}
                 </th>
                 <th className="text-left px-6 py-4 text-label-sm font-label text-on-surface-variant uppercase tracking-wider">
                   Status
@@ -111,7 +114,7 @@ export default async function OrdersPage({ searchParams }: Props) {
                   Total
                 </th>
                 <th className="text-right px-6 py-4 text-label-sm font-label text-on-surface-variant uppercase tracking-wider hidden md:table-cell">
-                  Waktu
+                  {en ? "Time" : "Waktu"}
                 </th>
               </tr>
             </thead>
@@ -127,7 +130,7 @@ export default async function OrdersPage({ searchParams }: Props) {
                     </Link>
                   </td>
                   <td className="px-6 py-4 hidden md:table-cell">
-                    <p className="text-body-md text-on-surface">{o.customer_name || "—"}</p>
+                    <p className="text-body-md text-on-surface">{o.customer_name || "-"}</p>
                     <p className="text-label-sm font-label text-on-surface-variant">{o.customer_email}</p>
                   </td>
                   <td className="px-6 py-4">
@@ -145,7 +148,7 @@ export default async function OrdersPage({ searchParams }: Props) {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right text-body-md text-on-surface-variant hidden md:table-cell">
-                    {new Date(o.created_at).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" })}
+                    {new Date(o.created_at).toLocaleString(en ? "en-US" : "id-ID", { dateStyle: "short", timeStyle: "short" })}
                   </td>
                 </tr>
               ))}

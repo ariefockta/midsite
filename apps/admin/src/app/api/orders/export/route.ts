@@ -1,12 +1,17 @@
 // Order CSV export (Req 13.6) — GET /api/orders/export?tenant_id=xxx
 import { NextRequest, NextResponse } from "next/server";
+import { getCurrentTenantContext } from "@/lib/rbac";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
 
 export async function GET(req: NextRequest) {
+  const context = await getCurrentTenantContext();
   const tenantId = req.nextUrl.searchParams.get("tenant_id");
   if (!tenantId) return NextResponse.json({ error: "tenant_id required" }, { status: 400 });
+  if (!context.tenant || tenantId !== context.tenant.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  }
 
   const res = await fetch(
     `${POSTGREST_URL}/order?tenant_id=eq.${encodeURIComponent(tenantId)}&select=id,customer_email,customer_name,status,subtotal_idr,voucher_discount_idr,shipping_cost_idr,total_idr,created_at&order=created_at.desc`,

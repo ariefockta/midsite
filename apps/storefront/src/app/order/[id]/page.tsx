@@ -4,6 +4,11 @@ import { fetchOrderById, fetchOrderItems } from "@/lib/orders";
 import { formatRupiah } from "@/lib/utils";
 import { PayButton } from "./pay-button";
 import { syncPaymentStatus } from "@/lib/midtrans-status";
+import { getCustomerSession } from "@/lib/customer-session";
+import { requestReturnAction } from "./actions";
+import { hasOrderAccess } from "@/lib/order-access";
+import { serviceHeaders } from "@/lib/postgrest-service";
+import { getManualPaymentSettings } from "@/lib/manual-payment";
 
 const MIDTRANS_CLIENT_KEY = process.env.MIDTRANS_CLIENT_KEY ?? "";
 const MIDTRANS_IS_SANDBOX = process.env.MIDTRANS_IS_PRODUCTION !== "true";
@@ -29,7 +34,17 @@ export default async function OrderDetailPage({
   const order = await fetchOrderById(id);
   if (!order) notFound();
   const items = await fetchOrderItems(id);
+  const session = await getCustomerSession();
+  const ownsOrder = Boolean(session && session.tenantId === order.tenant_id && session.email.toLowerCase() === order.customer_email.toLowerCase());
+  const authorized = ownsOrder || await hasOrderAccess(id);
+  if (!authorized) notFound();
+  const returnResponse = ownsOrder
+    ? await fetch(`${process.env.POSTGREST_URL ?? "http://localhost:5430"}/return_request?order_id=eq.${encodeURIComponent(id)}&customer_id=eq.${session!.id}&select=*&limit=1`, { headers: serviceHeaders(), cache: "no-store" })
+    : null;
+  const returnRequest = returnResponse?.ok ? (await returnResponse.json())[0] : null;
   const cfg = STATUS_CONFIG[order.status] ?? { label: order.status, icon: "info", color: "text-on-surface" };
+  const isManualPayment = String(order.payment_provider_token ?? "").startsWith("MANUAL-");
+  const manualPayment = isManualPayment ? await getManualPaymentSettings(order.tenant_id) : null;
 
   return (
     <main className="flex-grow bg-surface">
@@ -53,7 +68,7 @@ export default async function OrderDetailPage({
             </div>
           </div>
 
-          {order.status === "pending_payment" && (
+          {order.status === "pending_payment" && !isManualPayment && (
             <PayButton
               orderId={order.id}
               paymentToken={order.payment_provider_token ?? null}
@@ -61,6 +76,28 @@ export default async function OrderDetailPage({
               midtransClientKey={MIDTRANS_CLIENT_KEY}
               isSandbox={MIDTRANS_IS_SANDBOX}
             />
+          )}
+          {order.status === "pending_payment" && isManualPayment && manualPayment && (
+            <div className="mt-4 rounded-2xl border border-secondary/20 bg-secondary-container/10 p-4 text-body-md text-on-surface">
+              <p className="font-semibold">Instruksi pembayaran manual</p>
+              {(manualPayment.bankName || manualPayment.accountNumber || manualPayment.accountHolder) && (
+                <p className="mt-2">
+                  {manualPayment.bankName} {manualPayment.accountNumber}
+                  {manualPayment.accountHolder ? ` a.n. ${manualPayment.accountHolder}` : ""}
+                </p>
+              )}
+              {manualPayment.qrisLabel && <p className="mt-1">QRIS: {manualPayment.qrisLabel}</p>}
+              <p className="mt-2 whitespace-pre-line text-on-surface-variant">{manualPayment.instructions}</p>
+              <p className="mt-3 text-label-sm text-on-surface-variant">
+                Setelah pembayaran diterima, admin toko akan menandai pesanan sebagai dibayar.
+              </p>
+            </div>
+          )}
+          {ownsOrder && (
+            <a href={`/api/account/orders/${order.id}/invoice`} className="mt-3 inline-flex items-center gap-2 rounded-full border border-outline-variant px-5 py-2.5 font-semibold text-on-surface hover:bg-surface-container">
+              <span className="material-symbols-outlined text-[18px]">download</span>
+              Unduh Invoice
+            </a>
           )}
         </div>
 
@@ -120,6 +157,28 @@ export default async function OrderDetailPage({
             </div>
           </div>
         </div>
+
+        {ownsOrder && order.status === "delivered" && (
+          <section className="mt-6 rounded-2xl border border-outline-variant/20 bg-surface-container-lowest p-6 shadow-card">
+            <h2 className="text-title-lg font-semibold text-on-surface">Retur atau Refund</h2>
+            {returnRequest ? (
+              <div className="mt-4 rounded-xl bg-surface-container-low p-4">
+                <p className="font-semibold capitalize text-primary">Status: {String(returnRequest.status).replaceAll("_", " ")}</p>
+                <p className="mt-2 text-body-md text-on-surface-variant">{returnRequest.details}</p>
+                {returnRequest.merchant_note && <p className="mt-2 text-body-sm"><strong>Catatan merchant:</strong> {returnRequest.merchant_note}</p>}
+              </div>
+            ) : (
+              <form action={requestReturnAction} className="mt-4 grid gap-4">
+                <input type="hidden" name="order_id" value={order.id} />
+                <select name="reason" required className="rounded-xl border border-outline-variant px-4 py-3">
+                  <option value="">Pilih alasan</option><option>Produk rusak</option><option>Produk tidak sesuai</option><option>Ukuran tidak sesuai</option><option>Barang kurang</option><option>Lainnya</option>
+                </select>
+                <textarea name="details" required minLength={10} rows={4} placeholder="Jelaskan kondisi produk dan solusi yang diinginkan..." className="rounded-xl border border-outline-variant px-4 py-3" />
+                <button className="w-fit rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Ajukan Retur</button>
+              </form>
+            )}
+          </section>
+        )}
       </div>
     </main>
   );

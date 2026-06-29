@@ -14,10 +14,11 @@
     "@midsite/shared": "0.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "indonesia-nodejs": "^1.1.0",
     "lightningcss-win32-x64-msvc": "^1.32.0",
     "lucide-react": "^0.460.0",
     "next": "^15.0.3",
-    "nodemailer": "^8.0.9",
+    "nodemailer": "^9.0.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^2.5.4"

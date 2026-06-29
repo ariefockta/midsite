@@ -3,13 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-const POSTGREST_URL = process.env.NEXT_PUBLIC_POSTGREST_URL ?? "http://localhost:5430";
-
 interface Conversation {
   id: string;
   tenant_id: string;
-  customer_name: string;
-  customer_email: string;
+  tenant?: { name: string; subdomain: string } | null;
+  subject?: string;
   status: string;
   created_at: string;
   updated_at: string;
@@ -26,35 +24,19 @@ export default function ChatsPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [lastMessages, setLastMessages] = useState<Record<string, LastMessage>>({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const fetchConversations = async () => {
     try {
-      const res = await fetch(
-        `${POSTGREST_URL}/chat_conversation?status=eq.open&select=*&order=updated_at.desc`,
-        { cache: "no-store" },
-      );
+      const res = await fetch("/api/chats", { cache: "no-store" });
       if (res.ok) {
-        const data: Conversation[] = await res.json();
-        setConversations(data);
-
-        // Fetch last message for each conversation
+        const data = await res.json() as { conversations: Conversation[]; lastMessages: LastMessage[] };
+        setConversations(data.conversations);
         const msgMap: Record<string, LastMessage> = {};
-        await Promise.all(
-          data.map(async (conv) => {
-            const msgRes = await fetch(
-              `${POSTGREST_URL}/chat_message?conversation_id=eq.${conv.id}&select=conversation_id,content,sender_name,created_at&order=created_at.desc&limit=1`,
-              { cache: "no-store" },
-            );
-            if (msgRes.ok) {
-              const msgs = await msgRes.json();
-              if (msgs.length > 0) {
-                msgMap[conv.id] = msgs[0];
-              }
-            }
-          }),
-        );
+        for (const message of data.lastMessages) msgMap[message.conversation_id] = message;
         setLastMessages(msgMap);
-      }
+        setError("");
+      } else setError("Percakapan gagal dimuat. Periksa konfigurasi koneksi database.");
     } catch {
       // silent
     } finally {
@@ -77,12 +59,12 @@ export default function ChatsPage() {
     <div>
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-on-surface">Live Chat</h1>
-          <p className="text-on-surface-variant text-sm mt-1">Semua percakapan aktif dari seluruh tenant</p>
+          <h1 className="text-2xl font-bold text-on-surface">Live Support Merchant</h1>
+          <p className="text-on-surface-variant text-sm mt-1">Percakapan khusus antara tenant dan tim platform</p>
         </div>
         <div className="flex items-center gap-2 px-3 py-1.5 bg-tertiary/10 text-tertiary rounded-full text-sm font-medium">
           <span className="w-2 h-2 bg-tertiary rounded-full animate-pulse" />
-          {conversations.length} aktif
+          {conversations.filter((item) => item.status === "open").length} aktif
         </div>
       </div>
 
@@ -90,10 +72,12 @@ export default function ChatsPage() {
         <div className="flex items-center justify-center py-20">
           <div className="w-8 h-8 border-3 border-tertiary/30 border-t-tertiary rounded-full animate-spin" />
         </div>
+      ) : error ? (
+        <div className="rounded-xl border border-error/30 bg-error-container/20 p-5 text-error">{error}</div>
       ) : conversations.length === 0 ? (
         <div className="text-center py-20 text-on-surface-variant">
           <span className="material-symbols-outlined text-[48px] mb-4 block opacity-40">forum</span>
-          <p className="text-lg">Belum ada percakapan aktif</p>
+          <p className="text-lg">Belum ada percakapan support</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -110,19 +94,20 @@ export default function ChatsPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <p className="font-semibold text-on-surface text-sm truncate">{conv.customer_name || "Customer"}</p>
+                    <p className="font-semibold text-on-surface text-sm truncate">{conv.tenant?.name || "Merchant"} <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] ${conv.status === "open" ? "bg-tertiary/10 text-tertiary" : "bg-surface-container text-on-surface-variant"}`}>{conv.status === "open" ? "Aktif" : "Closed"}</span></p>
                     <span className="text-[11px] text-on-surface-variant flex-shrink-0 ml-2">
                       {lastMsg ? formatTime(lastMsg.created_at) : formatTime(conv.created_at)}
                     </span>
                   </div>
                   <p className="text-[12px] text-on-surface-variant truncate mt-0.5">
-                    Tenant: {conv.tenant_id.slice(0, 8)}...
+                    {conv.tenant?.subdomain ? `${conv.tenant.subdomain}.midsite.id` : `Tenant: ${conv.tenant_id.slice(0, 8)}...`}
                   </p>
                   {lastMsg && (
                     <p className="text-sm text-on-surface-variant truncate mt-1">
                       <span className="font-medium">{lastMsg.sender_name}:</span> {lastMsg.content}
                     </p>
                   )}
+                  {conv.subject && <p className="mt-1 truncate text-sm font-medium text-on-surface">{conv.subject}</p>}
                 </div>
                 <span className="material-symbols-outlined text-on-surface-variant group-hover:text-tertiary transition-colors">
                   chevron_right

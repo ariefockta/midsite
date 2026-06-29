@@ -7,6 +7,7 @@ import { cartSubtotal } from "@midsite/domain";
 import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontFooter } from "@/components/storefront-footer";
 import { removeFromCartAction, updateCartQtyAction } from "@/app/actions/cart";
+import { getThemeForTenant } from "@/lib/theme";
 
 export default async function CartPage() {
   const { subdomain, tenantId } = await getTenantFromHeaders();
@@ -19,6 +20,7 @@ export default async function CartPage() {
   }
   const tenant = await fetchTenantBySubdomain(subdomain);
   if (!tenant) return null;
+  const theme = await getThemeForTenant(tenant.id);
 
   const cart = await readCart(tenant.id);
   const subtotal = cartSubtotal(
@@ -29,7 +31,7 @@ export default async function CartPage() {
 
   return (
     <>
-      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} />
+      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
       <main className="flex-grow bg-surface">
         <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
           {/* Breadcrumbs */}
@@ -180,7 +182,7 @@ export default async function CartPage() {
           )}
         </div>
       </main>
-      <StorefrontFooter tenantName={tenant.name} />
+      <StorefrontFooter tenantName={tenant.name} content={theme.content} />
     </>
   );
 }

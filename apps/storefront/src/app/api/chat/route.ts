@@ -4,6 +4,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { TENANT_HEADER } from "@/lib/tenant";
+import { serviceHeaders } from "@/lib/postgrest-service";
+import { grantChatAccess, hasChatAccess } from "@/lib/chat-access";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 
@@ -12,10 +14,13 @@ export async function GET(req: NextRequest) {
   if (!conversationId) {
     return NextResponse.json({ error: "conversation_id required" }, { status: 400 });
   }
+  if (!(await hasChatAccess(conversationId))) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  }
 
   const res = await fetch(
     `${POSTGREST_URL}/chat_message?conversation_id=eq.${conversationId}&select=*&order=created_at.asc`,
-    { cache: "no-store" },
+    { headers: serviceHeaders(), cache: "no-store" },
   );
 
   if (!res.ok) {
@@ -31,7 +36,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   }
 
-  const { conversation_id, tenant_id, customer_name, customer_email, sender_type, sender_name, content } = body;
+  const { conversation_id, tenant_id, customer_name, customer_email, sender_name, content } = body;
 
   // Resolve tenant_id: prefer body, fallback to header
   const resolvedTenantId = tenant_id || req.headers.get(TENANT_HEADER) || "";
@@ -41,6 +46,9 @@ export async function POST(req: NextRequest) {
   }
 
   let activeConversationId = conversation_id;
+  if (activeConversationId && !(await hasChatAccess(activeConversationId))) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  }
 
   // If no conversation_id, create a new conversation
   if (!activeConversationId) {
@@ -50,7 +58,7 @@ export async function POST(req: NextRequest) {
 
     const convRes = await fetch(`${POSTGREST_URL}/chat_conversation`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+      headers: serviceHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
       body: JSON.stringify({
         tenant_id: resolvedTenantId,
         customer_name: customer_name || "Customer",
@@ -66,6 +74,7 @@ export async function POST(req: NextRequest) {
 
     const conversations = await convRes.json();
     activeConversationId = conversations[0]?.id;
+    if (activeConversationId) await grantChatAccess(activeConversationId);
   }
 
   if (!activeConversationId) {
@@ -75,10 +84,10 @@ export async function POST(req: NextRequest) {
   // Insert the message
   const msgRes = await fetch(`${POSTGREST_URL}/chat_message`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+    headers: serviceHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
     body: JSON.stringify({
       conversation_id: activeConversationId,
-      sender_type: sender_type || "customer",
+      sender_type: "customer",
       sender_name: sender_name || customer_name || "Customer",
       content,
     }),
@@ -88,6 +97,12 @@ export async function POST(req: NextRequest) {
     const errText = await msgRes.text();
     return NextResponse.json({ error: "Failed to send message", detail: errText }, { status: 500 });
   }
+
+  await fetch(`${POSTGREST_URL}/chat_conversation?id=eq.${encodeURIComponent(activeConversationId)}`, {
+    method: "PATCH",
+    headers: serviceHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ status: "open", updated_at: new Date().toISOString() }),
+  });
 
   const messages = await msgRes.json();
   return NextResponse.json({

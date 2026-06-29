@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { addToCartAction } from "@/app/actions/cart";
 import { formatRupiah } from "@/lib/utils";
+import { WishlistButton } from "@/components/wishlist-button";
 
 interface Variant {
   id: string;
   sku: string;
   title: string;
   price_idr: number;
+  compare_at_price: number | null;
+  image_url: string | null;
 }
 
 interface Props {
@@ -16,12 +19,22 @@ interface Props {
   productSlug: string;
   productTitle: string;
   variants: Variant[];
+  imageUrl?: string | null;
+  onVariantImageChange?: (imageUrl: string | null) => void;
 }
 
-export function AddToCartForm({ tenantId, productSlug, productTitle, variants }: Props) {
+export function AddToCartForm({ tenantId, productSlug, productTitle, variants, imageUrl, onVariantImageChange }: Props) {
   const [variantId, setVariantId] = useState(variants[0]?.id ?? "");
   const [qty, setQty] = useState(1);
   const selected = variants.find((v) => v.id === variantId) ?? variants[0];
+
+  const handleVariantSelect = (id: string) => {
+    setVariantId(id);
+    const v = variants.find((vr) => vr.id === id);
+    if (onVariantImageChange) {
+      onVariantImageChange(v?.image_url ?? null);
+    }
+  };
 
   if (!selected) {
     return <p className="text-body-md text-on-surface-variant">Tidak ada varian tersedia.</p>;
@@ -39,7 +52,7 @@ export function AddToCartForm({ tenantId, productSlug, productTitle, variants }:
       <input type="hidden" name="quantity" value={qty} />
 
       {/* Variant selector */}
-      {variants.length > 1 && (
+      {(variants.length > 1 || selected.title.toLowerCase() !== "default") && (
         <div>
           <label className="text-body-md font-semibold text-on-surface mb-3 block">
             Pilih Varian
@@ -49,7 +62,7 @@ export function AddToCartForm({ tenantId, productSlug, productTitle, variants }:
               <button
                 key={v.id}
                 type="button"
-                onClick={() => setVariantId(v.id)}
+                onClick={() => handleVariantSelect(v.id)}
                 className={`px-4 py-2.5 rounded-xl border text-body-md transition-all ${
                   variantId === v.id
                     ? "border-primary bg-primary/5 text-primary font-semibold shadow-sm"
@@ -60,6 +73,11 @@ export function AddToCartForm({ tenantId, productSlug, productTitle, variants }:
                 <span className="ml-2 text-label-sm font-label">
                   {formatRupiah(v.price_idr)}
                 </span>
+                {v.compare_at_price && v.compare_at_price > v.price_idr && (
+                  <span className="ml-1 text-label-sm font-label text-on-surface-variant/60 line-through">
+                    {formatRupiah(v.compare_at_price)}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -102,13 +120,7 @@ export function AddToCartForm({ tenantId, productSlug, productTitle, variants }:
       </button>
 
       {/* Wishlist */}
-      <button
-        type="button"
-        className="w-full border border-outline-variant text-on-surface text-body-md font-medium py-3.5 px-8 rounded-full hover:bg-surface-container transition-all flex items-center justify-center gap-2"
-      >
-        <span className="material-symbols-outlined text-[20px]">favorite_border</span>
-        Simpan ke Wishlist
-      </button>
+      <WishlistButton item={{ slug: productSlug, title: productTitle, imageUrl: selected.image_url ?? imageUrl ?? null, priceIdr: selected.price_idr }} />
     </form>
   );
 }

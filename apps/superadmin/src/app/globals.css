@@ -24,4 +24,11 @@
 
 body {
   font-family: var(--font-sans);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  margin: 0;
+  overflow-x: hidden;
 }
+
+img, video { max-width: 100%; }
+input, select, textarea, button { max-width: 100%; }

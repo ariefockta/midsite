@@ -20,6 +20,7 @@ export function ChatWidget() {
   const [customerName, setCustomerName] = useState("");
   const [nameSubmitted, setNameSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -29,8 +30,9 @@ export function ChatWidget() {
       .then((r) => r.json())
       .then((data) => {
         if (data.tenant_id) setTenantId(data.tenant_id);
+        else setError("Chat belum tersedia untuk halaman ini.");
       })
-      .catch(() => {});
+      .catch(() => setError("Gagal memuat chat. Coba refresh halaman."));
   }, []);
 
   // Poll messages every 3s when conversation is active
@@ -64,6 +66,7 @@ export function ChatWidget() {
     if (!text || sending) return;
 
     setSending(true);
+    setError("");
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -79,23 +82,26 @@ export function ChatWidget() {
         }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data.conversation_id && !conversationId) {
-          setConversationId(data.conversation_id);
-        }
-        setInputValue("");
-        // Fetch messages immediately after sending
-        if (data.conversation_id) {
-          const msgRes = await fetch(`/api/chat?conversation_id=${data.conversation_id}`);
-          if (msgRes.ok) {
-            const msgs = await msgRes.json();
-            if (Array.isArray(msgs)) setMessages(msgs);
-          }
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setError(data?.detail || data?.error || "Chat gagal dikirim.");
+        return;
+      }
+
+      const data = await res.json();
+      if (data.conversation_id && !conversationId) {
+        setConversationId(data.conversation_id);
+      }
+      setInputValue("");
+      if (data.conversation_id) {
+        const msgRes = await fetch(`/api/chat?conversation_id=${data.conversation_id}`);
+        if (msgRes.ok) {
+          const msgs = await msgRes.json();
+          if (Array.isArray(msgs)) setMessages(msgs);
         }
       }
     } catch {
-      // silent
+      setError("Chat gagal dikirim. Periksa koneksi dan coba lagi.");
     } finally {
       setSending(false);
     }
@@ -113,7 +119,7 @@ export function ChatWidget() {
       {/* FAB */}
       <button
         onClick={() => setOpen(!open)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg shadow-primary/30 hover:bg-primary-container transition-all hover:scale-105 flex items-center justify-center"
+        className="fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50 w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg shadow-primary/30 hover:bg-primary-container transition-all hover:scale-105 flex items-center justify-center"
         aria-label="Chat support"
       >
         <span className="material-symbols-outlined text-[24px]">
@@ -124,7 +130,7 @@ export function ChatWidget() {
       {/* Chat panel */}
       {open && (
         <div
-          className="fixed bottom-24 right-6 z-50 w-[360px] max-w-[calc(100vw-48px)] bg-surface-container-lowest rounded-2xl border border-outline-variant/30 shadow-2xl shadow-primary/10 overflow-hidden flex flex-col"
+          className="fixed bottom-40 right-4 md:bottom-24 md:right-6 z-50 w-[360px] max-w-[calc(100vw-32px)] bg-surface-container-lowest rounded-2xl border border-outline-variant/30 shadow-2xl shadow-primary/10 overflow-hidden flex flex-col"
           style={{ height: "480px" }}
         >
           {/* Header */}
@@ -184,6 +190,11 @@ export function ChatWidget() {
 
           {/* Input area */}
           <div className="p-3 border-t border-outline-variant/30 bg-surface-container-lowest">
+            {error && (
+              <div className="mb-2 rounded-xl border border-error/30 bg-error-container/20 px-3 py-2 text-[12px] text-on-error-container">
+                {error}
+              </div>
+            )}
             {!nameSubmitted ? (
               <div className="space-y-2">
                 <p className="text-[12px] text-on-surface-variant px-1">Masukkan nama Anda untuk mulai chat:</p>
