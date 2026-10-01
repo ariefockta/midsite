@@ -1,7 +1,6 @@
-# Insforge self-hosted untuk dev lokal
-# - postgres: PostgreSQL standar (Insforge akan provision schema + RLS via migration internal)
+# Midsite dev lokal
+# - postgres: PostgreSQL (port 5432)
 # - postgrest: auto REST API dari schema PostgreSQL (port 5430)
-# - insforge: backend API + auth + storage + dashboard (port 7130 API, 7131 dashboard)
 # - mailhog: email testing (port 1025 SMTP, 8025 web UI)
 
 services:
@@ -50,54 +49,18 @@ services:
       - insforge-network
     restart: unless-stopped
 
-  insforge:
-    image: insforge/insforge-oss:latest
-    container_name: midsite-insforge
-    depends_on:
-      postgres:
-        condition: service_healthy
-    ports:
-      - "${APP_PORT:-7130}:7130"
-      - "${AUTH_PORT:-7131}:7131"
-    environment:
-      - PORT=7130
-      - API_BASE_URL=${API_BASE_URL:-http://localhost:7130}
-      - VITE_API_BASE_URL=${VITE_API_BASE_URL:-http://localhost:7130}
-      - JWT_SECRET=${JWT_SECRET:-dev-secret-please-change-in-production-min-32-chars}
-      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-dev-encryption-key-change-in-production-32chars}
-      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@midsite.local}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-changeme123!}
-      - ACCESS_API_KEY=${ACCESS_API_KEY:-}
-      - POSTGRES_HOST=postgres
-      - POSTGRES_PORT=5432
-      - POSTGRES_DB=${POSTGRES_DB:-insforge}
-      - POSTGRES_USER=${POSTGRES_USER:-postgres}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-insforge}
-      - POSTGREST_BASE_URL=http://postgrest:3000
-      - LOGS_DIR=/insforge-logs
-      - STORAGE_DIR=/insforge-storage
-    volumes:
-      - storage-data:/insforge-storage
-      - shared-logs:/insforge-logs
-    networks:
-      - insforge-network
-    restart: unless-stopped
-
   mailhog:
     image: mailhog/mailhog:latest
     container_name: midsite-mailhog
     ports:
-      - "1025:1025"  # SMTP
-      - "8025:8025"  # Web UI
+      - "${MAILHOG_SMTP_PORT:-1025}:1025"  # SMTP
+      - "${MAILHOG_UI_PORT:-8025}:8025"    # Web UI
     networks:
       - insforge-network
     restart: unless-stopped
 
 volumes:
   postgres-data:
-  storage-data:
-  shared-logs:
 
 networks:
   insforge-network:

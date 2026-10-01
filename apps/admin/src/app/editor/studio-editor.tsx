@@ -21,6 +21,8 @@ interface Props {
   currentSecondaryColor: string;
   initialContent: ContentData;
   canMultiTemplate: boolean;
+  canWhiteLabel: boolean;
+  planId?: string;
   saveThemeAction: (fd: FormData) => Promise<{ ok: boolean; error?: string }>;
   saveContentAction: (fd: FormData) => Promise<{ ok: boolean; error?: string }>;
 }
@@ -57,6 +59,8 @@ export default function StudioEditor({
   currentSecondaryColor,
   initialContent,
   canMultiTemplate,
+  canWhiteLabel,
+  planId,
   saveThemeAction,
   saveContentAction,
 }: Props) {
@@ -90,6 +94,8 @@ export default function StudioEditor({
   const [expandedSection, setExpandedSection] = useState<string | null>("hero");
   const [isPending, startTransition] = useTransition();
   const [isUploadingHero, setIsUploadingHero] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [logoUrl, setLogoUrl] = useState("");
   const [saved, setSaved] = useState(false);
 
   function toggleSection(section: string) {
@@ -114,6 +120,7 @@ export default function StudioEditor({
       contentFd.set("hero_button_link", heroButtonLink);
       contentFd.set("hero_image_url", heroImageUrl);
       contentFd.set("navbar_logo_text", navLogoText);
+      contentFd.set("logo_url", logoUrl);
       if (navShowShop) contentFd.set("navbar_show_shop", "on");
       if (navShowFaq) contentFd.set("navbar_show_faq", "on");
       if (navShowTrack) contentFd.set("navbar_show_track", "on");
@@ -158,6 +165,23 @@ export default function StudioEditor({
       window.alert(error instanceof Error ? error.message : "Upload gambar gagal");
     } finally {
       setIsUploadingHero(false);
+    }
+  }
+
+  async function handleLogoUpload(file: File | null) {
+    if (!file) return;
+    setIsUploadingLogo(true);
+    try {
+      const fd = new FormData();
+      fd.set("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json() as { absoluteUrl?: string; url?: string; error?: string };
+      if (!res.ok) throw new Error(data.error ?? "Upload gagal");
+      setLogoUrl(data.absoluteUrl ?? data.url ?? "");
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Upload logo gagal");
+    } finally {
+      setIsUploadingLogo(false);
     }
   }
 
@@ -210,7 +234,7 @@ export default function StudioEditor({
             type="button"
             onClick={handleSaveDraft}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 px-2 md:px-4 py-1.5 rounded-lg border border-outline-variant text-body-sm font-medium text-on-surface hover:bg-surface-container transition-colors disabled:opacity-50 shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-outline-variant text-body-md font-semibold text-on-surface hover:bg-surface-container transition-colors disabled:opacity-50 shrink-0"
           >
             <span className="material-symbols-outlined text-[16px]">{isPending ? "progress_activity" : "save"}</span>
             <span className="hidden sm:inline">Save Draft</span>
@@ -221,22 +245,11 @@ export default function StudioEditor({
             type="button"
             onClick={handlePublish}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 px-2 md:px-4 py-1.5 rounded-lg bg-primary text-on-primary text-body-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary text-body-md font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 shrink-0"
           >
             <span className="material-symbols-outlined text-[16px]">publish</span>
             <span className="hidden sm:inline">Publish</span>
           </button>
-
-          <div className="w-px h-6 bg-outline-variant/30 mx-1 md:mx-2 shrink-0" />
-
-          {/* Exit */}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container transition-colors shrink-0"
-          >
-            <span className="material-symbols-outlined text-[16px]">close</span>
-            <span className="hidden sm:inline">Exit</span>
-          </Link>
         </div>
       </header>
 
@@ -283,6 +296,21 @@ export default function StudioEditor({
                 >
                   <div className="space-y-3">
                     <FieldInput label="Teks Logo" value={navLogoText} onChange={setNavLogoText} placeholder={tenantName} />
+                    <div className="space-y-1">
+                      <label className="text-label-sm font-label text-on-surface-variant">Logo (opsional)</label>
+                      {logoUrl ? (
+                        <div className="flex items-center gap-3">
+                          <img src={logoUrl} alt="Logo" className="h-10 w-10 rounded-lg object-contain border border-outline-variant/30" />
+                          <button type="button" onClick={() => setLogoUrl("")} className="text-error text-label-sm hover:underline">Hapus</button>
+                        </div>
+                      ) : (
+                        <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-outline-variant/60 bg-surface-container-lowest px-3 py-2.5 text-center hover:border-primary">
+                          <span className="material-symbols-outlined text-primary text-[18px]">add_photo_alternate</span>
+                          <span className="text-body-sm text-on-surface">{isUploadingLogo ? "Mengunggah..." : "Upload logo"}</span>
+                          <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={isUploadingLogo} onChange={(e) => handleLogoUpload(e.target.files?.[0] ?? null)} />
+                        </label>
+                      )}
+                    </div>
                   </div>
                 </SectionAccordion>
 
@@ -336,7 +364,7 @@ export default function StudioEditor({
                     <FieldTextarea label="Deskripsi" value={footerDesc} onChange={setFooterDesc} placeholder="Deskripsi toko" />
                     <FieldInput label="Email" value={footerEmail} onChange={setFooterEmail} placeholder="support@toko.com" />
                     <FieldInput label="Telepon" value={footerPhone} onChange={setFooterPhone} placeholder="+62812xxx" />
-                    <FieldCheckbox label="Tampilkan 'Powered by Midsite'" checked={footerShowBranding} onChange={setFooterShowBranding} />
+                    <FieldCheckbox label="Tampilkan 'Powered by Midsite'" checked={footerShowBranding} onChange={canWhiteLabel ? setFooterShowBranding : undefined} disabled={!canWhiteLabel} />
                   </div>
                 </SectionAccordion>
               </>
@@ -437,9 +465,10 @@ export default function StudioEditor({
                     <input type="checkbox" checked={navShowFaq} onChange={(e) => setNavShowFaq(e.target.checked)} className="w-5 h-5 rounded accent-primary" />
                     <span className="text-body-md text-on-surface">FAQ</span>
                   </label>
-                  <label className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-container transition-colors cursor-pointer">
-                    <input type="checkbox" checked={navShowTrack} onChange={(e) => setNavShowTrack(e.target.checked)} className="w-5 h-5 rounded accent-primary" />
+                  <label className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${planId === "starter" ? "opacity-50 cursor-not-allowed" : "hover:bg-surface-container cursor-pointer"}`}>
+                    <input type="checkbox" checked={navShowTrack} onChange={(e) => setNavShowTrack(e.target.checked)} disabled={planId === "starter"} className="w-5 h-5 rounded accent-primary" />
                     <span className="text-body-md text-on-surface">Lacak Pesanan</span>
+                    {planId === "starter" && <span className="text-label-sm text-on-surface-variant">(Pro+)</span>}
                   </label>
                 </div>
                 <p className="text-label-sm text-on-surface-variant mt-2">Centang untuk menampilkan halaman di navbar storefront.</p>
@@ -461,7 +490,7 @@ export default function StudioEditor({
               <div className="w-2.5 h-2.5 rounded-full bg-secondary/60" />
               <div className="w-2.5 h-2.5 rounded-full bg-tertiary/60" />
               <div className="flex-1 mx-3">
-                <div className="bg-surface-container-high rounded-md px-2 py-0.5 text-[11px] font-label text-on-surface-variant text-center">
+                <div className="bg-surface-container-high rounded-md px-2 py-0.5 text-label-sm font-label text-on-surface-variant text-center">
                   {subdomain}.midsite.id
                 </div>
               </div>
@@ -711,20 +740,24 @@ function FieldCheckbox({
   label,
   checked,
   onChange,
+  disabled,
 }: {
   label: string;
   checked: boolean;
-  onChange: (v: boolean) => void;
+  onChange?: (v: boolean) => void;
+  disabled?: boolean;
 }) {
   return (
-    <label className="flex items-center gap-2 cursor-pointer">
+    <label className={`flex items-center gap-2 ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}>
       <input
         type="checkbox"
         checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary/30"
+        onChange={(e) => onChange?.(e.target.checked)}
+        disabled={disabled}
+        className="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary/30 disabled:opacity-50"
       />
       <span className="text-body-sm text-on-surface">{label}</span>
+      {disabled && <span className="text-label-sm text-secondary ml-1">(Business)</span>}
     </label>
   );
 }
@@ -901,40 +934,86 @@ function StarterPreview(props: PreviewProps) {
   const isMobile = props.deviceMode === "mobile";
 
   return (
-    <div className="bg-white">
-      <PreviewNav logo={logo} primary={props.primary} showShop={props.showShop} showFaq={props.showFaq} showTrack={props.showTrack} mobile={isMobile} />
-      <section className={`${isMobile ? "px-5 py-8" : "px-8 py-10"}`}>
-        <div className={`${isMobile ? "h-[320px]" : "h-[430px]"} relative overflow-hidden rounded-2xl bg-gray-100 flex items-end md:items-center`}>
-          {props.heroImageUrl ? (
-            <img src={props.heroImageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${props.primary}18, ${props.secondary}10)` }} />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-white/95 via-white/55 to-transparent" />
-          <div className={`${isMobile ? "p-6" : "p-12"} relative z-10 max-w-md`}>
-            <h1 className={`${isMobile ? "text-2xl" : "text-4xl"} font-bold mb-3 text-gray-950`}>
-              {props.headline || "Headline toko Anda"}
+    <div className="bg-white text-gray-950">
+      <div className="flex min-h-12 items-center gap-5 border-b border-black/5 bg-white px-5">
+        <span className="shrink-0 text-sm font-bold tracking-wide" style={{ color: props.primary }}>
+          {logo}
+        </span>
+        {!isMobile && (
+          <div className="flex items-center gap-3 text-[10px] text-gray-600">
+            <span>Home</span>
+            {props.showShop && <span>Shop</span>}
+            {props.showFaq && <span>FAQ</span>}
+            {props.showTrack && <span>Lacak Pesanan</span>}
+          </div>
+        )}
+        <div className="ml-auto flex items-center gap-2 text-gray-700">
+          <span className="material-symbols-outlined text-[16px]">search</span>
+          <span className="material-symbols-outlined text-[16px]">shopping_bag</span>
+          {!isMobile && <span className="material-symbols-outlined text-[16px]">person</span>}
+        </div>
+      </div>
+
+      <section className={`${isMobile ? "px-4 py-6" : "px-8 py-8"}`}>
+        <div className={`grid overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-sm ${isMobile ? "grid-cols-1" : "grid-cols-[1.05fr_0.95fr]"}`}>
+          <div className={`${isMobile ? "order-2 p-6" : "order-1 p-10"} flex flex-col justify-center gap-4`}>
+            <h1 className={`${isMobile ? "text-[26px]" : "text-[40px]"} max-w-xl font-bold leading-tight text-gray-950`}>
+              {props.headline || "Belanja lebih mudah di toko Anda"}
             </h1>
-            <p className="text-sm text-gray-600 mb-5">
-              {props.subtitle || "Subtitle deskripsi singkat"}
+            <p className="max-w-lg text-sm leading-relaxed text-gray-600">
+              {props.subtitle || "Katalog rapi, checkout cepat, dan pengalaman belanja yang bersih untuk pelanggan modern."}
             </p>
-            {props.buttonText && (
-              <span className="inline-flex px-6 py-3 text-white text-xs font-semibold rounded-full" style={{ backgroundColor: props.primary }}>
-                {props.buttonText}
-              </span>
+            <div className={`flex gap-3 ${isMobile ? "flex-col" : "flex-row"}`}>
+              {(props.buttonText || "Belanja Sekarang") && (
+                <span className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-xs font-semibold text-white shadow-sm" style={{ backgroundColor: props.primary }}>
+                  {props.buttonText || "Belanja Sekarang"}
+                  <span className="material-symbols-outlined text-[17px]">arrow_forward</span>
+                </span>
+              )}
+            </div>
+          </div>
+          <div className={`relative ${isMobile ? "order-1 min-h-[260px]" : "order-2 min-h-[430px]"} bg-gray-100`} style={{ background: `linear-gradient(135deg, ${props.primary}14, ${props.secondary}10)` }}>
+            {props.heroImageUrl ? (
+              <img src={props.heroImageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            ) : (
+              <div className="absolute inset-6 rounded-[24px] bg-white/45 shadow-sm" />
             )}
           </div>
         </div>
       </section>
+
       {props.featuredEnabled && (
-        <section className="px-6 py-6 border-t border-black/5 bg-gray-50">
-          <FeaturedHeading title={props.featuredTitle} subtitle={props.featuredSubtitle} align="center" />
+        <section className="border-t border-black/5 bg-gray-50 px-6 py-7">
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <FeaturedHeading title={props.featuredTitle} subtitle={props.featuredSubtitle} />
+            {!isMobile && <span className="text-xs font-bold" style={{ color: props.primary }}>Lihat semua →</span>}
+          </div>
           <div className={`grid gap-4 ${isMobile ? "grid-cols-1" : "grid-cols-3"}`}>
             <ProductSkeleton count={isMobile ? Math.min(props.featuredLimit, 2) : Math.min(props.featuredLimit, 6)} primary={props.primary} secondary={props.secondary} />
           </div>
         </section>
       )}
-      <PreviewFooter logo={logo} desc={props.footerDesc} email={props.footerEmail} phone={props.footerPhone} showBranding={props.footerShowBranding} bg="#172d30" />
+      <div className="border-t border-black/5 bg-gray-100 px-6 py-5 text-gray-900">
+        <div className={`grid gap-6 ${isMobile ? "grid-cols-1" : "grid-cols-3"}`}>
+          <div>
+            <p className="text-xs font-bold" style={{ color: props.primary }}>{logo}</p>
+            <p className="mt-2 text-[10px] leading-relaxed text-gray-600">{props.footerDesc || "Toko online premium dengan sentuhan Nusantara."}</p>
+          </div>
+          <div className="space-y-1 text-[10px]">
+            <p className="mb-2 uppercase tracking-widest text-gray-500">Menu</p>
+            <p>Home</p>
+            {props.showShop && <p>Shop</p>}
+            {props.showFaq && <p>FAQ</p>}
+            {props.showTrack && <p>Lacak Pesanan</p>}
+          </div>
+          <div className="space-y-1 text-[10px] text-gray-600">
+            <p className="mb-2 uppercase tracking-widest text-gray-500">Hubungi</p>
+            {props.footerEmail && <p>{props.footerEmail}</p>}
+            {props.footerPhone && <p>{props.footerPhone}</p>}
+          </div>
+        </div>
+        {props.footerShowBranding && <p className="mt-5 border-t border-black/10 pt-3 text-center text-[9px] text-gray-500">Powered by Midsite</p>}
+      </div>
     </div>
   );
 }
@@ -947,7 +1026,6 @@ function KatalogPreview(props: PreviewProps) {
     <div style={{ backgroundColor: "#fffdf8" }}>
       <PreviewNav logo={logo} primary={props.primary} showShop={props.showShop} showFaq={props.showFaq} showTrack={props.showTrack} mobile={isMobile} />
       <section className={`${isMobile ? "px-5 py-10" : "px-8 py-14"} text-center text-white`} style={{ backgroundColor: props.primary }}>
-        <p className="text-[10px] uppercase tracking-[0.2em] opacity-70 mb-3">Koleksi Terbaru</p>
         <h1 className={`${isMobile ? "text-2xl" : "text-3xl"} font-bold mb-3`}>
           {props.headline || "Headline toko Anda"}
         </h1>
@@ -1050,7 +1128,6 @@ function ModernPreview(props: PreviewProps) {
       <PreviewNav logo={logo} primary={props.primary} showShop={props.showShop} showFaq={props.showFaq} showTrack={props.showTrack} dark mobile={isMobile} />
       <section className={`${isMobile ? "px-5 py-8" : "px-8 py-12"} grid ${isMobile ? "grid-cols-1" : "grid-cols-2"} gap-6 items-center`}>
         <div className="space-y-3">
-          <div className="text-[10px] uppercase tracking-[0.2em]" style={{ color: props.secondary }}>Modern</div>
           <h1 className={`${isMobile ? "text-2xl" : "text-3xl"} font-bold`}>
             {props.headline || "Headline toko Anda"}
           </h1>

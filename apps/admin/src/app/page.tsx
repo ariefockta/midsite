@@ -4,7 +4,21 @@ import { adminListTenants } from "@/lib/insforge";
 import { adminRecentOrders, adminFulfillmentStats, adminProductCount, adminTopProducts } from "@/lib/insforge-orders";
 import { formatRupiah } from "@/lib/utils";
 import { getLocale } from "@/lib/locale";
+import { serviceHeaders } from "@/lib/postgrest-service";
+import { getPlanById, normalizePlanId } from "@midsite/shared/plans";
 import { t } from "@midsite/shared/i18n";
+
+const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+
+async function getLatestSubscription(tenantId: string) {
+  const response = await fetch(
+    `${POSTGREST_URL}/subscription?tenant_id=eq.${encodeURIComponent(tenantId)}&select=plan_code,status&order=created_at.desc&limit=1`,
+    { headers: serviceHeaders(), cache: "no-store" },
+  );
+  if (!response.ok) return null;
+  const rows = await response.json() as Array<{ plan_code?: string; status?: string }>;
+  return rows[0] ?? null;
+}
 
 export default async function DashboardPage() {
   const tenants = await adminListTenants();
@@ -16,6 +30,13 @@ export default async function DashboardPage() {
   const orders = tenant ? await adminRecentOrders(tenant.id, 5) : [];
   const productCount = tenant ? await adminProductCount(tenant.id) : 0;
   const topProducts = tenant ? await adminTopProducts(tenant.id, 5) : [];
+  const subscription = tenant ? await getLatestSubscription(tenant.id) : null;
+  const currentPlan = getPlanById(normalizePlanId(subscription?.plan_code ?? "starter"));
+  const statusLabel = subscription?.status === "pending_payment"
+    ? "Menunggu Pembayaran"
+    : subscription?.status === "active"
+      ? "Paket Aktif"
+      : "Belum Aktif";
 
   return (
     <div className="max-w-container mx-auto">
@@ -26,17 +47,17 @@ export default async function DashboardPage() {
             <h2 className="text-headline-md text-on-surface">{t("dashboard.overview", locale)}</h2>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label bg-tertiary-container/20 text-tertiary border border-tertiary/20 shadow-sm">
               <span className="w-1.5 h-1.5 bg-tertiary rounded-full mr-1.5 animate-pulse" />
-              Paket Aktif
+              {currentPlan.name} — {statusLabel}
             </span>
           </div>
           <p className="text-body-md text-on-surface-variant mt-1">{t("dashboard.subtitle", locale)}</p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="h-10 px-4 rounded-lg border border-outline-variant text-on-surface bg-surface-container-lowest hover:bg-surface-container flex items-center gap-2 text-body-md transition-colors shadow-sm">
+          <button className="px-5 py-2.5 rounded-full border border-outline-variant text-on-surface bg-surface-container-lowest hover:bg-surface-container flex items-center gap-2 text-body-md font-semibold transition-colors shadow-sm">
             <span className="material-symbols-outlined text-[18px]">calendar_today</span>
             {t("dashboard.last7days", locale)}
           </button>
-          <Link href="/analytics" className="h-10 px-4 rounded-lg bg-primary text-on-primary hover:bg-tertiary flex items-center gap-2 text-body-md font-medium transition-colors shadow-sm">
+          <Link href="/analytics" className="px-5 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container flex items-center gap-2 text-body-md font-semibold transition-colors shadow-sm">
             <span className="material-symbols-outlined text-[18px]">download</span>
             {t("dashboard.export", locale)}
           </Link>
@@ -145,7 +166,7 @@ export default async function DashboardPage() {
                       <td className="p-4 text-on-surface-variant">{new Date(o.created_at).toLocaleDateString(locale === "en" ? "en-US" : "id-ID")}</td>
                       <td className="p-4 font-medium">{formatRupiah(o.total_idr)}</td>
                       <td className="p-4">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-label font-semibold uppercase tracking-wider ${statusStyles[o.status] ?? "bg-surface-container-high text-on-surface-variant"}`}>
+                        <span className={`inline-flex items-center px-2 py-1 rounded-md text-label-sm font-label font-semibold uppercase tracking-wider ${statusStyles[o.status] ?? "bg-surface-container-high text-on-surface-variant"}`}>
                           {o.status.replace("_", " ")}
                         </span>
                       </td>
@@ -202,7 +223,7 @@ function TopProductItem({ name, sales, revenue, index }: { name: string; sales: 
         <div className={`absolute inset-0 bg-gradient-to-br ${gradients[index % gradients.length]} opacity-80`} />
       </div>
       <div className="flex-1 min-w-0">
-        <h4 className="text-[15px] leading-tight font-semibold text-on-surface truncate group-hover:text-primary transition-colors">{name}</h4>
+        <h4 className="text-body-md leading-tight font-semibold text-on-surface truncate group-hover:text-primary transition-colors">{name}</h4>
         <p className="text-label-sm font-label text-on-surface-variant mt-1">{sales} sold</p>
       </div>
       <div className="text-right">

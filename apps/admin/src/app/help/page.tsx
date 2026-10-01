@@ -8,10 +8,10 @@ const HELP_TOPICS = [
     title: "Memulai",
     desc: "Setup toko pertama kali",
     steps: [
-      "Lengkapi profil toko di Settings, termasuk nama toko, kontak, dan alamat operasional.",
-      "Tambahkan produk pertama dari menu Produk, lalu isi varian harga dan stok.",
-      "Buka Storefront Editor untuk mengatur hero, halaman, tema, dan produk pilihan.",
-      "Cek preview toko sebelum publish agar tampilan desktop dan mobile sudah sesuai.",
+      "Lengkapi profil toko di Settings — nama toko, nomor WhatsApp, dan kontak.",
+      "Tambahkan produk dari menu Produk. Isi judul, harga, gambar, dan kategori.",
+      "Buka Storefront Editor untuk atur tampilan: hero, produk pilihan, warna brand.",
+      "Klik Publish di editor saat tampilan sudah sesuai keinginan.",
     ],
   },
   {
@@ -20,22 +20,22 @@ const HELP_TOPICS = [
     title: "Produk & Katalog",
     desc: "Menambah dan mengelola produk",
     steps: [
-      "Gunakan status Draft untuk produk yang belum siap dijual.",
-      "Isi deskripsi singkat, harga, stok, dan gambar agar katalog terlihat konsisten.",
-      "Produk published otomatis bisa tampil di storefront dan section Featured Products.",
-      "Gunakan pencarian produk di topbar untuk menemukan item dengan cepat.",
+      "Draft = belum tampil di storefront. Published = live untuk customer.",
+      "Isi stok jika terbatas, atau kosongkan untuk stok unlimited.",
+      "Harga coret (compare price) menunjukkan diskon — ditampilkan tercoret di storefront.",
+      "Berat & dimensi opsional — dipakai untuk hitung ongkir otomatis (Pro+).",
     ],
   },
   {
     id: "pesanan",
     icon: "shopping_cart",
-    title: "Pesanan",
-    desc: "Fulfillment dan pengiriman",
+    title: "Pesanan & Customer",
+    desc: "Kelola pesanan dari WhatsApp atau checkout",
     steps: [
-      "Pantau pesanan baru dari menu Pesanan dan buka detail untuk melihat item pembelian.",
-      "Update status pesanan sesuai proses operasional toko.",
-      "Pastikan data pelanggan dan alamat pengiriman sudah lengkap sebelum fulfilment.",
-      "Gunakan ekspor data untuk rekap operasional jika plan Anda mendukung.",
+      "Starter: customer pesan via WhatsApp, Anda catat pesanan manual di menu Pesanan.",
+      "Pro/Business: checkout online — pesanan otomatis masuk saat customer bayar.",
+      "Update status pesanan: pending → paid → packed → shipped → delivered.",
+      "Menu Pelanggan menampilkan semua customer yang pernah memesan.",
     ],
   },
   {
@@ -44,34 +44,34 @@ const HELP_TOPICS = [
     title: "Storefront Editor",
     desc: "Kustomisasi tampilan toko",
     steps: [
-      "Tab Sections dipakai untuk konten halaman seperti header, hero, featured products, dan footer.",
-      "Tab Theme dipakai untuk memilih template dan warna brand.",
-      "Tab Pages dipakai untuk mengatur halaman yang muncul di navbar storefront.",
-      "Gunakan Save Draft untuk menyimpan perubahan, lalu Publish saat tampilan sudah final.",
+      "Sections: konten hero (headline, gambar, CTA), produk pilihan, dan footer.",
+      "Theme: pilih template dan warna brand. Upload logo di section Header.",
+      "Pages: atur halaman yang muncul di navbar (Shop, FAQ, Lacak Pesanan).",
+      "Preview real-time — lihat perubahan langsung di panel kanan.",
     ],
   },
   {
     id: "pembayaran",
     icon: "payment",
-    title: "Pembayaran",
-    desc: "Midtrans dan metode bayar",
+    title: "Pembayaran (Pro+)",
+    desc: "Checkout online dan metode bayar",
     steps: [
-      "Pastikan konfigurasi payment gateway sudah diisi di environment dan settings terkait.",
-      "Lakukan uji checkout dari storefront sebelum menerima order publik.",
-      "Cek halaman pembayaran sukses untuk memastikan status order diperbarui.",
-      "Jika payment belum aktif, gunakan mode stub hanya untuk demo atau testing internal.",
+      "Starter: tidak ada checkout online — customer pesan via WhatsApp.",
+      "Pro/Business: aktifkan metode pembayaran di menu Pembayaran (bank transfer, QRIS).",
+      "Customer checkout → pilih metode bayar → konfirmasi → pesanan masuk otomatis.",
+      "COD (bayar di tempat) bisa diaktifkan sebagai opsi tambahan.",
     ],
   },
   {
-    id: "pengiriman",
-    icon: "local_shipping",
-    title: "Pengiriman",
-    desc: "Kurir dan alamat pelanggan",
+    id: "upgrade",
+    icon: "workspace_premium",
+    title: "Upgrade Plan",
+    desc: "Lebih banyak fitur untuk bisnis berkembang",
     steps: [
-      "Pastikan alamat toko dan alamat pelanggan valid sebelum menghitung ongkir.",
-      "Gunakan data berat/dimensi produk jika integrasi kurir membutuhkan perhitungan detail.",
-      "Simpan nomor resi di proses operasional toko agar pelanggan bisa mendapat update.",
-      "Untuk fase awal, komunikasikan estimasi pengiriman dengan jelas di deskripsi toko.",
+      "Buka menu Tagihan untuk lihat perbandingan paket dan upgrade.",
+      "Pro: checkout online, lacak pesanan, voucher, analitik, multi-template, 100 produk, 5 staff.",
+      "Business: unlimited semua, API access, white-label, priority support.",
+      "Pembayaran upgrade via Midtrans (transfer bank, e-wallet, QRIS).",
     ],
   },
 ];
@@ -144,15 +144,6 @@ export default async function HelpPage() {
             </p>
           </div>
         </div>
-      </div>
-
-      <div className="relative max-w-lg">
-        <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
-        <input
-          type="text"
-          placeholder="Cari bantuan..."
-          className="w-full pl-12 pr-4 py-3.5 rounded-full border border-outline-variant bg-surface-container-lowest text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
-        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

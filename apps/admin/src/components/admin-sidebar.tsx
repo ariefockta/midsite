@@ -15,8 +15,11 @@ export const ADMIN_NAV_ITEMS: Array<{ href: string; icon: string; labelKey: Tran
   { href: "/chat", icon: "chat", labelKey: "nav.chat" },
   { href: "/staff", icon: "group", labelKey: "nav.staff" },
   { href: "/vouchers", icon: "sell", labelKey: "nav.voucher" },
+  { href: "/payments", icon: "payments", labelKey: "nav.payments" },
   { href: "/editor", icon: "palette", labelKey: "nav.storefront" },
+  { href: "/landing-editor", icon: "web", labelKey: "nav.landingEditor" },
   { href: "/analytics", icon: "analytics", labelKey: "nav.analytics" },
+  { href: "/balance", icon: "account_balance_wallet", labelKey: "nav.balance" },
   { href: "/billing", icon: "credit_card", labelKey: "nav.billing" },
 ];
 
@@ -66,7 +69,7 @@ export function AdminSidebar({ hiddenPaths = [] }: { hiddenPaths?: string[] }) {
               }`}
             >
               <span className="material-symbols-outlined text-[20px]" style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
-              {!collapsed && <span className="text-[13px]">{t(item.labelKey)}</span>}
+              {!collapsed && <span className="text-body-md">{t(item.labelKey)}</span>}
             </Link>
           );
         })}

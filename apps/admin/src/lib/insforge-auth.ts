@@ -1,10 +1,21 @@
-// Insforge Auth client — endpoint verified working:
-// POST /api/auth/sessions → login
-// POST /api/auth/users → signup
-
+// Custom PostgreSQL auth — replaces Insforge BaaS
 import "server-only";
+import { createHash, randomBytes } from "crypto";
 
-const INSFORGE_URL = process.env.INSFORGE_URL ?? "http://localhost:7130";
+const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+const SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
+
+function svcHeaders(): HeadersInit {
+  return {
+    "Content-Type": "application/json",
+    ...(SERVICE_KEY ? { Authorization: `Bearer ${SERVICE_KEY}` } : {}),
+    Prefer: "return=representation",
+  };
+}
+
+function hashPassword(password: string): string {
+  return createHash("sha256").update(password).digest("hex");
+}
 
 export interface AuthSession {
   accessToken: string;
@@ -15,38 +26,51 @@ export interface AuthSession {
   };
 }
 
-export async function signIn(email: string, password: string): Promise<AuthSession> {
-  const res = await fetch(`${INSFORGE_URL}/api/auth/sessions`, {
+export async function signUp(email: string, password: string): Promise<AuthSession> {
+  const passwordHash = hashPassword(password);
+
+  const res = await fetch(`${POSTGREST_URL}/platform_user`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-    cache: "no-store",
+    headers: { ...svcHeaders(), Prefer: "return=representation" },
+    body: JSON.stringify({ email, password_hash: passwordHash }),
   });
-  const data = await res.json();
+
   if (!res.ok) {
-    throw new Error(data?.message ?? `Login gagal (${res.status})`);
+    const text = await res.text();
+    if (text.includes("duplicate") || text.includes("unique")) {
+      throw new Error("Email sudah terdaftar.");
+    }
+    throw new Error(`Registrasi gagal (${res.status})`);
   }
+
+  const [user] = await res.json();
+  // ponytail: accessToken = user id (session is cookie-based, JWT not needed)
   return {
-    accessToken: data.accessToken,
-    refreshToken: data.csrfToken ?? "",
-    user: { id: data.user.id, email: data.user.email },
+    accessToken: user.id,
+    refreshToken: randomBytes(32).toString("hex"),
+    user: { id: user.id, email: user.email },
   };
 }
 
-export async function signUp(email: string, password: string): Promise<AuthSession> {
-  const res = await fetch(`${INSFORGE_URL}/api/auth/users`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-    cache: "no-store",
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data?.message ?? `Registrasi gagal (${res.status})`);
+export async function signIn(email: string, password: string): Promise<AuthSession> {
+  const res = await fetch(
+    `${POSTGREST_URL}/platform_user?email=eq.${encodeURIComponent(email)}&limit=1`,
+    { headers: svcHeaders(), cache: "no-store" },
+  );
+
+  if (!res.ok) throw new Error(`Login gagal (${res.status})`);
+  const rows = await res.json();
+  if (!rows || rows.length === 0) throw new Error("Email atau password salah.");
+
+  const user = rows[0];
+  const inputHash = hashPassword(password);
+  if (inputHash !== user.password_hash) {
+    throw new Error("Email atau password salah.");
   }
+
   return {
-    accessToken: data.accessToken ?? "",
-    refreshToken: data.csrfToken ?? "",
-    user: { id: data.user.id, email: data.user.email },
+    accessToken: user.id,
+    refreshToken: randomBytes(32).toString("hex"),
+    user: { id: user.id, email: user.email },
   };
 }

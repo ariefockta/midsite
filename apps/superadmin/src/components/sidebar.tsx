@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: "/merchants", icon: "storefront", label: "Merchant" },
   { href: "/customers", icon: "groups", label: "Pelanggan" },
   { href: "/subscriptions", icon: "credit_card", label: "Langganan" },
+  { href: "/disbursements", icon: "account_balance_wallet", label: "Disbursement" },
   { href: "/plans", icon: "workspace_premium", label: "Paket" },
   { href: "/demo", icon: "store", label: "Demo Store" },
   { href: "/chats", icon: "chat", label: "Live Support" },

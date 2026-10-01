@@ -35,8 +35,8 @@ export default function TrackForm({ tenantId }: { tenantId: string }) {
     e.preventDefault();
     setError(null);
     setOrders([]);
-    if (!orderId.trim() || (!email.trim() && !phone.trim())) {
-      setError("Nomor pesanan dan email atau nomor HP wajib diisi.");
+    if (!email.trim() && !phone.trim()) {
+      setError("Email atau nomor HP wajib diisi.");
       return;
     }
     startTransition(async () => {
@@ -89,15 +89,14 @@ export default function TrackForm({ tenantId }: { tenantId: string }) {
         </div>
         <div className="flex flex-col gap-2">
           <label className="text-body-md font-semibold text-on-surface">
-            Nomor Pesanan
+            Nomor Pesanan <span className="text-on-surface-variant font-normal">(opsional)</span>
           </label>
           <input
             type="text"
             value={orderId}
             onChange={(e) => setOrderId(e.target.value)}
             className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-body-md font-mono focus:outline-none focus:ring-2 focus:ring-primary transition-all"
-            placeholder="Contoh: 550e8400-e29b-..."
-            required
+            placeholder="Kosongkan untuk lihat semua pesanan"
           />
         </div>
         <button

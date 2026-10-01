@@ -44,7 +44,7 @@ const TRANSITIONS: Readonly<Record<OrderStatus, Partial<Record<OrderEvent, Order
 };
 
 export function transition(currentStatus: OrderStatus, event: OrderEvent): TransitionResult {
-  const next = TRANSITIONS[currentStatus][event];
+  const next = TRANSITIONS[currentStatus]?.[event];
   if (next === undefined) {
     return {
       kind: "invalid",

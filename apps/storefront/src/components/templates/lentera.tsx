@@ -1,6 +1,3 @@
-// Template Lentera: Hero besar + bento grid + 3-column product cards
-// Style: minimalis modern, clean, spacious
-
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import type { PublicProduct } from "@/lib/insforge";
@@ -10,65 +7,86 @@ interface Props {
   tenantName: string;
   products: PublicProduct[];
   content?: ContentSettings;
+  planId?: string;
 }
 
-export function TempleteLentera({ tenantName, products, content }: Props) {
-  const headline = content?.hero?.headline || "Terangi Rumah Anda";
-  const subtitle = content?.hero?.subtitle || "Temukan koleksi home essentials yang memadukan kerajinan Nusantara dengan desain minimalis modern.";
-  const buttonText = content?.hero?.buttonText || "Shop Now";
+export function TempleteLentera({ tenantName, products, content, planId }: Props) {
+  const headline = content?.hero?.headline || "Belanja lebih mudah di toko Anda";
+  const subtitle = content?.hero?.subtitle || "Katalog rapi, checkout cepat, dan pengalaman belanja yang bersih untuk pelanggan modern.";
+  const buttonText = content?.hero?.buttonText || "Belanja Sekarang";
   const buttonLink = content?.hero?.buttonLink || "/shop";
   const heroImageUrl = content?.hero?.imageUrl || "";
   const featured = content?.featured ?? { enabled: true, title: "", subtitle: "", limit: 3 };
-  const featuredProducts = products.slice(0, featured.limit);
+  const featuredProducts = products.slice(0, featured.limit || 3);
 
   return (
     <>
-      {/* Hero â€” large, gradient overlay */}
-      <section className="w-full max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
-        <div className="relative w-full h-[400px] md:h-[550px] rounded-2xl overflow-hidden shadow-hero bg-surface-container-low group flex items-end md:items-center">
-          {heroImageUrl && <img src={heroImageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-tertiary/5" />
-          <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-background/90 via-background/40 to-transparent" />
-          <div className="relative z-10 w-full md:w-1/2 p-8 md:p-16 flex flex-col gap-5">
-            <div className="inline-flex items-center gap-2 bg-surface-container-lowest/80 backdrop-blur-md px-3 py-1 rounded-full border border-outline-variant/30 w-fit">
-              <span className="w-2 h-2 rounded-full bg-tertiary-container animate-pulse" />
-              <span className="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">New Arrival</span>
+      <section className="w-full px-margin-mobile py-8 md:px-margin-desktop md:py-12">
+        <div className="mx-auto grid max-w-container overflow-hidden rounded-[32px] border border-outline-variant/20 bg-surface-container-lowest shadow-hero lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="order-2 flex flex-col justify-center gap-6 p-7 sm:p-10 lg:order-1 lg:p-14">
+            <div className="space-y-4">
+              <h1 className="max-w-xl text-display-lg-mobile text-on-surface md:text-display-lg">{headline}</h1>
+              <p className="max-w-lg text-body-lg leading-relaxed text-on-surface-variant">{subtitle}</p>
             </div>
-            <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface max-w-lg">
-              {headline}
-            </h1>
-            <p className="text-body-lg text-on-surface-variant max-w-md">
-              {subtitle}
-            </p>
-            <Link href={buttonLink as never} className="bg-primary hover:bg-primary-container text-on-primary text-body-md font-semibold py-4 px-8 rounded-full transition-all w-fit shadow-btn-primary hover:shadow-btn-primary-hover flex items-center gap-2 mt-2">
-              {buttonText} <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
-            </Link>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href={buttonLink as never} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-body-md font-semibold text-on-primary shadow-btn-primary transition-all hover:bg-primary-container">
+                {buttonText}
+                <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+              </Link>
+            </div>
+          </div>
+          <div className="relative order-1 min-h-[320px] bg-gradient-to-br from-primary/10 via-surface-container to-secondary/10 lg:order-2 lg:min-h-[560px]">
+            {heroImageUrl ? (
+              <img src={heroImageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            ) : (
+              <div className="absolute inset-8 rounded-[28px] border border-white/50 bg-white/40 shadow-card backdrop-blur">
+                <div className="grid h-full grid-rows-[1fr_auto] gap-4 p-5">
+                  <div className="rounded-[24px] bg-primary/10" />
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="h-20 rounded-2xl bg-secondary/15" />
+                    <div className="h-20 rounded-2xl bg-primary/15" />
+                    <div className="h-20 rounded-2xl bg-tertiary/15" />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Products â€” 3 column grid */}
       {featured.enabled && (
-      <section className="w-full bg-surface-container-low py-16 md:py-24">
-        <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop flex flex-col gap-10">
-          <div className="flex items-end justify-between border-b border-outline-variant/30 pb-4">
-            <div>
-              <h2 className="text-headline-md text-on-surface">{featured.title || "Best Sellers"}</h2>
-              <p className="text-body-md text-on-surface-variant hidden md:block">{featured.subtitle || "Produk terlaris pilihan komunitas."}</p>
+        <section className="w-full bg-surface-container-low py-14 md:py-20">
+          <div className="mx-auto flex max-w-container flex-col gap-8 px-margin-mobile md:px-margin-desktop">
+            <div className="flex flex-col gap-3 border-b border-outline-variant/30 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="text-headline-sm text-on-surface md:text-headline-md">{featured.title || "Produk Pilihan"}</h2>
+                <p className="mt-1 text-body-md text-on-surface-variant">{featured.subtitle || "Pilihan utama dari katalog toko."}</p>
+              </div>
+              <Link href="/shop" className="inline-flex items-center gap-1 text-body-md font-semibold text-primary">
+                Lihat semua <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </Link>
             </div>
-            <Link href="/shop" className="text-body-md text-primary font-semibold flex items-center gap-1">
-              View All <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-            </Link>
+            {featuredProducts.length === 0 ? (
+              <EmptyState />
+            ) : (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {featuredProducts.map((product) => (
+                  <ProductCard key={product.id} slug={product.slug} title={product.title} category={product.category?.name} imageUrl={product.imageUrl} productId={product.id} priceIdr={product.variants[0]?.price_idr ?? 0} ratingAverage={product.ratingAverage} ratingCount={product.ratingCount} soldCount={product.soldCount} planId={planId} />
+                ))}
+              </div>
+            )}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {featuredProducts.map((p) => (
-              <ProductCard key={p.id} slug={p.slug} title={p.title} category={p.category?.name} imageUrl={p.imageUrl} productId={p.id} priceIdr={p.variants[0]?.price_idr ?? 0} ratingAverage={p.ratingAverage} ratingCount={p.ratingCount} soldCount={p.soldCount} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
       )}
     </>
   );
 }
 
+function EmptyState() {
+  return (
+    <div className="rounded-3xl border border-dashed border-outline-variant bg-surface-container-lowest px-6 py-12 text-center text-on-surface-variant">
+      <span className="material-symbols-outlined text-[44px]">inventory_2</span>
+      <p className="mt-2 text-body-md">Belum ada produk yang diterbitkan.</p>
+    </div>
+  );
+}

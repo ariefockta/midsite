@@ -22,7 +22,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Used only to avoid unnecessary tenant work on public standalone pages.
   const headersList = await headers();
   const pathname = headersList.get("x-pathname") ?? "";
-  const isPublicStandalonePage = pathname.startsWith("/login") || pathname.startsWith("/onboarding") || pathname.startsWith("/verify");
+  const isPublicStandalonePage = pathname.startsWith("/login") || pathname.startsWith("/onboarding") || pathname.startsWith("/billing/success") || pathname.startsWith("/verify");
   const tenantCtx = user && !isPublicStandalonePage ? await getCurrentTenantContext() : null;
 
   // Determine hidden sidebar paths based on plan
@@ -31,17 +31,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     try {
       const role = tenantCtx?.role ?? null;
       if (role === "staff") {
-        hiddenPaths.push("/staff", "/billing", "/settings", "/editor", "/analytics");
+        hiddenPaths.push("/staff", "/billing", "/payments", "/settings", "/editor", "/analytics");
       } else if (role === "admin") {
         hiddenPaths.push("/billing", "/staff");
       }
 
+      // Plan-based restrictions (apply to all roles including owner)
       const tenants = await adminListTenants();
       const tenant = tenants[0];
       if (tenant) {
         const quota = await getTenantQuota(tenant.id);
         if (quota.planId === "starter" || quota.planId === "free") {
-          hiddenPaths.push("/staff", "/vouchers", "/chat", "/analytics"); // Starter only gets core selling features
+          hiddenPaths.push("/staff", "/vouchers", "/chat", "/analytics", "/balance", "/payments");
         }
         if (!hasFeature(quota.planId, "voucher")) {
           hiddenPaths.push("/vouchers");
@@ -52,6 +53,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         if (!hasFeature(quota.planId, "chatSupport")) {
           hiddenPaths.push("/chat");
         }
+
+        // Tenant mode restrictions
+        const themeRes = await fetch(
+          `${process.env.POSTGREST_URL ?? "http://localhost:5430"}/theme_settings?tenant_id=eq.${tenant.id}&select=content_json&limit=1`,
+          { headers: { ...(process.env.INSFORGE_SERVICE_KEY ? { Authorization: `Bearer ${process.env.INSFORGE_SERVICE_KEY}` } : {}) }, cache: "no-store" },
+        );
+        if (themeRes.ok) {
+          const themeRows = await themeRes.json();
+          const tenantMode = themeRows[0]?.content_json?.tenantMode;
+          if (tenantMode === "landingpage") {
+            hiddenPaths.push("/products/categories", "/editor");
+          } else {
+            hiddenPaths.push("/landing-editor");
+          }
+        }
       }
     } catch { /* ignore */ }
   }
@@ -59,8 +75,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale}>
       <head>
-        <link rel="icon" href="/images/logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/images/logo.png" />
+        <link rel="icon" href="/favicon.png" type="image/png" />
+        <link rel="shortcut icon" href="/favicon.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/favicon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />

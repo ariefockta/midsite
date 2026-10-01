@@ -3,11 +3,11 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev -p 4800",
     "build": "next build",
-    "start": "next start -p 3000",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "start": "next start -p 4800",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@midsite/domain": "0.0.1",
@@ -16,8 +16,8 @@
     "clsx": "^2.1.1",
     "indonesia-nodejs": "^1.1.0",
     "lucide-react": "^0.460.0",
-    "next": "^15.0.3",
-    "nodemailer": "^9.0.1",
+    "next": "^16.3.7",
+    "nodemailer": "^10.0.9",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^2.5.4"
@@ -25,10 +25,10 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0-beta.6",
     "@types/node": "^22.9.0",
-    "@types/nodemailer": "^8.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0-beta.6",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vitest": "^4.1.9"
   }
 }

@@ -6,6 +6,7 @@ import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontFooter } from "@/components/storefront-footer";
 import { ProductCard } from "@/components/product-card";
 import { getThemeForTenant } from "@/lib/theme";
+import { getTenantPlanId } from "@/lib/tenant-plan";
 
 interface Props {
   searchParams: Promise<{ q?: string; category?: string }>;
@@ -19,6 +20,7 @@ export default async function ShopPage({ searchParams }: Props) {
   const params = await searchParams;
   const products = await listPublishedProducts(tenant.id);
   const theme = await getThemeForTenant(tenant.id);
+  const planId = await getTenantPlanId(tenant.id);
   const categories = Array.from(
     new Map(
       products
@@ -43,7 +45,7 @@ export default async function ShopPage({ searchParams }: Props) {
 
   return (
     <>
-      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
+      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} logoUrl={theme.logoUrl} />
       <main className="flex-grow bg-surface">
         <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
           {/* Breadcrumbs */}
@@ -121,6 +123,7 @@ export default async function ShopPage({ searchParams }: Props) {
                     ratingAverage={p.ratingAverage}
                     ratingCount={p.ratingCount}
                     soldCount={p.soldCount}
+                    planId={planId}
                   />
                 );
               })}
@@ -128,7 +131,7 @@ export default async function ShopPage({ searchParams }: Props) {
           )}
         </div>
       </main>
-      <StorefrontFooter tenantName={tenant.name} content={theme.content} />
+      <StorefrontFooter tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} />
     </>
   );
 }

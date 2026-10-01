@@ -8,6 +8,7 @@ const TITLES: Record<string, string> = {
   "/merchants": "Manajemen Merchant",
   "/customers": "Pelanggan Platform",
   "/subscriptions": "Langganan",
+  "/disbursements": "Disbursement",
   "/plans": "Paket & Kuota",
   "/demo": "Demo Store",
   "/chats": "Live Support Merchant",

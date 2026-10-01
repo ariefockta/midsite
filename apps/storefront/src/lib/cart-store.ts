@@ -13,6 +13,7 @@ export interface StoredCartItem {
   productTitle: string;
   variantTitle: string;
   sku: string;
+  imageUrl?: string | null;
   quantity: number;
   unitPriceIdr: number;
 }

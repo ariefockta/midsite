@@ -8,6 +8,7 @@ import { formatRupiah } from "@/lib/utils";
 import { fetchOrderById } from "@/lib/orders";
 import { simulatePaidAction } from "@/app/actions/payment-stub";
 import { notFound, redirect } from "next/navigation";
+import { getTenantFromHeaders } from "@/lib/tenant";
 
 interface Props {
   searchParams: Promise<{ order_id?: string; status?: string }>;
@@ -19,7 +20,9 @@ export default async function StubPaymentPage({ searchParams }: Props) {
   const orderId = sp.order_id;
   if (!orderId) notFound();
 
-  const order = await fetchOrderById(orderId);
+  const { tenantId } = await getTenantFromHeaders();
+  if (!tenantId) notFound();
+  const order = await fetchOrderById(orderId, tenantId);
   if (!order) notFound();
 
   if (sp.status === "paid") {

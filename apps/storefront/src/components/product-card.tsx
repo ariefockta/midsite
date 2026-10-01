@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatRupiah } from "@/lib/utils";
+import { WishlistHeart } from "@/components/wishlist-heart";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const ADMIN_PUBLIC_ORIGIN = process.env.ADMIN_PUBLIC_ORIGIN ?? "http://localhost:3001";
@@ -14,6 +15,7 @@ interface Props {
   ratingAverage?: number;
   ratingCount?: number;
   soldCount?: number;
+  planId?: string;
 }
 
 async function getProductImage(productId?: string): Promise<string | null> {
@@ -46,6 +48,7 @@ export async function ProductCard({
   ratingAverage = 0,
   ratingCount = 0,
   soldCount = 0,
+  planId,
 }: Props) {
   const imgSrc = normalizePublicUrl(imageUrl) ?? await getProductImage(productId);
 
@@ -71,9 +74,11 @@ export async function ProductCard({
             <span className="flex-1 bg-surface-container-lowest/90 backdrop-blur text-on-surface font-label text-label-sm py-2 px-3 rounded-lg shadow-sm text-center">
               View
             </span>
-            <span className="flex-1 bg-secondary-container text-on-secondary-container font-label text-label-sm py-2 px-3 rounded-lg shadow-sm text-center">
-              Add
-            </span>
+            {planId !== "starter" && (
+              <span className="flex-1 bg-secondary-container text-on-secondary-container font-label text-label-sm py-2 px-3 rounded-lg shadow-sm text-center">
+                Add
+              </span>
+            )}
           </div>
         </div>
       </Link>
@@ -89,9 +94,7 @@ export async function ProductCard({
               {title}
             </h3>
           </Link>
-          <button className="text-on-surface-variant hover:text-error transition-colors mt-1 shrink-0">
-            <span className="material-symbols-outlined text-[20px]">favorite_border</span>
-          </button>
+          <WishlistHeart item={{ slug, title, imageUrl: imgSrc, priceIdr }} />
         </div>
         <span className="text-body-lg text-secondary font-semibold mt-2">
           {formatRupiah(priceIdr)}

@@ -58,4 +58,57 @@ describe("slugify", () => {
     expect(slugify("")).toBe("");
     expect(slugify("???")).toBe("");
   });
+
+  test("diacritics: Latin-1 Supplement still transliterates (no regression)", () => {
+    expect(slugify("xéx")).toBe("xex");
+    expect(slugify("xüx")).toBe("xux");
+    expect(slugify("xàx")).toBe("xax");
+    expect(slugify("xñx")).toBe("xnx");
+    expect(slugify("xßx")).toBe("xssx");
+    expect(slugify("Café Münchén")).toBe("cafe-munchen");
+  });
+
+  test("diacritics: Latin Extended letters transliterate to ASCII base", () => {
+    expect(slugify("xšx")).toBe("xsx");
+    expect(slugify("xžx")).toBe("xzx");
+    expect(slugify("xčx")).toBe("xcx");
+    expect(slugify("xćx")).toBe("xcx");
+    expect(slugify("xąx")).toBe("xax");
+    expect(slugify("xęx")).toBe("xex");
+    expect(slugify("xńx")).toBe("xnx");
+    expect(slugify("xśx")).toBe("xsx");
+    expect(slugify("xżx")).toBe("xzx");
+  });
+
+  test("diacritics: non-decomposing letters map explicitly", () => {
+    expect(slugify("xłx")).toBe("xlx");
+    expect(slugify("xøx")).toBe("xox");
+    expect(slugify("xđx")).toBe("xdx");
+    expect(slugify("xßx")).toBe("xssx");
+    expect(slugify("xæx")).toBe("xaex");
+    expect(slugify("xœx")).toBe("xoex");
+  });
+
+  test("diacritics: real-world words", () => {
+    expect(slugify("Škoda")).toBe("skoda");
+    expect(slugify("Zażółć gęślą jaźń")).toBe("zazolc-gesla-jazn");
+    expect(slugify("Črven žluč")).toBe("crven-zluc");
+  });
+
+  test("PROP-19: format + idempotency hold for accented strings", () => {
+    const accented = fc.stringOf(
+      fc.constantFrom(
+        ..."šžčćłøđßæœąęńśżāēīōūñçéüàXY0123 -".split(""),
+      ),
+      { maxLength: 60 },
+    );
+    fc.assert(
+      fc.property(accented, (s) => {
+        const slug = slugify(s);
+        if (slug.length > 0) expect(slug).toMatch(SLUG_RE);
+        expect(slugify(slug)).toBe(slug);
+      }),
+      { numRuns: 300 },
+    );
+  });
 });

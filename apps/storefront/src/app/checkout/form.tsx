@@ -59,6 +59,7 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, initialCustome
   const [customerName, setCustomerName] = useState(initialCustomer?.name ?? "");
   const [phone, setPhone] = useState(initialCustomer?.phone ?? "");
   const [address, setAddress] = useState("");
+  const [selectedAddressId, setSelectedAddressId] = useState("");
   const [voucherCode, setVoucherCode] = useState("");
   const [voucherDiscount, setVoucherDiscount] = useState(0);
   const [voucherMessage, setVoucherMessage] = useState("");
@@ -84,6 +85,28 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, initialCustome
 
   const finalShippingCost = selectedShipping?.priceIdr ?? shippingCostIdr;
   const grandTotal = Math.max(0, subtotalIdr - voucherDiscount + finalShippingCost);
+
+  function useSavedAddress(addressId: string) {
+    setSelectedAddressId(addressId);
+    if (!addressId) {
+      setAddress("");
+      setRegion({ province: "", city: "", district: "", village: "", postalCode: "" });
+      return;
+    }
+
+    const selectedAddress = savedAddresses.find((entry) => entry.id === addressId);
+    if (!selectedAddress) return;
+    setCustomerName(selectedAddress.recipient);
+    setPhone(selectedAddress.phone);
+    setAddress(selectedAddress.address_line);
+    setRegion({
+      province: selectedAddress.province ?? "",
+      city: selectedAddress.city,
+      district: selectedAddress.district ?? "",
+      village: selectedAddress.village ?? "",
+      postalCode: selectedAddress.postal_code,
+    });
+  }
 
   async function applyVoucher() {
     const code = voucherCode.trim().toUpperCase();
@@ -113,6 +136,7 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, initialCustome
 
   return (
     <form
+      id="checkout-form"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -156,7 +180,81 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, initialCustome
       </div>
 
       {savedAddresses.length > 0 && (
-        <div className="flex flex-col gap-2">
+        <>
+        <div className="flex flex-col gap-3">
+          <div>
+            <p className="text-body-md font-semibold text-on-surface">Pilih Alamat</p>
+            <p className="mt-1 text-label-sm text-on-surface-variant">
+              Gunakan alamat tersimpan atau isi alamat baru untuk checkout ini.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label
+              className={`cursor-pointer rounded-2xl border p-4 transition-all ${
+                selectedAddressId === ""
+                  ? "border-primary bg-primary-container/5"
+                  : "border-outline-variant/30 hover:border-primary/50"
+              }`}
+            >
+              <input
+                type="radio"
+                name="saved_address_choice"
+                value=""
+                checked={selectedAddressId === ""}
+                onChange={() => useSavedAddress("")}
+                className="sr-only"
+              />
+              <span className="flex items-start gap-3">
+                <span className="material-symbols-outlined text-primary text-[20px]">add_location_alt</span>
+                <span>
+                  <span className="block text-body-md font-semibold text-on-surface">Alamat baru</span>
+                  <span className="mt-1 block text-label-sm text-on-surface-variant">Isi alamat pengiriman secara manual.</span>
+                </span>
+              </span>
+            </label>
+
+            {savedAddresses.map((entry) => (
+              <label
+                key={entry.id}
+                className={`cursor-pointer rounded-2xl border p-4 transition-all ${
+                  selectedAddressId === entry.id
+                    ? "border-primary bg-primary-container/5"
+                    : "border-outline-variant/30 hover:border-primary/50"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="saved_address_choice"
+                  value={entry.id}
+                  checked={selectedAddressId === entry.id}
+                  onChange={() => useSavedAddress(entry.id)}
+                  className="sr-only"
+                />
+                <span className="flex items-start gap-3">
+                  <span className="material-symbols-outlined text-primary text-[20px]">location_on</span>
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="text-body-md font-semibold text-on-surface">{entry.label || "Alamat"}</span>
+                      {entry.is_primary && (
+                        <span className="rounded-full bg-tertiary-container/20 px-2 py-0.5 text-[11px] font-semibold text-tertiary">
+                          Utama
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-1 block text-label-sm text-on-surface-variant">
+                      {entry.recipient} - {entry.phone}
+                    </span>
+                    <span className="mt-1 block text-label-sm text-on-surface-variant line-clamp-2">
+                      {entry.address_line}, {entry.village}, {entry.district}, {entry.city}, {entry.postal_code}
+                    </span>
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className="hidden">
           <label htmlFor="saved_address" className="text-body-md font-semibold text-on-surface">Pilih Alamat Tersimpan</label>
           <select
             id="saved_address"
@@ -183,6 +281,7 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, initialCustome
             ))}
           </select>
         </div>
+        </>
       )}
 
       <div className="flex flex-col gap-2">
@@ -294,9 +393,9 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, initialCustome
                 className="mt-1 h-4 w-4 text-primary"
               />
               <span>
-                <span className="block text-body-md font-semibold text-on-surface">Transfer Bank / QRIS Toko</span>
+                <span className="block text-body-md font-semibold text-on-surface">Bayar Online (QRIS, VA, E-Wallet)</span>
                 <span className="mt-1 block text-label-sm text-on-surface-variant">
-                  Dana masuk langsung ke toko. Admin toko akan memverifikasi pembayaran Anda.
+                  Bayar otomatis via QRIS, Virtual Account, atau dompet digital. Konfirmasi instan.
                 </span>
               </span>
             </label>
@@ -313,26 +412,17 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, initialCustome
                 <span>
                   <span className="block text-body-md font-semibold text-on-surface">COD / Bayar di Tempat</span>
                   <span className="mt-1 block text-label-sm text-on-surface-variant">
-                    Bayar langsung saat pesanan diterima jika toko mengaktifkan layanan ini.
+                    Bayar tunai saat pesanan diterima. Tidak perlu bayar di awal.
                   </span>
                 </span>
               </label>
             )}
           </div>
-          <div className="mt-4 rounded-xl bg-surface-container-lowest p-4 text-label-sm text-on-surface-variant">
-            <p className="font-semibold text-on-surface">Instruksi pembayaran</p>
-            {(manualPayment.bankName || manualPayment.accountNumber || manualPayment.accountHolder) && (
-              <p className="mt-2">
-                {manualPayment.bankName} {manualPayment.accountNumber}
-                {manualPayment.accountHolder ? ` a.n. ${manualPayment.accountHolder}` : ""}
-              </p>
-            )}
-            {manualPayment.qrisLabel && <p className="mt-1">QRIS: {manualPayment.qrisLabel}</p>}
-            <p className="mt-2 whitespace-pre-line">{manualPayment.instructions}</p>
-          </div>
-          <p className="text-label-sm font-label text-on-surface-variant mt-3">
-            Midtrans untuk transaksi customer tenant tidak dipakai pada v1. Payment gateway online akan tersedia saat tenant menghubungkan gateway miliknya sendiri.
-          </p>
+          {paymentMethod === "manual_transfer" && (
+            <p className="mt-3 text-label-sm text-on-surface-variant px-1">
+              Setelah klik &quot;Buat Pesanan&quot;, Anda akan diarahkan ke halaman pembayaran untuk menyelesaikan transaksi.
+            </p>
+          )}
         </div>
       </div>
 
@@ -346,7 +436,7 @@ export default function CheckoutForm({ tenantId, shippingCostIdr, initialCustome
       <button
         type="submit"
         disabled={isPending}
-        className="w-full bg-primary hover:bg-primary-container text-on-primary text-body-lg font-semibold py-4 rounded-full transition-all duration-300 shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+        className="hidden w-full bg-primary hover:bg-primary-container text-on-primary text-body-lg font-semibold py-4 rounded-full transition-all duration-300 shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 active:translate-y-0 lg:flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
       >
         {isPending ? (
           <>

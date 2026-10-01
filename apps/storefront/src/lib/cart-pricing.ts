@@ -5,12 +5,21 @@ import type { StoredCart } from "@/lib/cart-store";
 import { serviceHeaders } from "@/lib/postgrest-service";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+const ADMIN_PUBLIC_ORIGIN = process.env.ADMIN_PUBLIC_ORIGIN ?? "http://localhost:3001";
+
+function normalizePublicUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  if (url.startsWith("/uploads/")) return `${ADMIN_PUBLIC_ORIGIN}${url}`;
+  return url;
+}
 
 interface CanonicalVariant {
   id: string;
   sku: string;
   title: string;
   price_idr: number;
+  image_url: string | null;
   weight_gram: number;
   length_cm: number;
   width_cm: number;
@@ -19,6 +28,7 @@ interface CanonicalVariant {
     title: string;
     slug: string;
     status: "draft" | "published";
+    product_image?: Array<{ public_url: string; order_index: number }>;
   } | null;
 }
 
@@ -28,6 +38,7 @@ export interface ResolvedCartItem {
   productTitle: string;
   productSlug: string;
   variantTitle: string;
+  imageUrl: string | null;
   quantity: number;
   unitPriceIdr: number;
   weightGram: number;
@@ -46,7 +57,7 @@ export async function resolveCartItems(
   const response = await fetch(
     `${POSTGREST_URL}/variant?tenant_id=eq.${encodeURIComponent(tenantId)}` +
       `&id=in.(${variantIds.join(",")})` +
-      "&select=id,sku,title,price_idr,weight_gram,length_cm,width_cm,height_cm,product!variant_product_id_fkey(title,slug,status)",
+      "&select=id,sku,title,price_idr,image_url,weight_gram,length_cm,width_cm,height_cm,product!variant_product_id_fkey(title,slug,status,product_image!product_image_product_id_fkey(public_url,order_index))",
     { headers: serviceHeaders(), cache: "no-store" },
   );
   if (!response.ok) {
@@ -59,12 +70,15 @@ export async function resolveCartItems(
   return cart.items.flatMap((cartItem) => {
     const variant = byId.get(cartItem.variantId);
     if (!variant || variant.product?.status !== "published") return [];
+    const productImage = (variant.product.product_image ?? [])
+      .sort((a, b) => a.order_index - b.order_index)[0]?.public_url;
     return [{
       variantId: variant.id,
       sku: variant.sku,
       productTitle: variant.product.title,
       productSlug: variant.product.slug,
       variantTitle: variant.title,
+      imageUrl: normalizePublicUrl(variant.image_url) ?? normalizePublicUrl(cartItem.imageUrl) ?? normalizePublicUrl(productImage),
       quantity: cartItem.quantity,
       unitPriceIdr: variant.price_idr,
       weightGram: variant.weight_gram || 1000,

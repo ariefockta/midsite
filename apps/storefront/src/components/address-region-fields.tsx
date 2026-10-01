@@ -57,9 +57,21 @@ export function AddressRegionFields({ initial, onChange }: Props) {
   function update(field: Field | "postalCode", value: string) {
     setRegion((current) => {
       const next = { ...current, [field]: value };
-      if (field === "province") Object.assign(next, { city: "", district: "", village: "" });
-      if (field === "city") Object.assign(next, { district: "", village: "" });
-      if (field === "district") Object.assign(next, { village: "" });
+      if (field === "province") Object.assign(next, { city: "", district: "", village: "", postalCode: "" });
+      if (field === "city") Object.assign(next, { district: "", village: "", postalCode: "" });
+      if (field === "district") Object.assign(next, { village: "", postalCode: "" });
+      // ponytail: auto-fetch postal code from Biteship when village is selected
+      if (field === "village" && value.length >= 3) {
+        const searchTerm = `${value} ${current.district} ${current.city}`.trim();
+        fetch(`/api/areas?input=${encodeURIComponent(searchTerm)}`)
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.areas?.[0]?.postalCode) {
+              setRegion((c) => ({ ...c, postalCode: data.areas[0].postalCode }));
+            }
+          })
+          .catch(() => {});
+      }
       return next;
     });
   }

@@ -5,6 +5,7 @@ import { fetchOrderById } from "@/lib/orders";
 import { formatRupiah } from "@/lib/utils";
 import { syncPaymentStatus } from "@/lib/midtrans-status";
 import { PaymentStatusPoller } from "./poller";
+import { getTenantFromHeaders } from "@/lib/tenant";
 
 interface Props {
   searchParams: Promise<{ order_id?: string; transaction_status?: string }>;
@@ -25,7 +26,8 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
   // Sync payment status from Midtrans (with retry for sandbox delay)
   await syncPaymentStatus(orderId);
 
-  const order = await fetchOrderById(orderId);
+  const { tenantId } = await getTenantFromHeaders();
+  const order = tenantId ? await fetchOrderById(orderId, tenantId) : null;
 
   return (
     <main className="flex-grow bg-surface">

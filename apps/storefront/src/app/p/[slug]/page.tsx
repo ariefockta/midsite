@@ -1,8 +1,10 @@
 import { getTenantFromHeaders } from "@/lib/tenant";
-import { fetchTenantBySubdomain, getProductBySlug, listPublishedProducts } from "@/lib/insforge";
+import { fetchTenantBySubdomain, getProductBySlug, listAffiliateLinksForProduct, listProductSections, listPublishedProducts } from "@/lib/insforge";
 import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontFooter } from "@/components/storefront-footer";
 import { ProductDetailClient } from "@/components/product-detail-client";
+import { AffiliateProductDetail } from "@/components/affiliate-product-detail";
+import { DropshipLanding } from "@/components/dropship-landing";
 import { ProductCard } from "@/components/product-card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +12,7 @@ import { getThemeForTenant } from "@/lib/theme";
 import { getCustomerSession } from "@/lib/customer-session";
 import { serviceHeaders } from "@/lib/postgrest-service";
 import { ProductReviewForm } from "@/components/product-review-form";
+import { getTenantPlanId } from "@/lib/tenant-plan";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const ADMIN_PUBLIC_ORIGIN = process.env.ADMIN_PUBLIC_ORIGIN ?? "http://localhost:3001";
@@ -83,14 +86,66 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProductBySlug(tenant.id, slug);
   if (!product) notFound();
 
+  // Toko afiliasi: render detail link-hub (judul, deskripsi, gambar, tombol),
+  // tanpa cart/review. Alur ecommerce di bawah tetap utuh.
+  if (tenant.store_type === "affiliate") {
+    const [productImages, affiliateLinks, planId] = await Promise.all([
+      getProductImages(product.id),
+      listAffiliateLinksForProduct(product.id),
+      getTenantPlanId(tenant.id),
+    ]);
+    const theme = await getThemeForTenant(tenant.id);
+    return (
+      <>
+        <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} logoUrl={theme.logoUrl} />
+        <main className="flex-grow bg-surface">
+          <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-10">
+            <nav className="flex items-center gap-2 text-on-surface-variant font-label text-label-sm mb-8">
+              <Link href="/" className="hover:text-primary transition-colors">Home</Link>
+              <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+              <span className="text-on-surface font-medium">{product.title}</span>
+            </nav>
+            <AffiliateProductDetail
+              title={product.title}
+              description={product.description}
+              images={productImages}
+              links={affiliateLinks}
+            />
+          </div>
+        </main>
+        <StorefrontFooter tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} />
+      </>
+    );
+  }
+
+  // Toko dropship: render produk sebagai landing page full-page dari
+  // product_section terurut. Alur ecommerce di bawah tetap utuh.
+  if (tenant.store_type === "dropship") {
+    const [sections, theme, planId] = await Promise.all([
+      listProductSections(tenant.id, product.id),
+      getThemeForTenant(tenant.id),
+      getTenantPlanId(tenant.id),
+    ]);
+    return (
+      <>
+        <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} logoUrl={theme.logoUrl} />
+        <main className="flex-grow w-full">
+          <DropshipLanding productTitle={product.title} sections={sections} primaryColor={theme.primaryColor} />
+        </main>
+        <StorefrontFooter tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} />
+      </>
+    );
+  }
+
   const session = await getCustomerSession();
-  const [productImages, allProducts, reviews, canReview] = await Promise.all([
+  const [productImages, allProducts, reviews, canReview, planId] = await Promise.all([
     getProductImages(product.id),
     listPublishedProducts(tenant.id),
     getProductReviews(product.id),
     session?.tenantId === tenant.id
       ? getReviewEligibility(product.id, tenant.id, session.email)
       : Promise.resolve(false),
+    getTenantPlanId(tenant.id),
   ]);
   const theme = await getThemeForTenant(tenant.id);
 
@@ -99,7 +154,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
+      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} logoUrl={theme.logoUrl} />
       <main className="flex-grow bg-surface">
         <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-10">
           {/* Breadcrumbs */}
@@ -119,6 +174,8 @@ export default async function ProductPage({ params }: Props) {
             productImages={productImages}
             sizeGuideEnabled={product.size_guide_enabled}
             sizeGuideJson={product.size_guide_json}
+            planId={planId}
+            whatsappNumber={theme.whatsappNumber}
           />
 
           <section className="mt-16 border-t border-outline-variant/30 pt-8">
@@ -176,14 +233,14 @@ export default async function ProductPage({ params }: Props) {
               <h2 className="text-headline-md text-on-surface mb-6">Produk Lainnya</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
                 {relatedProducts.map((p) => (
-                  <ProductCard key={p.id} slug={p.slug} title={p.title} category={p.category?.name} imageUrl={p.imageUrl} productId={p.id} priceIdr={p.variants[0]?.price_idr ?? 0} ratingAverage={p.ratingAverage} ratingCount={p.ratingCount} soldCount={p.soldCount} />
+                  <ProductCard key={p.id} slug={p.slug} title={p.title} category={p.category?.name} imageUrl={p.imageUrl} productId={p.id} priceIdr={p.variants[0]?.price_idr ?? 0} ratingAverage={p.ratingAverage} ratingCount={p.ratingCount} soldCount={p.soldCount} planId={planId} />
                 ))}
               </div>
             </div>
           )}
         </div>
       </main>
-      <StorefrontFooter tenantName={tenant.name} content={theme.content} />
+      <StorefrontFooter tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} />
     </>
   );
 }

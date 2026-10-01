@@ -230,3 +230,41 @@ export async function adminAttachProductImage(input: AttachImageInput): Promise<
   if (!row) throw new Error("Image tidak terbentuk");
   return row;
 }
+
+export type StoreType = "ecommerce" | "affiliate" | "dropship";
+
+/** Ambil store_type tenant untuk gating UI editor (default 'ecommerce'). */
+export async function adminGetTenantStoreType(tenantId: string): Promise<StoreType> {
+  const res = await fetch(
+    `${POSTGREST_URL}/tenant?id=eq.${encodeURIComponent(tenantId)}&select=store_type&limit=1`,
+    { headers: authHeaders(), cache: "no-store" },
+  );
+  if (!res.ok) return "ecommerce";
+  const rows = (await res.json()) as Array<{ store_type?: string }>;
+  const st = rows[0]?.store_type;
+  return st === "affiliate" || st === "dropship" ? st : "ecommerce";
+}
+
+export type AffiliateMarketplace = "shopee" | "tokopedia" | "lazada" | "tiktok" | "other";
+
+export interface AdminAffiliateLink {
+  id: string;
+  tenant_id: string;
+  product_id: string;
+  marketplace: AffiliateMarketplace;
+  label: string;
+  url: string;
+  icon: string;
+  order_index: number;
+  created_at: string;
+}
+
+/** Daftar affiliate_link untuk sebuah product, urut order_index. */
+export async function adminListAffiliateLinks(productId: string): Promise<AdminAffiliateLink[]> {
+  const res = await fetch(
+    `${POSTGREST_URL}/affiliate_link?product_id=eq.${encodeURIComponent(productId)}&select=*&order=order_index.asc`,
+    { headers: authHeaders(), cache: "no-store" },
+  );
+  if (!res.ok) return [];
+  return (await res.json()) as AdminAffiliateLink[];
+}

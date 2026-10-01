@@ -10,7 +10,7 @@ const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
 
 async function getSubscription(tenantId: string) {
   const res = await fetch(
-    `${POSTGREST_URL}/subscription?tenant_id=eq.${tenantId}&status=eq.active&select=*&limit=1`,
+    `${POSTGREST_URL}/subscription?tenant_id=eq.${tenantId}&select=*&order=created_at.desc&limit=1`,
     {
       headers: {
         "Content-Type": "application/json",
@@ -74,9 +74,16 @@ export default async function BillingPage() {
             </div>
           </div>
           <span className="px-4 py-1.5 rounded-full bg-tertiary-container/20 text-tertiary text-label-sm font-label font-medium">
-            {subscription?.status ?? "Active"}
+            {subscription?.status === "pending_payment" ? "Menunggu Pembayaran" : subscription?.status ?? "Active"}
           </span>
         </div>
+
+        {subscription?.status === "pending_payment" && (
+          <div className="mt-5 rounded-xl border border-secondary/30 bg-secondary-container/10 p-4 text-body-md text-on-surface">
+            Paket {currentPlan.name} sudah dipilih saat onboarding, tetapi belum aktif karena pembayaran belum dikonfirmasi.
+            Selesaikan pembayaran atau buka ulang link checkout dari riwayat transaksi.
+          </div>
+        )}
 
         {/* Usage Stats */}
         {quota && (
@@ -97,7 +104,9 @@ export default async function BillingPage() {
             </div>
             <div className="p-3 rounded-xl border border-outline-variant/20 bg-surface-container-low">
               <p className="text-label-sm font-label text-on-surface-variant uppercase tracking-wider">Status</p>
-              <p className="text-body-lg text-on-surface font-semibold mt-1 capitalize">{subscription?.status ?? "active"}</p>
+              <p className="text-body-lg text-on-surface font-semibold mt-1 capitalize">
+                {subscription?.status === "pending_payment" ? "menunggu pembayaran" : subscription?.status ?? "active"}
+              </p>
             </div>
           </div>
         )}
@@ -110,18 +119,18 @@ export default async function BillingPage() {
         plans={PLANS}
       />
 
-      {/* Payment method */}
+      {/* Payment method — only show for paid plans */}
+      {currentPlanCode !== "starter" && (
       <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 shadow-card">
         <h2 className="text-title-lg text-on-surface mb-4 flex items-center gap-2">
           <span className="material-symbols-outlined text-primary">credit_card</span>
           Metode Pembayaran
         </h2>
         <p className="text-body-md text-on-surface-variant">
-          {currentPlanCode === "starter"
-            ? "Paket Starter tidak memerlukan metode pembayaran."
-            : "Pembayaran otomatis via Midtrans akan dikonfigurasi setelah integrasi selesai."}
+          Pembayaran otomatis via Midtrans akan dikonfigurasi setelah integrasi selesai.
         </p>
       </div>
+      )}
     </div>
   );
 }

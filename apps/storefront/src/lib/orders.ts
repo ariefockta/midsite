@@ -28,9 +28,12 @@ export interface OrderItemRecord {
   unit_price_idr: number;
 }
 
-export async function fetchOrderById(id: string): Promise<OrderRecord | null> {
+export async function fetchOrderById(
+  id: string,
+  tenantId: string,
+): Promise<OrderRecord | null> {
   const res = await fetch(
-    `${POSTGREST_URL}/order?id=eq.${encodeURIComponent(id)}&select=*&limit=1`,
+    `${POSTGREST_URL}/order?id=eq.${encodeURIComponent(id)}&tenant_id=eq.${encodeURIComponent(tenantId)}&select=*&limit=1`,
     { headers: serviceHeaders(), cache: "no-store" },
   );
   if (!res.ok) return null;

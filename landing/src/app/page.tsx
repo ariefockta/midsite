@@ -445,11 +445,11 @@ export default function Page() {
                 price={t.priceFree}
                 period={t.priceForever}
                 features={lang === "id"
-                  ? ["3 produk", "Unlimited varian", "1 admin", "Subdomain gratis", "Checkout & pembayaran", "1 template"]
-                  : ["3 products", "Unlimited variants", "1 admin", "Free subdomain", "Checkout & payments", "1 template"]
+                  ? ["5 produk", "5 kategori", "1 admin", "Subdomain gratis", "Pesan via WhatsApp", "FAQ page", "Kelola pesanan manual", "1 template"]
+                  : ["5 products", "5 categories", "1 admin", "Free subdomain", "Order via WhatsApp", "FAQ page", "Manual order management", "1 template"]
                 }
                 cta={t.ctaFree}
-                href="http://localhost:3001/login?mode=signup"
+                href="http://localhost:3001/login?mode=signup&plan=starter"
               />
             </AnimatedSection>
             <AnimatedSection delay={150}>
@@ -459,11 +459,11 @@ export default function Page() {
                 period={t.priceMonth}
                 popular
                 features={lang === "id"
-                  ? ["100 produk", "Unlimited varian", "5 staff", "1 custom domain", "Voucher & diskon", "Analitik penjualan", "Multi template", "Export CSV", "Chat support"]
-                  : ["100 products", "Unlimited variants", "5 staff", "1 custom domain", "Vouchers & discounts", "Sales analytics", "Multi template", "CSV export", "Chat support"]
+                  ? ["100 produk", "Unlimited kategori", "5 staff", "1 custom domain", "Checkout & pembayaran online", "Lacak pesanan", "Voucher & diskon", "Analitik", "Multi template"]
+                  : ["100 products", "Unlimited categories", "5 staff", "1 custom domain", "Online checkout & payments", "Order tracking", "Vouchers & discounts", "Analytics", "Multi template"]
                 }
                 cta={t.ctaPro}
-                href="http://localhost:3001/login?mode=signup"
+                href="http://localhost:3001/login?mode=signup&plan=pro"
               />
             </AnimatedSection>
             <AnimatedSection delay={300}>
@@ -472,11 +472,11 @@ export default function Page() {
                 price="Rp 299.000"
                 period={t.priceMonth}
                 features={lang === "id"
-                  ? ["Unlimited produk", "Unlimited staff", "5 custom domain", "Semua fitur Pro", "Analitik lanjutan", "API access", "White-label", "Priority + WhatsApp"]
-                  : ["Unlimited products", "Unlimited staff", "5 custom domains", "All Pro features", "Advanced analytics", "API access", "White-label", "Priority + WhatsApp"]
+                  ? ["Unlimited produk", "Unlimited staff", "5 custom domain", "Semua fitur Pro", "Analitik lanjutan", "API access", "White-label", "Priority support"]
+                  : ["Unlimited products", "Unlimited staff", "5 custom domains", "All Pro features", "Advanced analytics", "API access", "White-label", "Priority support"]
                 }
                 cta={t.ctaBusiness}
-                href="http://localhost:3001/login?mode=signup"
+                href="http://localhost:3001/login?mode=signup&plan=business"
               />
             </AnimatedSection>
           </div>

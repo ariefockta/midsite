@@ -133,13 +133,23 @@ export async function createOrderAndInitPayment(
     }
   }
 
-  // Customer-tenant checkout v1 intentionally uses tenant manual payment.
-  // Midtrans Merchant is reserved for tenant subscription billing to Midsite.
-  const payment: MidtransResult = {
-    token: `MANUAL-${order.id}`,
-    redirectUrl: null,
-    mode: "manual",
-  };
+  // Init payment via Midtrans Snap (Opsi B: semua lewat 1 akun Midtrans)
+  // ponytail: COD orders skip Midtrans, go directly to "paid" (merchant confirms delivery)
+  const isCod = (input.paymentMethod === "cod");
+
+  let payment: MidtransResult;
+  if (isCod) {
+    // COD: no online payment needed, order goes to "packed" directly
+    payment = { token: `COD-${order.id}`, redirectUrl: null, mode: "manual" };
+    // Update order status to "paid" immediately for COD
+    await fetch(`${POSTGREST_URL}/order?id=eq.${order.id}`, {
+      method: "PATCH",
+      headers: serviceHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ status: "paid", metadata: { payment_method: "cod", payment_flow: "cod_on_delivery" } }),
+    });
+  } else {
+    payment = await initMidtransSnap(order.id, total, input.customerEmail, input.customerName);
+  }
 
   // Persist payment token to order
   const patchRes = await fetch(`${POSTGREST_URL}/order?id=eq.${order.id}`, {
@@ -201,6 +211,7 @@ async function initMidtransSnap(
     body: JSON.stringify({
       transaction_details: { order_id: orderId, gross_amount: total },
       customer_details: { email, first_name: name },
+      custom_field1: "storefront_order",
       callbacks: {
         finish: `${process.env.STOREFRONT_URL ?? "http://localhost:3000"}/payment/success?order_id=${orderId}`,
       },

@@ -12,6 +12,7 @@ import { getCustomerSession } from "@/lib/customer-session";
 import { serviceHeaders } from "@/lib/postgrest-service";
 import { cartSubtotalIdr, cartTotalWeightGram, resolveCartItems } from "@/lib/cart-pricing";
 import { getManualPaymentSettings } from "@/lib/manual-payment";
+import { getTenantPlanId } from "@/lib/tenant-plan";
 
 const SHIPPING_COST = 15000;
 const MIDTRANS_CLIENT_KEY = process.env.MIDTRANS_CLIENT_KEY ?? "";
@@ -54,6 +55,11 @@ export default async function CheckoutPage() {
   const tenant = await fetchTenantBySubdomain(subdomain);
   if (!tenant) return null;
   const theme = await getThemeForTenant(tenant.id);
+
+  // ponytail: Starter plan uses WhatsApp only, no checkout flow
+  const planId = await getTenantPlanId(tenant.id);
+  if (planId === "starter") redirect("/");
+
   const customerSession = await getCustomerSession();
   const checkoutData = customerSession
     ? await getCustomerCheckoutData(tenant.id, customerSession.id)
@@ -66,7 +72,7 @@ export default async function CheckoutPage() {
   if (cart.items.length === 0) {
     return (
       <>
-        <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
+        <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} templateId={theme.templateId} />
         <main className="flex-grow flex flex-col items-center justify-center py-20">
           <span className="material-symbols-outlined text-[64px] text-outline-variant/50">
             shopping_cart
@@ -91,7 +97,7 @@ export default async function CheckoutPage() {
 
   return (
     <>
-      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
+      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} templateId={theme.templateId} />
       <main className="flex-grow bg-surface">
         <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-5 md:py-12">
           {/* Breadcrumbs */}
@@ -144,6 +150,33 @@ export default async function CheckoutPage() {
                   </div>
                 </div>
               )}
+
+              <div className="mb-4 rounded-2xl border border-outline-variant/20 bg-surface-container-lowest p-4 shadow-card lg:hidden">
+                <h2 className="mb-4 text-title-md font-semibold text-on-surface">Ringkasan Barang</h2>
+                <ul className="divide-y divide-outline-variant/30">
+                  {resolvedItems.map((it) => (
+                    <li key={it.variantId} className="flex items-center gap-3 py-3 text-body-md">
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-outline-variant/20 bg-surface-container-high">
+                        {it.imageUrl ? (
+                          <img src={it.imageUrl} alt={it.productTitle} className="h-full w-full object-contain bg-white" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center">
+                            <span className="material-symbols-outlined text-[24px] text-outline-variant/50">image</span>
+                          </div>
+                        )}
+                      </div>
+                      <span className="min-w-0 flex-1 text-on-surface">
+                        {it.productTitle}
+                        <span className="ml-1 text-on-surface-variant">x {it.quantity}</span>
+                      </span>
+                      <span className="shrink-0 text-on-surface font-medium">
+                        {formatRupiah(it.unitPriceIdr * it.quantity)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
               <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-4 md:p-8 shadow-card">
                 <h2 className="text-title-lg text-on-surface mb-6 flex items-center gap-2">
                   <span className="material-symbols-outlined text-primary">person</span>
@@ -169,20 +202,62 @@ export default async function CheckoutPage() {
                   action={checkoutAction}
                 />
               </div>
+
+              <div className="mt-5 rounded-2xl border border-outline-variant/20 bg-surface-container-lowest p-4 shadow-card lg:hidden">
+                <h2 className="mb-4 text-title-md font-semibold text-on-surface">Total Pembayaran</h2>
+                <dl className="space-y-3 text-body-md">
+                  <div className="flex justify-between">
+                    <dt className="text-on-surface-variant">Subtotal</dt>
+                    <dd className="text-on-surface font-medium">{formatRupiah(subtotal)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-on-surface-variant">Berat</dt>
+                    <dd className="text-on-surface font-medium">
+                      {(totalWeightGram / 1000).toLocaleString("id-ID", { maximumFractionDigits: 3 })} kg
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-on-surface-variant">Ongkir (flat)</dt>
+                    <dd className="text-on-surface font-medium">{formatRupiah(SHIPPING_COST)}</dd>
+                  </div>
+                  <div className="h-px bg-outline-variant/50" />
+                  <div className="flex items-end justify-between">
+                    <dt className="text-body-lg font-semibold text-on-surface">Total</dt>
+                    <dd className="text-headline-sm font-bold text-secondary">{formatRupiah(total)}</dd>
+                  </div>
+                </dl>
+                <button
+                  type="submit"
+                  form="checkout-form"
+                  className="mt-5 flex w-full items-center justify-center gap-3 rounded-full bg-primary px-5 py-4 text-body-lg font-semibold text-on-primary shadow-btn-primary transition-all duration-300 hover:bg-primary-container"
+                >
+                  <span className="material-symbols-outlined text-[20px]">lock</span>
+                  Buat Pesanan
+                </button>
+              </div>
             </div>
 
             {/* Order Summary */}
-            <div className="lg:col-span-1">
+            <div className="hidden lg:block lg:col-span-1">
               <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-4 md:p-6 shadow-card lg:sticky lg:top-24">
                 <h2 className="text-title-lg text-on-surface mb-6">Ringkasan</h2>
                 <ul className="divide-y divide-outline-variant/30">
-                  {cart.items.map((it) => (
-                    <li key={it.variantId} className="flex justify-between py-3 text-body-md">
-                      <span className="text-on-surface">
+                  {resolvedItems.map((it) => (
+                    <li key={it.variantId} className="flex items-center gap-3 py-3 text-body-md">
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-outline-variant/20 bg-surface-container-high">
+                        {it.imageUrl ? (
+                          <img src={it.imageUrl} alt={it.productTitle} className="h-full w-full object-contain bg-white" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center">
+                            <span className="material-symbols-outlined text-[24px] text-outline-variant/50">image</span>
+                          </div>
+                        )}
+                      </div>
+                      <span className="min-w-0 flex-1 text-on-surface">
                         {it.productTitle}
-                        <span className="text-on-surface-variant ml-1">× {it.quantity}</span>
+                        <span className="text-on-surface-variant ml-1">x {it.quantity}</span>
                       </span>
-                      <span className="text-on-surface font-medium">
+                      <span className="shrink-0 text-on-surface font-medium">
                         {formatRupiah(it.unitPriceIdr * it.quantity)}
                       </span>
                     </li>

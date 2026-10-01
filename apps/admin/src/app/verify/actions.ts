@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { getSessionUser } from "@/lib/session";
 import { sendOtp, verifyOtp } from "@/lib/send-otp";
 
@@ -26,7 +27,10 @@ export async function verifyOtpAction(formData: FormData): Promise<VerifyResult>
     return { ok: false, error: "Kode tidak valid atau sudah kedaluwarsa" };
   }
 
-  redirect("/onboarding");
+  const store = await cookies();
+  const plan = store.get("midsite_onboarding_plan")?.value ?? "starter";
+  const template = store.get("midsite_onboarding_template")?.value ?? "lentera";
+  redirect(`/onboarding?plan=${encodeURIComponent(plan)}&template=${encodeURIComponent(template)}`);
 }
 
 export async function resendOtpAction(): Promise<VerifyResult> {

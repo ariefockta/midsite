@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getCurrentTenantContext, hasMinRole } from "@/lib/rbac";
 import { serviceHeaders } from "@/lib/postgrest-service";
 
@@ -57,4 +58,5 @@ export async function updateShippingOriginAction(formData: FormData): Promise<vo
   }
 
   revalidatePath("/settings");
+  redirect("/settings?saved=1");
 }

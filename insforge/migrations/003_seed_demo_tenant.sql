@@ -15,7 +15,7 @@ BEGIN
     RETURNING id INTO v_tenant_id;
 
     INSERT INTO public.subscription (tenant_id, plan_code, status)
-    VALUES (v_tenant_id, 'free', 'active');
+    VALUES (v_tenant_id, 'starter', 'active');
   END IF;
 
   -- Kategori

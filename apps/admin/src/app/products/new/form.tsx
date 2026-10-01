@@ -368,7 +368,7 @@ export default function NewProductForm({ tenants, categories, action }: Props) {
           router.push(`/products?tenant=${encodeURIComponent(res.tenantId)}`);
         });
       }}
-      className="space-y-6"
+      className="space-y-6 max-w-3xl"
     >
       {/* Hidden tenant_id â€” uses first tenant automatically */}
       <input type="hidden" name="tenant_id" value={tenants[0]?.id ?? ""} />
@@ -379,46 +379,62 @@ export default function NewProductForm({ tenants, categories, action }: Props) {
         <Input id="title" name="title" required maxLength={200} placeholder={tx("mis. Kaos Polos Hitam", "e.g. Black T-Shirt")} />
       </div>
 
-      {/* SKU + Price in one row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="sku">SKU</Label>
-          <Input id="sku" name="sku" required maxLength={64} className="font-mono" placeholder="KPH-DEFAULT" />
-        </div>
+      {/* Price row */}
+      <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="price_idr">{tx("Harga (Rp)", "Price (IDR)")}</Label>
-          <Input id="price_idr" name="price_idr" type="number" min={1} required placeholder="79000" />
+          <PriceInput name="price_idr" required placeholder="79.000" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="compare_at_price">{tx("Harga coret (Rp)", "Compare price")}</Label>
+          <PriceInput name="compare_at_price" placeholder={tx("Opsional", "Optional")} />
         </div>
       </div>
 
-      <div className="space-y-3 rounded-xl border border-outline-variant/30 bg-surface-container-low p-4">
-        <div>
-          <h3 className="text-body-md font-semibold text-on-surface">
-            {tx("Berat dan dimensi pengiriman", "Shipping weight and dimensions")}
-          </h3>
-          <p className="mt-1 text-body-sm text-on-surface-variant">
-            {tx("Isi ukuran satu unit produk setelah dikemas. Nilai ini dipakai untuk menghitung ongkir.", "Enter one packed unit. These values are used to calculate shipping.")}
-          </p>
+      {/* SKU + Stock row */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="sku">SKU</Label>
+          <Input id="sku" name="sku" required maxLength={64} className="font-mono" placeholder="KPH-001" />
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="space-y-2">
+          <Label htmlFor="stock">{tx("Stok", "Stock")}</Label>
+          <Input id="stock" name="stock" type="number" min={0} placeholder={tx("∞", "∞")} />
+        </div>
+      </div>
+
+      <details className="rounded-xl border border-outline-variant/30 bg-surface-container-low">
+        <summary className="cursor-pointer p-4 flex items-center gap-3">
+          <span className="material-symbols-outlined text-primary text-[20px]">local_shipping</span>
+          <div className="flex-1">
+            <h3 className="text-body-md font-semibold text-on-surface">
+              {tx("Berat dan dimensi pengiriman", "Shipping weight and dimensions")}
+            </h3>
+            <p className="mt-0.5 text-label-sm text-on-surface-variant">
+              {tx("Opsional — untuk hitung ongkir otomatis (Pro+)", "Optional — for auto shipping cost (Pro+)")}
+            </p>
+          </div>
+          <span className="material-symbols-outlined text-on-surface-variant">expand_more</span>
+        </summary>
+        <div className="px-4 pb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="space-y-1">
             <Label htmlFor="weight_gram">{tx("Berat (gram)", "Weight (gram)")}</Label>
-            <Input id="weight_gram" name="weight_gram" type="number" min={1} max={1000000} required defaultValue={1000} />
+            <Input id="weight_gram" name="weight_gram" type="number" min={1} max={1000000} defaultValue={1000} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="length_cm">{tx("Panjang (cm)", "Length (cm)")}</Label>
-            <Input id="length_cm" name="length_cm" type="number" min={1} max={1000} required defaultValue={10} />
+            <Input id="length_cm" name="length_cm" type="number" min={1} max={1000} defaultValue={10} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="width_cm">{tx("Lebar (cm)", "Width (cm)")}</Label>
-            <Input id="width_cm" name="width_cm" type="number" min={1} max={1000} required defaultValue={10} />
+            <Input id="width_cm" name="width_cm" type="number" min={1} max={1000} defaultValue={10} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="height_cm">{tx("Tinggi (cm)", "Height (cm)")}</Label>
-            <Input id="height_cm" name="height_cm" type="number" min={1} max={1000} required defaultValue={10} />
+            <Input id="height_cm" name="height_cm" type="number" min={1} max={1000} defaultValue={10} />
           </div>
         </div>
-      </div>
+      </details>
 
       <div className="space-y-2">
         <Label htmlFor="category_name">{tx("Kategori", "Category")}</Label>
@@ -427,19 +443,17 @@ export default function NewProductForm({ tenants, categories, action }: Props) {
           name="category_id"
           value={categories.find((category) => category.name === categoryName)?.id ?? ""}
         />
-        <input
+        <select
           id="category_name"
-          list="product-category-options"
           value={categoryName}
           onChange={(e) => setCategoryName(e.target.value)}
-          placeholder={tx("Ketik atau pilih kategori", "Type or select a category")}
           className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
-        />
-        <datalist id="product-category-options">
+        >
+          <option value="">{tx("Pilih kategori", "Select category")}</option>
           {categories.map((category) => (
-            <option key={category.id} value={category.name} />
+            <option key={category.id} value={category.name}>{category.name}</option>
           ))}
-        </datalist>
+        </select>
         {categories.length === 0 && (
           <p className="text-label-sm text-on-surface-variant">
             {tx("Belum ada kategori. Anda bisa menambahkannya dari halaman kategori produk.", "No categories yet. Add one from the product categories page.")}
@@ -451,18 +465,6 @@ export default function NewProductForm({ tenants, categories, action }: Props) {
       <div className="space-y-2">
         <Label htmlFor="description">{tx("Deskripsi", "Description")}</Label>
         <Textarea id="description" name="description" rows={3} placeholder={tx("Deskripsi produk (opsional)", "Product description (optional)")} />
-      </div>
-
-      <div className="rounded-xl border border-outline-variant/30 bg-surface-container-low p-4">
-        <div className="flex items-start gap-3">
-          <span className="material-symbols-outlined text-secondary">star</span>
-          <div>
-            <p className="text-body-md font-semibold text-on-surface">{tx("Rating dan jumlah terjual dihitung otomatis", "Ratings and sold count are calculated automatically")}</p>
-            <p className="mt-1 text-body-sm text-on-surface-variant">
-              {tx("Rating berasal dari review customer dengan pesanan berstatus diterima. Jumlah terjual berasal dari pesanan yang sudah dibayar, sehingga tidak perlu diisi manual.", "Ratings come from verified customer reviews after delivery. Sold count comes from paid orders, so these values are not entered manually.")}
-            </p>
-          </div>
-        </div>
       </div>
 
       {/* Multi-Image Upload */}
@@ -721,6 +723,26 @@ export default function NewProductForm({ tenants, categories, action }: Props) {
                   {name}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  if (sizeGuideColumns.length === 0) setSizeGuideColumns(["ukuran_1"]);
+                  setSizeGuideData((prev) => [...prev, { size: `${prev.length + 1}`, ...Object.fromEntries(sizeGuideColumns.map((c) => [c, ""])) }]);
+                }}
+                className="px-3 py-1.5 rounded-full text-label-md font-medium border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors"
+              >
+                + Baris
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const colName = prompt("Nama kolom baru (misal: lingkar dada):");
+                  if (colName?.trim()) setSizeGuideColumns((prev) => [...prev, colName.trim().toLowerCase()]);
+                }}
+                className="px-3 py-1.5 rounded-full text-label-md font-medium border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors"
+              >
+                + Kolom
+              </button>
             </div>
 
             {/* Size guide table */}
@@ -733,14 +755,23 @@ export default function NewProductForm({ tenants, categories, action }: Props) {
                       {sizeGuideColumns.map((col) => (
                         <th key={col} className="px-3 py-2 text-left text-label-sm text-on-surface-variant font-medium capitalize">
                           {col} (cm)
+                          <button type="button" onClick={() => setSizeGuideColumns((prev) => prev.filter((c) => c !== col))} className="ml-1 text-error text-[10px]">×</button>
                         </th>
                       ))}
+                      <th className="px-2 py-2 w-8"></th>
                     </tr>
                   </thead>
                   <tbody>
                     {sizeGuideData.map((row, rowIdx) => (
                       <tr key={rowIdx} className="border-t border-outline-variant/20">
-                        <td className="px-3 py-2 font-medium text-on-surface">{row.size}</td>
+                        <td className="px-3 py-1">
+                          <input
+                            type="text"
+                            value={row.size}
+                            onChange={(e) => setSizeGuideData((prev) => prev.map((r, i) => i === rowIdx ? { ...r, size: e.target.value } : r))}
+                            className="w-16 px-2 py-1 rounded border border-outline-variant/30 bg-surface-container-lowest text-body-sm text-on-surface font-medium focus:outline-none focus:border-primary"
+                          />
+                        </td>
                         {sizeGuideColumns.map((col) => (
                           <td key={col} className="px-3 py-1">
                             <input
@@ -751,6 +782,9 @@ export default function NewProductForm({ tenants, categories, action }: Props) {
                             />
                           </td>
                         ))}
+                        <td className="px-2 py-1">
+                          <button type="button" onClick={() => setSizeGuideData((prev) => prev.filter((_, i) => i !== rowIdx))} className="text-error text-label-sm hover:underline">×</button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -792,5 +826,32 @@ export default function NewProductForm({ tenants, categories, action }: Props) {
         {isPending ? tx("Menyimpan...", "Saving...") : tx("Simpan Produk", "Save Product")}
       </button>
     </form>
+  );
+}
+
+/** Price input with auto thousand-separator (dots) */
+function PriceInput({ name, required, placeholder }: { name: string; required?: boolean; placeholder?: string }) {
+  const [display, setDisplay] = useState("");
+  const rawValue = display.replace(/\./g, "");
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const digits = e.target.value.replace(/[^\d]/g, "");
+    if (!digits) { setDisplay(""); return; }
+    setDisplay(Number(digits).toLocaleString("id-ID"));
+  }
+
+  return (
+    <>
+      <input type="hidden" name={name} value={rawValue} />
+      <input
+        type="text"
+        inputMode="numeric"
+        value={display}
+        onChange={handleChange}
+        required={required}
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
+      />
+    </>
   );
 }

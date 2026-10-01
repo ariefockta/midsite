@@ -39,38 +39,42 @@ Pastikan halaman production nanti menampilkan:
 - [ ] Tidak ada teks dummy seperti `lorem`, `dummy`, `test`, `asdf`, `anjay`, atau harga yang tidak masuk akal.
 - [ ] Tidak ada produk/layanan yang belum bisa dibeli tetapi ditampilkan sebagai aktif.
 
-## Opsi Deploy Sementara dengan Cloudflare Pages
+## Opsi Deploy Sementara dengan Vercel
 
-Jika domain production belum dibeli, landing page dapat dipublikasikan sementara lewat Cloudflare Pages agar Midtrans bisa membuka website secara publik.
+Jika domain production belum dibeli, landing page dapat dipublikasikan sementara lewat Vercel agar Midtrans bisa membuka website secara publik.
 
 Status teknis landing saat ini:
 
-- `landing/next.config.mjs` sudah memakai `output: "export"`.
-- Build static menghasilkan folder `landing/out`.
-- Cocok untuk Cloudflare Pages karena landing tidak membutuhkan server runtime.
+- Landing page sudah berhasil dipublikasikan di Vercel.
+- Gunakan URL Vercel sebagai URL review sementara untuk Midtrans.
+- URL Vercel harus dapat dibuka publik tanpa login.
 
-Konfigurasi Cloudflare Pages:
+Konfigurasi Vercel:
 
-- Project root: `landing`
+- Framework preset: Next.js
+- Root directory: `landing`
 - Build command: `npm run build`
-- Build output directory: `out`
-- Node.js version: 20 atau lebih baru
+- Output directory: default Vercel
 
 URL review:
 
-- Boleh memakai URL Cloudflare Pages seperti `https://midsite.pages.dev` untuk review awal.
+- Boleh memakai URL Vercel seperti `https://midsite.vercel.app` untuk review awal.
 - Lebih baik jika memakai custom domain/subdomain sendiri, misalnya `https://midsite.id` atau `https://staging.midsite.id`.
 - Jangan kirim URL `localhost` ke Midtrans.
 
 Catatan:
 
-- Cloudflare Pages ini hanya untuk landing/review produk dan harga.
+- Vercel ini hanya untuk landing/review produk dan harga.
 - Jika Midtrans meminta checkout subscription yang benar-benar live, admin billing flow juga perlu dipublikasikan di URL yang bisa diakses Midtrans.
 - Untuk go-live SaaS penuh, tetap butuh hosting aplikasi server-side, database production, webhook URL public, SMTP, backup, dan credential production.
 
 ## Dokumen Flow Transaksi yang Diminta Midtrans
 
 Lampirkan PDF atau dokumen gambar berisi screenshot dengan urutan berikut.
+
+Dokumen template flow sudah disiapkan di:
+
+- `deploy/MIDTRANS_TRANSACTION_FLOW.md`
 
 ### A. Flow Pembelian Paket SaaS Midsite
 
@@ -149,6 +153,9 @@ Kami sudah melakukan perbaikan pada website Midsite sesuai catatan sebelumnya:
    - Kami juga menambahkan catatan biaya pihak ketiga dan halaman Refund Policy.
 
 2. Kami melampirkan dokumen flow transaksi step-by-step dari pemilihan paket, onboarding merchant, checkout, hingga halaman pembayaran Midtrans.
+
+Website yang sudah diperbarui dapat dicek melalui:
+[URL Vercel / URL Production Midsite]
 
 Mohon bantuannya untuk proses review ulang aktivasi payment gateway Midtrans.
 

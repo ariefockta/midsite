@@ -46,19 +46,31 @@ export async function saveContentAction(
     },
   };
 
+  const logoUrl = String(formData.get("logo_url") ?? "");
+
   const existing = await fetch(
-    `${POSTGREST_URL}/theme_settings?tenant_id=eq.${encodeURIComponent(tenantId)}&select=id&limit=1`,
+    `${POSTGREST_URL}/theme_settings?tenant_id=eq.${encodeURIComponent(tenantId)}&select=id,content_json&limit=1`,
     { headers: svcHeaders(), cache: "no-store" },
   );
   const rows = existing.ok ? await existing.json() : [];
+  // Merge: preserve whatsappNumber, shippingOrigin, emailPrefs, manualPayment from existing
+  const existingContent = rows[0]?.content_json ?? {};
+  const mergedContentJson = {
+    ...existingContent,
+    ...contentJson,
+  };
+
+  const patchBody: Record<string, unknown> = {
+    content_json: mergedContentJson,
+    logo_url: logoUrl || null,
+    updated_at: new Date().toISOString(),
+  };
+
   const res = rows.length > 0
     ? await fetch(`${POSTGREST_URL}/theme_settings?tenant_id=eq.${encodeURIComponent(tenantId)}`, {
         method: "PATCH",
         headers: svcHeaders(),
-        body: JSON.stringify({
-          content_json: contentJson,
-          updated_at: new Date().toISOString(),
-        }),
+        body: JSON.stringify(patchBody),
       })
     : await fetch(`${POSTGREST_URL}/theme_settings`, {
         method: "POST",
@@ -69,6 +81,7 @@ export async function saveContentAction(
           primary_color: "#00535b",
           secondary_color: "#8e4e14",
           content_json: contentJson,
+          ...(logoUrl ? { logo_url: logoUrl } : {}),
           published_at: new Date().toISOString(),
         }),
       });

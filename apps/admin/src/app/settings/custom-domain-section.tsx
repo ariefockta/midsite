@@ -47,7 +47,7 @@ export function CustomDomainSection({
               <p className="mt-1 text-label-sm text-on-surface-variant">
                 {en ? "CNAME to" : "CNAME ke"} <strong>platform.midsite.id</strong>
               </p>
-              <p className="mt-1 break-all font-mono text-[11px] text-on-surface-variant">
+              <p className="mt-1 break-all font-mono text-label-sm text-on-surface-variant">
                 {en ? "TXT verification" : "Verifikasi TXT"}: midsite-verification={domain.verification_token}
               </p>
             </div>

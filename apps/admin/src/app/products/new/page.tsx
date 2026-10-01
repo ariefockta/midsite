@@ -31,8 +31,8 @@ export default async function NewProductPage() {
 
   if (!quota.canAddProduct) {
     return (
-      <div className="max-w-2xl">
-        <div className="text-center py-8">
+      <div className="max-w-lg mx-auto">
+        <div className="text-center py-16">
           <span className="material-symbols-outlined text-[48px] text-secondary">inventory_2</span>
           <h1 className="mt-4 text-headline-md text-on-surface">{en ? "Product Limit Reached" : "Batas Produk Tercapai"}</h1>
           <p className="mt-4 text-body-lg text-on-surface">

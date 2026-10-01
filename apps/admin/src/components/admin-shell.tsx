@@ -30,6 +30,7 @@ export function AdminShell({
   const isStandalonePage =
     pathname.startsWith("/login") ||
     pathname.startsWith("/onboarding") ||
+    pathname.startsWith("/billing/success") ||
     pathname.startsWith("/verify");
 
   if (!userPresent || isStandalonePage) {

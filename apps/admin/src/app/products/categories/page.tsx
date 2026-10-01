@@ -1,5 +1,8 @@
 import { adminListCategories, adminListProducts, adminListTenants } from "@/lib/insforge";
 import { createCategoryAction, deleteCategoryAction } from "./actions";
+import { getTenantQuota } from "@/lib/quota";
+import { canAddCategory } from "@midsite/shared/plans";
+import Link from "next/link";
 
 interface Props {
   searchParams: Promise<{ tenant?: string }>;
@@ -25,6 +28,9 @@ export default async function ProductCategoriesPage({ searchParams }: Props) {
     adminListCategories(activeTenant.id),
     adminListProducts(activeTenant.id),
   ]);
+
+  const quota = await getTenantQuota(activeTenant.id);
+  const canAdd = canAddCategory(quota.planId, categories.length);
 
   const productCountByCategory = new Map<string, number>();
   for (const product of products) {
@@ -112,26 +118,49 @@ export default async function ProductCategoriesPage({ searchParams }: Props) {
               Kategori bisa dipilih saat membuat atau mengubah produk.
             </p>
           </div>
-          <div className="space-y-2">
-            <label htmlFor="name" className="text-label-md font-medium text-on-surface">
-              Nama kategori
-            </label>
-            <input
-              id="name"
-              name="name"
-              required
-              maxLength={120}
-              placeholder="mis. Pakaian"
-              className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full bg-primary text-on-primary text-body-md font-semibold py-3 rounded-full hover:bg-primary/90 transition-all shadow-card flex items-center justify-center gap-2"
-          >
-            <span className="material-symbols-outlined text-[18px]">add</span>
-            Simpan Kategori
-          </button>
+          {canAdd ? (
+            <>
+              <div className="space-y-2">
+                <label htmlFor="name" className="text-label-md font-medium text-on-surface">
+                  Nama kategori
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  required
+                  maxLength={120}
+                  placeholder="mis. Pakaian"
+                  className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full bg-primary text-on-primary text-body-md font-semibold py-3 rounded-full hover:bg-primary/90 transition-all shadow-card flex items-center justify-center gap-2"
+              >
+                <span className="material-symbols-outlined text-[18px]">add</span>
+                Simpan Kategori
+              </button>
+              {quota.plan.maxCategories !== -1 && (
+                <p className="text-label-sm text-on-surface-variant text-center">
+                  {categories.length}/{quota.plan.maxCategories} kategori terpakai
+                </p>
+              )}
+            </>
+          ) : (
+            <div className="p-4 rounded-xl bg-secondary-container/10 border border-secondary/20 text-center space-y-3">
+              <span className="material-symbols-outlined text-[32px] text-secondary">lock</span>
+              <p className="text-body-md text-on-surface-variant">
+                Limit {quota.plan.maxCategories} kategori tercapai.
+              </p>
+              <Link
+                href="/billing"
+                className="inline-flex items-center gap-2 bg-primary text-on-primary text-body-md font-semibold py-2.5 px-5 rounded-full hover:bg-primary/90 transition-all"
+              >
+                <span className="material-symbols-outlined text-[18px]">upgrade</span>
+                Upgrade ke Pro
+              </Link>
+            </div>
+          )}
         </form>
       </div>
     </div>

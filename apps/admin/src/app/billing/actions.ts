@@ -65,8 +65,10 @@ export async function upgradePlanAction(formData: FormData): Promise<UpgradeResu
   }
 
   const user = await getSessionUser();
-  const adminOrigin = process.env.ADMIN_PUBLIC_ORIGIN
-    ?? (process.env.ADMIN_DOMAIN ? `https://${process.env.ADMIN_DOMAIN}` : "http://localhost:3001");
+  const adminOrigin = process.env.NODE_ENV === "production"
+    ? (process.env.ADMIN_PUBLIC_ORIGIN?.trim()
+        || (process.env.ADMIN_DOMAIN ? `https://${process.env.ADMIN_DOMAIN}` : "http://localhost:3001"))
+    : (process.env.ADMIN_PUBLIC_ORIGIN?.trim() || "http://localhost:3001");
   try {
     const checkout = await createBillingCheckout({
       tenantId,

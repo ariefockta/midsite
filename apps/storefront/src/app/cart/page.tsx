@@ -3,11 +3,12 @@ import { getTenantFromHeaders } from "@/lib/tenant";
 import { fetchTenantBySubdomain } from "@/lib/insforge";
 import { readCart } from "@/lib/cart-store";
 import { formatRupiah } from "@/lib/utils";
-import { cartSubtotal } from "@midsite/domain";
+import { cartSubtotalIdr, resolveCartItems } from "@/lib/cart-pricing";
 import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontFooter } from "@/components/storefront-footer";
 import { removeFromCartAction, updateCartQtyAction } from "@/app/actions/cart";
 import { getThemeForTenant } from "@/lib/theme";
+import { getTenantPlanId } from "@/lib/tenant-plan";
 
 export default async function CartPage() {
   const { subdomain, tenantId } = await getTenantFromHeaders();
@@ -21,17 +22,17 @@ export default async function CartPage() {
   const tenant = await fetchTenantBySubdomain(subdomain);
   if (!tenant) return null;
   const theme = await getThemeForTenant(tenant.id);
+  const planId = await getTenantPlanId(tenant.id);
 
   const cart = await readCart(tenant.id);
-  const subtotal = cartSubtotal(
-    cart.items.map((i) => ({ sku: i.sku, quantity: i.quantity, unitPriceIdr: i.unitPriceIdr })),
-  );
+  const resolvedItems = await resolveCartItems(tenant.id, cart);
+  const subtotal = cartSubtotalIdr(resolvedItems);
   const shippingEstimate = 15000;
   const total = subtotal + shippingEstimate;
 
   return (
     <>
-      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
+      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} logoUrl={theme.logoUrl} />
       <main className="flex-grow bg-surface">
         <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
           {/* Breadcrumbs */}
@@ -50,7 +51,7 @@ export default async function CartPage() {
             )}
           </h1>
 
-          {cart.items.length === 0 ? (
+          {resolvedItems.length === 0 ? (
             <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-12 text-center">
               <span className="material-symbols-outlined text-[64px] text-outline-variant/50 mb-4">
                 shopping_cart
@@ -70,16 +71,25 @@ export default async function CartPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Cart Items */}
               <div className="lg:col-span-2 flex flex-col gap-4">
-                {cart.items.map((item) => (
+                {resolvedItems.map((item) => (
                   <div
                     key={item.variantId}
                     className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-4 md:p-6 flex gap-4 md:gap-6 shadow-card"
                   >
-                    {/* Image placeholder */}
-                    <div className="w-24 h-24 md:w-32 md:h-32 rounded-xl bg-surface-container-high flex-shrink-0 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-[32px] text-outline-variant/50">
-                        image
-                      </span>
+                    <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl border border-outline-variant/20 bg-surface-container-high md:h-32 md:w-32">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.productTitle}
+                          className="h-full w-full object-contain bg-white"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center">
+                          <span className="material-symbols-outlined text-[32px] text-outline-variant/50">
+                            image
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     {/* Info */}
@@ -182,7 +192,7 @@ export default async function CartPage() {
           )}
         </div>
       </main>
-      <StorefrontFooter tenantName={tenant.name} content={theme.content} />
+      <StorefrontFooter tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} />
     </>
   );
 }

@@ -10,9 +10,11 @@ interface Result {
 interface Props {
   action: (formData: FormData) => Promise<Result>;
   defaultMode?: "login" | "signup";
+  defaultPlan?: string;
+  defaultTemplate?: string;
 }
 
-export default function LoginForm({ action, defaultMode = "login" }: Props) {
+export default function LoginForm({ action, defaultMode = "login", defaultPlan = "starter", defaultTemplate = "lentera" }: Props) {
   const [mode, setMode] = useState<"login" | "signup">(defaultMode);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -23,6 +25,8 @@ export default function LoginForm({ action, defaultMode = "login" }: Props) {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
         formData.set("mode", mode);
+        formData.set("plan", defaultPlan);
+        formData.set("template", defaultTemplate);
         setError(null);
         startTransition(async () => {
           const res = await action(formData);
@@ -31,6 +35,8 @@ export default function LoginForm({ action, defaultMode = "login" }: Props) {
       }}
       className="space-y-5"
     >
+      <input type="hidden" name="plan" value={defaultPlan} />
+      <input type="hidden" name="template" value={defaultTemplate} />
       {/* Mode toggle */}
       <div className="flex gap-2 p-1 bg-surface-container rounded-xl">
         <button
@@ -102,13 +108,6 @@ export default function LoginForm({ action, defaultMode = "login" }: Props) {
       >
         {isPending ? "Memproses..." : mode === "signup" ? "Daftar" : "Masuk"}
       </button>
-
-      <p className="text-label-sm font-label text-on-surface-variant text-center">
-        Insforge dashboard:{" "}
-        <a href="http://localhost:7130/dashboard" target="_blank" rel="noreferrer" className="text-primary hover:underline">
-          localhost:7130/dashboard
-        </a>
-      </p>
     </form>
   );
 }

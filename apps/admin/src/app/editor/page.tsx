@@ -42,6 +42,7 @@ export default async function EditorPage() {
   const theme = await getThemeSettings(tenant.id);
   const quota = await getTenantQuota(tenant.id);
   const canMultiTemplate = hasFeature(quota.planId, "multiTemplate");
+  const canWhiteLabel = hasFeature(quota.planId, "whiteLabel");
 
   const contentJson = theme?.content_json ?? {};
   const initialContent = {
@@ -56,7 +57,8 @@ export default async function EditorPage() {
       logoText: contentJson.navbar?.logoText ?? "",
       showShop: contentJson.navbar?.showShop ?? true,
       showFaq: contentJson.navbar?.showFaq ?? true,
-      showTrack: contentJson.navbar?.showTrack ?? true,
+      // ponytail: Starter has no checkout/tracking — force off regardless of DB
+      showTrack: quota.planId === "starter" ? false : (contentJson.navbar?.showTrack ?? true),
     },
     featured: {
       enabled: contentJson.featured?.enabled ?? true,
@@ -82,6 +84,8 @@ export default async function EditorPage() {
       currentSecondaryColor={theme?.secondary_color ?? "#8e4e14"}
       initialContent={initialContent}
       canMultiTemplate={canMultiTemplate}
+      canWhiteLabel={canWhiteLabel}
+      planId={quota.planId}
       saveThemeAction={saveThemeAction}
       saveContentAction={saveContentAction}
     />

@@ -8,6 +8,7 @@ export interface PlanConfig {
   priceIdr: number;
   maxProducts: number; // -1 = unlimited
   maxStaff: number; // -1 = unlimited
+  maxCategories: number; // -1 = unlimited
   maxDomains: number;
   features: {
     customDomain: boolean;
@@ -32,8 +33,9 @@ export const PLANS = {
     name: "Starter",
     tagline: "Untuk mulai berjualan online",
     priceIdr: 0,
-    maxProducts: 3,
+    maxProducts: 5,
     maxStaff: 1,
+    maxCategories: 5,
     maxDomains: 0,
     features: {
       customDomain: false,
@@ -58,6 +60,7 @@ export const PLANS = {
     priceIdr: 99000,
     maxProducts: 100,
     maxStaff: 5,
+    maxCategories: -1,
     maxDomains: 1,
     features: {
       customDomain: true,
@@ -82,6 +85,7 @@ export const PLANS = {
     priceIdr: 299000,
     maxProducts: -1,
     maxStaff: -1,
+    maxCategories: -1,
     maxDomains: 5,
     features: {
       customDomain: true,
@@ -120,12 +124,12 @@ export function getPlanById(planId: string): PlanConfig {
 export function getPlanFeatureLabels(planId: string): string[] {
   const plan = getPlanById(planId);
   if (plan.id === "starter") {
-    return ["3 produk", "Unlimited varian", "1 admin", "Subdomain gratis", "Checkout & pembayaran", "1 template"];
+    return ["5 produk", "5 kategori", "1 admin", "Subdomain gratis", "Pesan via WhatsApp", "FAQ page", "Kelola pesanan manual", "1 template"];
   }
   if (plan.id === "pro") {
-    return ["100 produk", "Unlimited varian", "5 staff", "1 custom domain", "Voucher & diskon", "Analitik penjualan", "Multi template", "Export CSV", "Chat support"];
+    return ["100 produk", "Unlimited kategori", "5 staff", "1 custom domain", "Checkout & pembayaran online", "Lacak pesanan", "Voucher & diskon", "Analitik", "Multi template", "Export CSV"];
   }
-  return ["Unlimited produk", "Unlimited staff", "5 custom domain", "Semua fitur Pro", "Analitik lanjutan", "API access", "White-label", "Priority + WhatsApp"];
+  return ["Unlimited produk", "Unlimited staff", "5 custom domain", "Semua fitur Pro", "Analitik lanjutan", "API access", "White-label", "Priority support"];
 }
 
 /** Check if adding one more product would exceed quota */
@@ -133,6 +137,13 @@ export function canAddProduct(planId: string, currentCount: number): boolean {
   const plan = getPlanById(planId);
   if (plan.maxProducts === -1) return true;
   return currentCount < plan.maxProducts;
+}
+
+/** Check if adding one more category would exceed quota */
+export function canAddCategory(planId: string, currentCount: number): boolean {
+  const plan = getPlanById(planId);
+  if (plan.maxCategories === -1) return true;
+  return currentCount < plan.maxCategories;
 }
 
 /** Check if adding one more staff would exceed quota */

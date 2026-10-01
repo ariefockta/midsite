@@ -9,25 +9,40 @@
 
 const MAX_LEN = 255;
 
-const ACCENTED_MAP: Record<string, string> = {
-  // Sederhana: huruf beraksen umum dipetakan ke ASCII. Bisa diperluas saat
-  // dibutuhkan (mis. transliterasi penuh memakai unorm).
-  à: "a", á: "a", â: "a", ã: "a", ä: "a", å: "a",
-  è: "e", é: "e", ê: "e", ë: "e",
-  ì: "i", í: "i", î: "i", ï: "i",
-  ò: "o", ó: "o", ô: "o", õ: "o", ö: "o",
-  ù: "u", ú: "u", û: "u", ü: "u",
-  ý: "y", ÿ: "y",
-  ñ: "n",
-  ç: "c",
+// Huruf yang TIDAK punya dekomposisi kanonik NFKD, jadi harus dipetakan
+// eksplisit ke basis ASCII-nya. NFKD tidak akan memecah karakter ini, dan
+// beberapa di antaranya berekspansi ke banyak huruf (ß -> ss, æ -> ae).
+// Kunci selalu huruf kecil karena dilihat setelah toLowerCase().
+const NON_DECOMPOSING_MAP: Record<string, string> = {
   ß: "ss",
+  æ: "ae",
+  œ: "oe",
+  ø: "o",
+  ł: "l",
+  đ: "d",
+  ð: "d",
+  þ: "th",
+  ħ: "h",
+  ŧ: "t",
+  ı: "i",
 };
 
 function transliterate(s: string): string {
   let out = "";
   for (const ch of s) {
     const lower = ch.toLowerCase();
-    out += ACCENTED_MAP[lower] ?? lower;
+    const mapped = NON_DECOMPOSING_MAP[lower];
+    if (mapped !== undefined) {
+      // Petakan huruf non-dekomposisi lebih dulu; sebagian berekspansi
+      // menjadi beberapa huruf ASCII.
+      out += mapped;
+      continue;
+    }
+    // NFKD memecah huruf beraksen menjadi basis + tanda gabung (combining
+    // mark) U+0300–U+036F, yang lalu dibuang. Ini menangani seluruh rentang
+    // Latin-1 Supplement dan Latin Extended-A/B (à é š ž č ć ā ą ę ń ś ż …)
+    // dalam satu langkah, tanpa peta yang dipelihara tangan.
+    out += lower.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   }
   return out;
 }

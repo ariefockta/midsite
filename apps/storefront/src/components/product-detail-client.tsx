@@ -28,6 +28,8 @@ interface Props {
   productImages: string[];
   sizeGuideEnabled: boolean;
   sizeGuideJson: SizeGuideColumn[];
+  planId: string;
+  whatsappNumber: string;
 }
 
 export function ProductDetailClient({
@@ -39,6 +41,8 @@ export function ProductDetailClient({
   productImages,
   sizeGuideEnabled,
   sizeGuideJson,
+  planId,
+  whatsappNumber,
 }: Props) {
   const galleryImages = Array.from(
     new Set([
@@ -51,10 +55,10 @@ export function ProductDetailClient({
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
       {/* Image Gallery */}
-      <div className="lg:col-span-7 flex flex-col gap-4">
-        <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-surface-container-lowest border border-outline-variant shadow-card relative group">
+      <div className="order-1 flex flex-col gap-4 lg:col-span-6">
+        <div className="relative mx-auto aspect-[4/3] w-full max-w-[620px] overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-card group">
           <div className="w-full h-full flex items-center justify-center">
             {currentImage ? (
               <ImageZoom src={currentImage} alt={productTitle}>
@@ -82,7 +86,7 @@ export function ProductDetailClient({
         </div>
         {/* Thumbnails */}
         {galleryImages.length > 1 && (
-          <div className="flex max-w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain pb-1">
+          <div className="mx-auto flex w-full max-w-[620px] min-w-0 gap-2 overflow-x-auto overscroll-x-contain pb-1">
             {galleryImages.map((img, idx) => (
               <button
                 key={idx}
@@ -96,51 +100,10 @@ export function ProductDetailClient({
             ))}
           </div>
         )}
-        {sizeGuideEnabled && sizeGuideJson.length > 0 && (
-          <details className="rounded-2xl border border-outline-variant/30 bg-surface-container-lowest shadow-card">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4">
-              <span className="flex items-center gap-2 text-body-md font-semibold text-on-surface">
-                <span className="material-symbols-outlined text-primary text-[20px]">straighten</span>
-                Panduan Ukuran
-              </span>
-              <span className="material-symbols-outlined text-on-surface-variant">expand_more</span>
-            </summary>
-            <div className="border-t border-outline-variant/20 p-4">
-              <div className="overflow-x-auto rounded-xl border border-outline-variant/30">
-                <table className="w-full text-body-sm">
-                  <thead>
-                    <tr className="bg-surface-container-low">
-                      <th className="px-3 py-2 text-left text-label-sm text-on-surface-variant font-medium">Ukuran</th>
-                      {sizeGuideJson.map((col) => (
-                        <th key={col.label} className="px-3 py-2 text-left text-label-sm text-on-surface-variant font-medium capitalize">
-                          {col.label} (cm)
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sizeGuideJson[0]?.measurements.map((_, rowIdx) => (
-                      <tr key={rowIdx} className="border-t border-outline-variant/20">
-                        <td className="px-3 py-2 font-medium text-on-surface">
-                          {sizeGuideJson[0]?.measurements[rowIdx]?.size}
-                        </td>
-                        {sizeGuideJson.map((col) => (
-                          <td key={col.label} className="px-3 py-2 text-on-surface-variant">
-                            {col.measurements[rowIdx]?.value}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </details>
-        )}
       </div>
 
       {/* Product Info */}
-      <div className="lg:col-span-5 flex flex-col pt-2 lg:pt-0">
+      <div className="order-2 flex flex-col pt-2 lg:col-span-6 lg:pt-0">
         <h1 className="text-display-lg-mobile lg:text-headline-md text-on-surface mb-3">
           {productTitle}
         </h1>
@@ -158,12 +121,6 @@ export function ProductDetailClient({
           </div>
         )}
 
-        <p className="text-body-lg text-on-surface-variant mb-8 leading-relaxed">
-          {productDescription || "Deskripsi produk belum tersedia."}
-        </p>
-
-        <div className="h-px w-full bg-outline-variant/50 mb-8" />
-
         {/* Add to Cart */}
         <AddToCartForm
           tenantId={tenantId}
@@ -172,36 +129,59 @@ export function ProductDetailClient({
           variants={variants}
           imageUrl={currentImage}
           onVariantImageChange={(url) => { if (url) setCurrentImage(url); }}
+          planId={planId}
+          whatsappNumber={whatsappNumber}
         />
-
-        {/* Trust badges */}
-        <div className="mt-8 grid grid-cols-3 gap-4">
-          <div className="flex flex-col items-center gap-2 text-center">
-            <span className="material-symbols-outlined text-primary text-[24px]">
-              local_shipping
-            </span>
-            <span className="font-label text-label-sm text-on-surface-variant">
-              Free Shipping
-            </span>
-          </div>
-          <div className="flex flex-col items-center gap-2 text-center">
-            <span className="material-symbols-outlined text-primary text-[24px]">
-              verified_user
-            </span>
-            <span className="font-label text-label-sm text-on-surface-variant">
-              Garansi Resmi
-            </span>
-          </div>
-          <div className="flex flex-col items-center gap-2 text-center">
-            <span className="material-symbols-outlined text-primary text-[24px]">
-              autorenew
-            </span>
-            <span className="font-label text-label-sm text-on-surface-variant">
-              30 Hari Retur
-            </span>
-          </div>
-        </div>
       </div>
+
+      <div className="order-3 w-full rounded-2xl border border-outline-variant/20 bg-surface-container-lowest p-5 lg:col-span-6 lg:max-w-[620px]">
+        <h2 className="mb-2 text-title-sm font-semibold text-on-surface">Deskripsi produk</h2>
+        <p className="whitespace-pre-line break-words text-body-md leading-relaxed text-on-surface-variant [overflow-wrap:anywhere]">
+          {productDescription || "Deskripsi produk belum tersedia."}
+        </p>
+      </div>
+
+      {sizeGuideEnabled && sizeGuideJson.length > 0 && (
+        <details className="order-4 w-full rounded-2xl border border-outline-variant/30 bg-surface-container-lowest shadow-card lg:col-span-6 lg:max-w-[620px]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4">
+            <span className="flex items-center gap-2 text-body-md font-semibold text-on-surface">
+              <span className="material-symbols-outlined text-primary text-[20px]">straighten</span>
+              Panduan Ukuran
+            </span>
+            <span className="material-symbols-outlined text-on-surface-variant">expand_more</span>
+          </summary>
+          <div className="border-t border-outline-variant/20 p-4">
+            <div className="overflow-x-auto rounded-xl border border-outline-variant/30">
+              <table className="w-full text-body-sm">
+                <thead>
+                  <tr className="bg-surface-container-low">
+                    <th className="px-3 py-2 text-left text-label-sm text-on-surface-variant font-medium">Ukuran</th>
+                    {sizeGuideJson.map((col) => (
+                      <th key={col.label} className="px-3 py-2 text-left text-label-sm text-on-surface-variant font-medium capitalize">
+                        {col.label} (cm)
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sizeGuideJson[0]?.measurements.map((_, rowIdx) => (
+                    <tr key={rowIdx} className="border-t border-outline-variant/20">
+                      <td className="px-3 py-2 font-medium text-on-surface">
+                        {sizeGuideJson[0]?.measurements[rowIdx]?.size}
+                      </td>
+                      {sizeGuideJson.map((col) => (
+                        <td key={col.label} className="px-3 py-2 text-on-surface-variant">
+                          {col.measurements[rowIdx]?.value}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      )}
     </div>
   );
 }

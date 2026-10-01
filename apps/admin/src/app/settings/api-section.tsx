@@ -65,7 +65,7 @@ export async function ApiSection({ planId, tenantId }: ApiSectionProps) {
             </code>
           </div>
           <p className="text-label-sm text-on-surface-variant mt-2">
-            Gunakan header: <code className="bg-surface-container-high px-1.5 py-0.5 rounded text-[11px]">Authorization: Bearer YOUR_API_KEY</code>
+            Gunakan header: <code className="bg-surface-container-high px-1.5 py-0.5 rounded text-label-sm font-mono">Authorization: Bearer YOUR_API_KEY</code>
           </p>
         </div>
 

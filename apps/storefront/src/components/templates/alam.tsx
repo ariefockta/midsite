@@ -1,6 +1,3 @@
-// Template Alam: Natural & organic â€” cocok untuk beauty, skincare, organic products
-// Style: soft earthy tones, rounded shapes, organic feel
-
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import type { PublicProduct } from "@/lib/insforge";
@@ -10,65 +7,69 @@ interface Props {
   tenantName: string;
   products: PublicProduct[];
   content?: ContentSettings;
+  planId?: string;
 }
 
-export function TemplateAlam({ tenantName, products, content }: Props) {
-  const headline = content?.hero?.headline || "Kecantikan Alami";
-  const subtitle = content?.hero?.subtitle || "Produk perawatan dengan bahan organik pilihan, ramah lingkungan dan lembut untuk kulit.";
+export function TemplateAlam({ tenantName, products, content, planId }: Props) {
+  const headline = content?.hero?.headline || "Natural, lembut, dan terpercaya";
+  const subtitle = content?.hero?.subtitle || "Template organik dengan ruang napas luas, warna lembut, dan bentuk rounded untuk brand natural.";
   const buttonText = content?.hero?.buttonText || "Jelajahi";
   const buttonLink = content?.hero?.buttonLink || "/shop";
   const heroImageUrl = content?.hero?.imageUrl || "";
-  const featured = content?.featured ?? { enabled: true, title: "", subtitle: "", limit: 3 };
-  const featuredProducts = products.slice(0, featured.limit);
+  const featured = content?.featured ?? { enabled: true, title: "", subtitle: "", limit: 4 };
+  const featuredProducts = products.slice(0, featured.limit || 4);
 
   return (
-    <>
-      {/* Hero â€” soft, centered, organic shapes */}
-      <section className="w-full max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-10 md:py-14 text-center">
-        <div className="relative w-full overflow-hidden rounded-3xl bg-[#fefcf7] flex flex-col items-center justify-center px-8 py-14">
-          <div className="relative z-10 flex flex-col items-center gap-5 px-8 max-w-lg">
-            <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden border-2 border-dashed border-primary/30">
-              {heroImageUrl ? (
-                <img src={heroImageUrl} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <span className="material-symbols-outlined text-[32px] text-primary">eco</span>
-              )}
+    <div className="bg-[#f5fbf4]">
+      <section className="px-margin-mobile py-10 md:px-margin-desktop md:py-16">
+        <div className="relative mx-auto max-w-container overflow-hidden rounded-[40px] bg-[#e7f3e2] px-6 py-12 text-center sm:px-10 md:py-16">
+          <LeafShape className="-left-16 -top-16 bg-[#8fbf68]/25" />
+          <LeafShape className="-bottom-20 right-0 bg-[#2f7d32]/12" />
+          <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center gap-6">
+            <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-8 border-white bg-white shadow-card md:h-40 md:w-40">
+              {heroImageUrl ? <img src={heroImageUrl} alt="" className="h-full w-full object-cover" /> : <span className="material-symbols-outlined text-[48px] text-[#2f7d32]">eco</span>}
             </div>
-            <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface">
-              {headline}
-            </h1>
-            <p className="text-body-lg text-on-surface-variant max-w-md">
-              {subtitle}
-            </p>
-            <Link href={buttonLink as never} className="bg-primary hover:bg-primary-container text-on-primary text-body-md font-semibold py-4 px-10 rounded-full transition-all shadow-btn-primary flex items-center gap-2">
-              {buttonText} <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+            <p className="text-label-sm font-semibold uppercase tracking-[0.28em] text-[#2f7d32]">{tenantName}</p>
+            <h1 className="text-display-lg-mobile text-[#173d19] md:text-display-lg">{headline}</h1>
+            <p className="max-w-xl text-body-lg leading-relaxed text-[#456447]">{subtitle}</p>
+            <Link href={buttonLink as never} className="inline-flex items-center gap-2 rounded-full bg-[#2f7d32] px-8 py-4 text-body-md font-semibold text-white shadow-card transition-all hover:bg-[#266729]">
+              {buttonText}
+              <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Products â€” 2 column, spacious, rounded */}
       {featured.enabled && (
-      <section className="w-full bg-[#fefcf7] py-10 md:py-14">
-        <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop flex flex-col gap-10">
-          <div className="text-center">
-            <h2 className="text-headline-md text-on-surface">{featured.title || "Produk Pilihan"}</h2>
-            <p className="text-body-md text-on-surface-variant mt-2">{featured.subtitle || "Dipilih dengan hati, dibuat dengan cinta."}</p>
+        <section className="bg-[#fffef8] py-12 md:py-18">
+          <div className="mx-auto max-w-container px-margin-mobile md:px-margin-desktop">
+            <div className="mx-auto mb-9 max-w-2xl text-center">
+              <h2 className="mt-2 text-headline-sm text-[#173d19] md:text-headline-md">{featured.title || "Produk Pilihan"}</h2>
+              <p className="mt-2 text-body-md text-[#456447]">{featured.subtitle || "Tampilan lembut untuk produk natural, beauty, makanan sehat, dan lifestyle."}</p>
+            </div>
+            {featuredProducts.length === 0 ? (
+              <div className="rounded-[32px] border border-dashed border-[#2f7d32]/20 bg-[#f5fbf4] p-10 text-center text-[#456447]">Belum ada produk yang diterbitkan.</div>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {featuredProducts.map((product) => (
+                  <div key={product.id} className="[&>div]:rounded-[28px] [&>div]:border-[#2f7d32]/10 [&>div]:shadow-sm">
+                    <ProductCard slug={product.slug} title={product.title} category={product.category?.name} imageUrl={product.imageUrl} productId={product.id} priceIdr={product.variants[0]?.price_idr ?? 0} ratingAverage={product.ratingAverage} ratingCount={product.ratingCount} soldCount={product.soldCount} planId={planId} />
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="mt-9 text-center">
+              <Link href="/shop" className="inline-flex items-center gap-1 text-body-md font-semibold text-[#2f7d32] hover:underline">
+                Lihat semua produk <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </Link>
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
-            {featuredProducts.map((p) => (
-              <ProductCard key={p.id} slug={p.slug} title={p.title} category={p.category?.name} imageUrl={p.imageUrl} productId={p.id} priceIdr={p.variants[0]?.price_idr ?? 0} ratingAverage={p.ratingAverage} ratingCount={p.ratingCount} soldCount={p.soldCount} />
-            ))}
-          </div>
-          <div className="text-center">
-            <Link href="/shop" className="text-body-md text-primary font-semibold inline-flex items-center gap-1 hover:underline">
-              Lihat Semua Produk <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
       )}
-    </>
+    </div>
   );
 }
 
+function LeafShape({ className }: { className: string }) {
+  return <div className={`absolute h-64 w-64 rounded-[68%_32%_66%_34%/42%_58%_42%_58%] ${className}`} />;
+}

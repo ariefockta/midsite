@@ -1,8 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src"
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@midsite/shared": ["../shared/src/index.ts"],
+      "@midsite/shared/*": ["../shared/src/*"]
+    }
   },
   "include": ["src/**/*"]
 }

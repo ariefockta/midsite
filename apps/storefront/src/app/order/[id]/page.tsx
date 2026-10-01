@@ -9,6 +9,7 @@ import { requestReturnAction } from "./actions";
 import { hasOrderAccess } from "@/lib/order-access";
 import { serviceHeaders } from "@/lib/postgrest-service";
 import { getManualPaymentSettings } from "@/lib/manual-payment";
+import { getTenantFromHeaders } from "@/lib/tenant";
 
 const MIDTRANS_CLIENT_KEY = process.env.MIDTRANS_CLIENT_KEY ?? "";
 const MIDTRANS_IS_SANDBOX = process.env.MIDTRANS_IS_PRODUCTION !== "true";
@@ -29,15 +30,24 @@ export default async function OrderDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  // Sync payment status from Midtrans if still pending
-  await syncPaymentStatus(id);
-  const order = await fetchOrderById(id);
+  // Resolve current tenant from request header (set by middleware from subdomain).
+  // An order page with no resolved tenant must not render.
+  const { tenantId } = await getTenantFromHeaders();
+  if (!tenantId) notFound();
+  // Fetch the order scoped to the current tenant BEFORE any side-effect.
+  const order = await fetchOrderById(id, tenantId);
   if (!order) notFound();
-  const items = await fetchOrderItems(id);
+  // Authorize the viewer BEFORE triggering the Midtrans status sync side-effect.
   const session = await getCustomerSession();
   const ownsOrder = Boolean(session && session.tenantId === order.tenant_id && session.email.toLowerCase() === order.customer_email.toLowerCase());
   const authorized = ownsOrder || await hasOrderAccess(id);
   if (!authorized) notFound();
+  // Now that the viewer is authorized, sync payment status from Midtrans if still
+  // pending. syncPaymentStatus returns the current/updated status; reflect it on
+  // the already-fetched order so "pending -> paid" updates immediately in the UI.
+  const syncedStatus = await syncPaymentStatus(id);
+  if (syncedStatus) order.status = syncedStatus;
+  const items = await fetchOrderItems(id);
   const returnResponse = ownsOrder
     ? await fetch(`${process.env.POSTGREST_URL ?? "http://localhost:5430"}/return_request?order_id=eq.${encodeURIComponent(id)}&customer_id=eq.${session!.id}&select=*&limit=1`, { headers: serviceHeaders(), cache: "no-store" })
     : null;
@@ -80,13 +90,33 @@ export default async function OrderDetailPage({
           {order.status === "pending_payment" && isManualPayment && manualPayment && (
             <div className="mt-4 rounded-2xl border border-secondary/20 bg-secondary-container/10 p-4 text-body-md text-on-surface">
               <p className="font-semibold">Instruksi pembayaran manual</p>
-              {(manualPayment.bankName || manualPayment.accountNumber || manualPayment.accountHolder) && (
-                <p className="mt-2">
-                  {manualPayment.bankName} {manualPayment.accountNumber}
-                  {manualPayment.accountHolder ? ` a.n. ${manualPayment.accountHolder}` : ""}
-                </p>
+              {manualPayment.paymentMethods.length > 0 ? (
+                <div className="mt-3 space-y-3">
+                  {manualPayment.paymentMethods.map((method) => (
+                    <div key={method.id} className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-3">
+                      <p className="font-semibold">{method.label || (method.type === "qris" ? "QRIS" : "Transfer Bank")}</p>
+                      {method.type === "qris" ? (
+                        <p className="mt-1 text-on-surface-variant">{method.qrisLabel}</p>
+                      ) : (
+                        <>
+                          <p className="mt-1 text-on-surface-variant">{method.bankName} {method.accountNumber}</p>
+                          {method.accountHolder && <p className="text-on-surface-variant">a.n. {method.accountHolder}</p>}
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  {(manualPayment.bankName || manualPayment.accountNumber || manualPayment.accountHolder) && (
+                    <p className="mt-2">
+                      {manualPayment.bankName} {manualPayment.accountNumber}
+                      {manualPayment.accountHolder ? ` a.n. ${manualPayment.accountHolder}` : ""}
+                    </p>
+                  )}
+                  {manualPayment.qrisLabel && <p className="mt-1">QRIS: {manualPayment.qrisLabel}</p>}
+                </>
               )}
-              {manualPayment.qrisLabel && <p className="mt-1">QRIS: {manualPayment.qrisLabel}</p>}
               <p className="mt-2 whitespace-pre-line text-on-surface-variant">{manualPayment.instructions}</p>
               <p className="mt-3 text-label-sm text-on-surface-variant">
                 Setelah pembayaran diterima, admin toko akan menandai pesanan sebagai dibayar.

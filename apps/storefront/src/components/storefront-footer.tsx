@@ -5,9 +5,12 @@ interface Props {
   tenantName: string;
   hideBranding?: boolean;
   content?: ContentSettings;
+  templateId?: string;
+  planId?: string;
 }
 
-export function StorefrontFooter({ tenantName, hideBranding = false, content }: Props) {
+export function StorefrontFooter({ tenantName, hideBranding = false, content, templateId = "lentera", planId }: Props) {
+  const style = getFooterStyle(templateId);
   const description = content?.footer?.description || (
     hideBranding
       ? "Toko online premium dengan sentuhan Nusantara."
@@ -18,85 +21,109 @@ export function StorefrontFooter({ tenantName, hideBranding = false, content }: 
   const showBranding = content?.footer?.showBranding !== false && !hideBranding;
   const showShop = content?.navbar?.showShop !== false;
   const showFaq = content?.navbar?.showFaq !== false;
-  const showTrack = content?.navbar?.showTrack !== false;
+  // ponytail: Starter has no tracking
+  const showTrack = planId === "starter" ? false : content?.navbar?.showTrack !== false;
 
   return (
-    <footer className="bg-surface-container-high border-t border-outline-variant/30 pt-12 pb-28 md:pt-20 md:pb-12 mt-auto">
-      <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop flex flex-col gap-12 md:gap-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
+    <footer className={`mt-auto border-t pb-28 pt-12 md:pb-12 md:pt-20 ${style.shell}`}>
+      <div className="mx-auto flex max-w-container flex-col gap-12 px-margin-mobile md:gap-16 md:px-margin-desktop">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
           <div className="flex flex-col gap-4 md:col-span-1">
-            <Link href="/" className="text-title-lg text-primary font-bold">
+            <Link href="/" className={`text-title-lg font-bold ${style.brand}`}>
               {tenantName}
             </Link>
-            <p className="text-body-md text-on-surface-variant">
-              {description}
-            </p>
+            <p className={`text-body-md ${style.muted}`}>{description}</p>
           </div>
 
           <div className="flex flex-col gap-3">
-            <h4 className="text-label-sm font-label uppercase tracking-wider text-on-surface-variant">
-              Menu
-            </h4>
-            <Link href="/" className="text-body-md text-on-surface hover:text-primary transition-colors">
-              Home
-            </Link>
-            {showShop && (
-              <Link href="/shop" className="text-body-md text-on-surface hover:text-primary transition-colors">
-                Shop
-              </Link>
-            )}
-            {showFaq && (
-              <Link href="/faq" className="text-body-md text-on-surface hover:text-primary transition-colors">
-                FAQ
-              </Link>
-            )}
-            {showTrack && (
-              <Link href="/track" className="text-body-md text-on-surface hover:text-primary transition-colors">
-                Lacak Pesanan
-              </Link>
-            )}
+            <h4 className={`text-label-sm font-label uppercase tracking-wider ${style.muted}`}>Menu</h4>
+            <FooterLink href="/" label="Home" className={style.link} />
+            {showShop && <FooterLink href="/shop" label="Shop" className={style.link} />}
+            {showFaq && <FooterLink href="/faq" label="FAQ" className={style.link} />}
+            {showTrack && <FooterLink href="/track" label="Lacak Pesanan" className={style.link} />}
           </div>
 
           <div className="flex flex-col gap-3">
-            <h4 className="text-label-sm font-label uppercase tracking-wider text-on-surface-variant">
-              Hubungi
-            </h4>
-            <p className="text-body-md text-on-surface-variant">
-              {contactEmail}
-            </p>
-            {contactPhone && (
-              <p className="text-body-md text-on-surface-variant">
-                {contactPhone}
-              </p>
-            )}
+            <h4 className={`text-label-sm font-label uppercase tracking-wider ${style.muted}`}>Hubungi</h4>
+            <p className={`text-body-md ${style.muted}`}>{contactEmail}</p>
+            {contactPhone && <p className={`text-body-md ${style.muted}`}>{contactPhone}</p>}
           </div>
         </div>
 
-        <div className="border-t border-outline-variant/30 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-label-sm font-label text-on-surface-variant">
+        <div className={`flex flex-col items-center justify-between gap-4 border-t pt-6 md:flex-row ${style.divider}`}>
+          <p className={`text-label-sm font-label ${style.muted}`}>
             © 2026 {tenantName}.{" "}
             {showBranding && (
               <>
                 Ditenagai oleh{" "}
-                <a href="https://midsite.id" className="text-primary hover:underline">
+                <a href="https://midsite.id" className={`${style.brand} hover:underline`}>
                   Midsite
                 </a>
               </>
             )}
           </p>
           <div className="flex gap-4">
-            <span className="material-symbols-outlined text-[20px] text-on-surface-variant">
-              credit_card
-            </span>
-            <span className="material-symbols-outlined text-[20px] text-on-surface-variant">
-              local_shipping
-            </span>
-            <span className="material-symbols-outlined text-[20px] text-on-surface-variant">
-              verified_user
-            </span>
+            {["credit_card", "local_shipping", "verified_user"].map((icon) => (
+              <span key={icon} className={`material-symbols-outlined text-[20px] ${style.muted}`}>
+                {icon}
+              </span>
+            ))}
           </div>
         </div>
       </div>
     </footer>
   );
+}
+
+function FooterLink({ href, label, className }: { href: string; label: string; className: string }) {
+  return (
+    <Link href={href as never} className={`text-body-md transition-colors ${className}`}>
+      {label}
+    </Link>
+  );
+}
+
+function getFooterStyle(templateId: string) {
+  switch (templateId) {
+    case "nusantara":
+      return {
+        shell: "bg-[#4d2509] border-[#8e4e14]/30 text-white",
+        brand: "text-[#f7c889]",
+        muted: "text-white/68",
+        link: "text-white hover:text-[#f7c889]",
+        divider: "border-white/12",
+      };
+    case "kopi":
+      return {
+        shell: "bg-[#4a2c1a] border-[#b77946]/25 text-white",
+        brand: "text-[#f0c7a1]",
+        muted: "text-white/68",
+        link: "text-white hover:text-[#f0c7a1]",
+        divider: "border-white/12",
+      };
+    case "tekno":
+      return {
+        shell: "bg-[#020617] border-white/10 text-white",
+        brand: "text-cyan-300",
+        muted: "text-white/60",
+        link: "text-white hover:text-cyan-300",
+        divider: "border-white/10",
+      };
+    case "alam":
+      return {
+        shell: "bg-[#173d19] border-[#2f7d32]/30 text-white",
+        brand: "text-[#cce8bd]",
+        muted: "text-white/68",
+        link: "text-white hover:text-[#cce8bd]",
+        divider: "border-white/12",
+      };
+    default:
+      return {
+        shell: "bg-surface-container-high border-outline-variant/30 text-on-surface",
+        brand: "text-primary",
+        muted: "text-on-surface-variant",
+        link: "text-on-surface hover:text-primary",
+        divider: "border-outline-variant/30",
+      };
+  }
 }

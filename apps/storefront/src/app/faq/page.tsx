@@ -5,6 +5,7 @@ import { fetchTenantBySubdomain } from "@/lib/insforge";
 import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontFooter } from "@/components/storefront-footer";
 import { getThemeForTenant } from "@/lib/theme";
+import { getTenantPlanId } from "@/lib/tenant-plan";
 
 function getFaqItems(email: string, phone: string) {
   const contact = [email ? `email ${email}` : "", phone ? `telepon ${phone}` : ""].filter(Boolean).join(" atau ");
@@ -24,11 +25,12 @@ export default async function FaqPage() {
   const tenant = await fetchTenantBySubdomain(subdomain);
   if (!tenant) return null;
   const theme = await getThemeForTenant(tenant.id);
+  const planId = await getTenantPlanId(tenant.id);
   const faqItems = getFaqItems(theme.content.footer.email, theme.content.footer.phone);
 
   return (
     <>
-      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} />
+      <StorefrontHeader tenantId={tenant.id} tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} logoUrl={theme.logoUrl} />
       <main className="flex-grow bg-surface">
         <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
           <nav className="flex items-center gap-2 text-on-surface-variant font-label text-label-sm mb-6">
@@ -76,7 +78,7 @@ export default async function FaqPage() {
           </div>
         </div>
       </main>
-      <StorefrontFooter tenantName={tenant.name} content={theme.content} />
+      <StorefrontFooter tenantName={tenant.name} content={theme.content} templateId={theme.templateId} planId={planId} />
     </>
   );
 }

@@ -39,6 +39,8 @@ export interface ThemeSettings {
   secondaryColor: string;
   logoUrl: string | null;
   content: ContentSettings;
+  whatsappNumber: string;
+  landingPage: Record<string, unknown>;
 }
 
 const DEFAULT_CONTENT: ContentSettings = {
@@ -54,6 +56,8 @@ const DEFAULT_THEME: ThemeSettings = {
   secondaryColor: "#8e4e14",
   logoUrl: null,
   content: DEFAULT_CONTENT,
+  whatsappNumber: "",
+  landingPage: {},
 };
 
 function parseContent(raw: unknown): ContentSettings {
@@ -108,6 +112,8 @@ export async function getThemeForTenant(tenantId: string): Promise<ThemeSettings
       secondaryColor: row.secondary_color ?? "#8e4e14",
       logoUrl: row.logo_url ?? null,
       content: parseContent(row.content_json),
+      whatsappNumber: String(row.content_json?.whatsappNumber ?? ""),
+      landingPage: (row.content_json?.landingPage as Record<string, unknown>) ?? {},
     };
   } catch {
     return DEFAULT_THEME;

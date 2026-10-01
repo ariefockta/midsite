@@ -8,7 +8,8 @@ import { CustomDomainSection } from "./custom-domain-section";
 import { updateEmailPrefsAction } from "./email-actions";
 import { getLocale } from "@/lib/locale";
 import { updateShippingOriginAction } from "./shipping-actions";
-import { updateManualPaymentAction } from "./payment-actions";
+import { updateWhatsappNumberAction } from "./whatsapp-actions";
+import { SaveToast } from "@/components/save-toast";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
@@ -26,15 +27,17 @@ const INTEGRATIONS = [
 async function getSettingsData(tenantId: string) {
   const [domainRes, themeRes] = await Promise.all([
     fetch(`${POSTGREST_URL}/custom_domain?tenant_id=eq.${tenantId}&select=id,host,status,verification_token&order=created_at.desc`, { headers: serviceHeaders(), cache: "no-store" }),
-    fetch(`${POSTGREST_URL}/theme_settings?tenant_id=eq.${tenantId}&select=content_json&limit=1`, { cache: "no-store" }),
+    fetch(`${POSTGREST_URL}/theme_settings?tenant_id=eq.${tenantId}&select=content_json&limit=1`, { headers: serviceHeaders(), cache: "no-store" }),
   ]);
   const domains = domainRes.ok ? await domainRes.json() : [];
   const themeRows = themeRes.ok ? await themeRes.json() : [];
   const prefs = themeRows[0]?.content_json?.emailPrefs ?? {};
   const shippingOrigin = themeRows[0]?.content_json?.shippingOrigin ?? {};
   const manualPayment = themeRows[0]?.content_json?.manualPayment ?? {};
+  const whatsappNumber = themeRows[0]?.content_json?.whatsappNumber ?? "";
   return {
     domains,
+    whatsappNumber,
     emailPrefs: {
       emailOrderPaid: prefs.emailOrderPaid !== false,
       emailShipped: prefs.emailShipped !== false,
@@ -135,6 +138,7 @@ export default async function SettingsPage() {
     ? await getSettingsData(tenant.id)
     : {
         domains: [],
+        whatsappNumber: "",
         emailPrefs: { emailOrderPaid: true, emailShipped: true, emailCancelled: true },
         shippingOrigin: {
           senderName: "",
@@ -158,6 +162,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <SaveToast />
       <div>
         <h1 className="text-headline-md text-on-surface">{copy.title}</h1>
         <p className="text-body-md text-on-surface-variant mt-1">{copy.subtitle}</p>
@@ -196,7 +201,31 @@ export default async function SettingsPage() {
         )}
       </div>
 
-      {/* Shipping origin */}
+      {/* WhatsApp Number — for product CTA on storefront */}
+      <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 shadow-card">
+        <h2 className="text-title-lg text-on-surface mb-2 flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary">chat</span>
+          Nomor WhatsApp
+        </h2>
+        <p className="mb-5 text-body-sm text-on-surface-variant">
+          Ditampilkan sebagai tombol &quot;Pesan via WhatsApp&quot; di halaman produk storefront.
+        </p>
+        <form action={updateWhatsappNumberAction} className="flex flex-col sm:flex-row gap-3">
+          <input
+            name="whatsapp_number"
+            defaultValue={settingsData.whatsappNumber}
+            placeholder="628xxxxxxxxxx"
+            inputMode="tel"
+            className="flex-1 rounded-xl border border-outline-variant px-4 py-3"
+          />
+          <button className="rounded-full bg-primary px-5 py-2.5 text-body-md font-semibold text-on-primary whitespace-nowrap">
+            Simpan
+          </button>
+        </form>
+      </div>
+
+      {/* Shipping origin — hidden for Starter (WhatsApp-only, no automated shipping) */}
+      {quota && quota.planId !== "starter" && (
       <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 shadow-card">
         <h2 className="text-title-lg text-on-surface mb-2 flex items-center gap-2">
           <span className="material-symbols-outlined text-primary">warehouse</span>
@@ -221,33 +250,7 @@ export default async function SettingsPage() {
           </div>
         </form>
       </div>
-
-      {/* Manual payment */}
-      <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 shadow-card">
-        <h2 className="text-title-lg text-on-surface mb-2 flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary">payments</span>
-          Pembayaran Customer Tenant
-        </h2>
-        <p className="mb-5 text-body-sm text-on-surface-variant">
-          Untuk go-live v1, pembayaran customer toko menggunakan transfer/QRIS/COD tenant. Midtrans hanya dipakai untuk billing paket tenant ke Midsite.
-        </p>
-        <form action={updateManualPaymentAction} className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <input name="bank_name" defaultValue={settingsData.manualPayment.bankName} placeholder="Nama bank, contoh: BCA" className="rounded-xl border border-outline-variant px-4 py-3" />
-          <input name="account_number" defaultValue={settingsData.manualPayment.accountNumber} placeholder="Nomor rekening" className="rounded-xl border border-outline-variant px-4 py-3" />
-          <input name="account_holder" defaultValue={settingsData.manualPayment.accountHolder} placeholder="Nama pemilik rekening" className="rounded-xl border border-outline-variant px-4 py-3" />
-          <input name="qris_label" defaultValue={settingsData.manualPayment.qrisLabel} placeholder="Label QRIS / instruksi scan QRIS" className="rounded-xl border border-outline-variant px-4 py-3" />
-          <textarea name="instructions" defaultValue={settingsData.manualPayment.instructions} rows={4} placeholder="Instruksi pembayaran untuk customer" className="rounded-xl border border-outline-variant px-4 py-3 md:col-span-2" />
-          <label className="flex items-center gap-3 rounded-xl border border-outline-variant/30 bg-surface-container-low px-4 py-3 md:col-span-2">
-            <input name="cod_enabled" type="checkbox" defaultChecked={settingsData.manualPayment.codEnabled} className="h-4 w-4 text-primary" />
-            <span className="text-body-md text-on-surface">Aktifkan opsi COD / bayar di tempat</span>
-          </label>
-          <div className="md:col-span-2">
-            <button className="rounded-full bg-primary px-5 py-2.5 text-body-md font-semibold text-on-primary">
-              Simpan Pembayaran Customer
-            </button>
-          </div>
-        </form>
-      </div>
+      )}
 
       {/* Domain */}
       <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 shadow-card">
@@ -342,7 +345,8 @@ export default async function SettingsPage() {
         )}
       </div>
 
-      {/* Platform service status */}
+      {/* Platform service status — hidden for Starter (no payment/shipping integrations) */}
+      {quota && quota.planId !== "starter" && (
       <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-6 shadow-card">
         <h2 className="text-title-lg text-on-surface mb-4 flex items-center gap-2">
           <span className="material-symbols-outlined text-primary">extension</span>
@@ -367,6 +371,7 @@ export default async function SettingsPage() {
           ))}
         </div>
       </div>
+      )}
 
       {/* API Access */}
       {quota && tenant && (

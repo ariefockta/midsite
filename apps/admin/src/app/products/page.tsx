@@ -39,14 +39,14 @@ export default async function ProductsPage({ searchParams }: Props) {
         <div className="flex items-center gap-3">
           <Link
             href="/products/categories"
-            className="border border-outline-variant text-on-surface text-body-md font-semibold py-3 px-5 rounded-full hover:border-primary hover:text-primary transition-all flex items-center gap-2"
+            className="border border-outline-variant text-on-surface text-body-md font-semibold py-2.5 px-5 rounded-full hover:border-primary hover:text-primary transition-all flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-[18px]">category</span>
             {en ? "Categories" : "Kategori"}
           </Link>
           <Link
             href="/products/new"
-            className="bg-primary text-on-primary text-body-md font-semibold py-3 px-6 rounded-full hover:bg-primary-container transition-all shadow-card flex items-center gap-2"
+            className="bg-primary text-on-primary text-body-md font-semibold py-2.5 px-5 rounded-full hover:bg-primary-container transition-all shadow-card flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-[18px]">add</span>
             {en ? "Add Product" : "Tambah Produk"}
