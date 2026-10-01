@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingLanding } from "@/components/marketing-landing";
 import { StorefrontFooter } from "@/components/storefront-footer";
@@ -9,6 +10,55 @@ import { fetchTenantBySubdomain, listActiveVouchers, listAffiliateLinksForProduc
 import { getTenantFromHeaders } from "@/lib/tenant";
 import { getThemeForTenant } from "@/lib/theme";
 import { getTenantPlanId } from "@/lib/tenant-plan";
+
+const STOREFRONT_ORIGIN = process.env.STOREFRONT_URL ?? "http://localhost:3000";
+const ADMIN_PUBLIC_ORIGIN = process.env.ADMIN_PUBLIC_ORIGIN ?? "http://localhost:3001";
+
+function toAbsoluteImageUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  if (url.startsWith("/uploads/")) return `${ADMIN_PUBLIC_ORIGIN}${url}`;
+  return url;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const { subdomain } = await getTenantFromHeaders();
+    // Marketing landing (no tenant): keep the generic platform metadata.
+    if (!subdomain) return {};
+
+    const tenant = await fetchTenantBySubdomain(subdomain);
+    if (!tenant) return {};
+
+    const theme = await getThemeForTenant(tenant.id);
+    const name = tenant.name || "Toko Online";
+    const description = theme.content.footer.description || `Belanja di ${name}`;
+    const image = toAbsoluteImageUrl(theme.logoUrl);
+    const images = image ? [image] : [];
+
+    return {
+      title: name,
+      description,
+      openGraph: {
+        type: "website",
+        title: name,
+        description,
+        siteName: name,
+        images,
+        locale: "id_ID",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: name,
+        description,
+        images,
+      },
+    };
+  } catch {
+    // Any failure falls back to the generic platform metadata — never throw.
+    return {};
+  }
+}
 
 export default async function HomePage() {
   const { tenantId, subdomain } = await getTenantFromHeaders();

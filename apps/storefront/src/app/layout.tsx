@@ -7,6 +7,7 @@ import { getThemeForTenant } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.STOREFRONT_URL ?? "http://localhost:3000"),
   icons: { icon: "/favicon.png", apple: "/favicon.png" },
   title: {
     default: "Midsite — Platform E-commerce UMKM Indonesia | Bangun Toko Online dalam Menit",

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTenantFromHeaders } from "@/lib/tenant";
 import { fetchTenantBySubdomain, getProductBySlug, listAffiliateLinksForProduct, listProductSections, listPublishedProducts } from "@/lib/insforge";
 import { StorefrontHeader } from "@/components/storefront-header";
@@ -73,6 +74,66 @@ async function getReviewEligibility(productId: string, tenantId: string, custome
 
 interface Props {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  try {
+    const { slug } = await params;
+    const { tenantId, subdomain } = await getTenantFromHeaders();
+    if (!tenantId || !subdomain) return {};
+
+    const tenant = await fetchTenantBySubdomain(subdomain);
+    if (!tenant) return {};
+
+    const theme = await getThemeForTenant(tenant.id);
+    const storeName = tenant.name || "Toko Online";
+    const storeLogo = normalizePublicUrl(theme.logoUrl);
+
+    const product = await getProductBySlug(tenant.id, slug);
+    if (!product) {
+      // Product missing: fall back to store-level metadata.
+      const description = theme.content.footer.description || `Belanja di ${storeName}`;
+      const images = storeLogo ? [storeLogo] : [];
+      return {
+        title: storeName,
+        description,
+        openGraph: { type: "website", title: storeName, description, siteName: storeName, images, locale: "id_ID" },
+        twitter: { card: "summary_large_image", title: storeName, description, images },
+      };
+    }
+
+    const title = product.title || storeName;
+    const rawDescription = product.description || `Beli ${title} di ${storeName}`;
+    const description =
+      rawDescription.length > 160 ? `${rawDescription.slice(0, 157)}...` : rawDescription;
+
+    // Product's first image, else store logo, else nothing.
+    const productImages = await getProductImages(product.id);
+    const ogImage = productImages[0] ?? storeLogo;
+    const images = ogImage ? [ogImage] : [];
+
+    return {
+      title,
+      description,
+      openGraph: {
+        type: "website",
+        title,
+        description,
+        siteName: storeName,
+        images,
+        locale: "id_ID",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images,
+      },
+    };
+  } catch {
+    // Any failure falls back to the generic platform metadata — never throw.
+    return {};
+  }
 }
 
 export default async function ProductPage({ params }: Props) {
