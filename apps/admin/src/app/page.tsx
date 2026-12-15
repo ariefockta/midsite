@@ -1,12 +1,20 @@
 // Dashboard — real data from PostgREST
 import Link from "next/link";
 import { adminListTenants } from "@/lib/insforge";
-import { adminRecentOrders, adminFulfillmentStats, adminProductCount, adminTopProducts } from "@/lib/insforge-orders";
+import {
+  adminRecentOrders,
+  adminFulfillmentStats,
+  adminProductCount,
+  adminTopProducts,
+  dashboardRangeStart,
+  parseDashboardRange,
+} from "@/lib/insforge-orders";
 import { formatRupiah } from "@/lib/utils";
 import { getLocale } from "@/lib/locale";
 import { serviceHeaders } from "@/lib/postgrest-service";
 import { getPlanById, normalizePlanId } from "@midsite/shared/plans";
 import { t } from "@midsite/shared/i18n";
+import { DashboardPeriodFilter } from "./dashboard-period-filter";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 
@@ -15,28 +23,104 @@ async function getLatestSubscription(tenantId: string) {
     `${POSTGREST_URL}/subscription?tenant_id=eq.${encodeURIComponent(tenantId)}&select=plan_code,status&order=created_at.desc&limit=1`,
     { headers: serviceHeaders(), cache: "no-store" },
   );
-  if (!response.ok) return null;
+  if (!response.ok) throw new Error(`Dashboard subscription request failed (${response.status})`);
   const rows = await response.json() as Array<{ plan_code?: string; status?: string }>;
+  if (!Array.isArray(rows)) throw new Error("Dashboard subscription response is invalid");
   return rows[0] ?? null;
 }
 
-export default async function DashboardPage() {
-  const tenants = await adminListTenants();
-  const tenant = tenants[0];
-  const locale = await getLocale();
+type LoadResult<T> = { ok: true; data: T } | { ok: false };
 
-  // Fetch real stats from PostgREST
-  const stats = tenant ? await adminFulfillmentStats(tenant.id) : null;
-  const orders = tenant ? await adminRecentOrders(tenant.id, 5) : [];
-  const productCount = tenant ? await adminProductCount(tenant.id) : 0;
-  const topProducts = tenant ? await adminTopProducts(tenant.id, 5) : [];
-  const subscription = tenant ? await getLatestSubscription(tenant.id) : null;
+async function load<T>(promise: Promise<T>): Promise<LoadResult<T>> {
+  try {
+    return { ok: true, data: await promise };
+  } catch {
+    return { ok: false };
+  }
+}
+
+function DashboardRetry({ label, range }: { label: string; range: number }) {
+  return (
+    <form action="/" method="get" className="mt-2">
+      <input type="hidden" name="range" value={range} />
+      <button type="submit" className="text-body-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        {label}
+      </button>
+    </form>
+  );
+}
+
+interface DashboardProps {
+  searchParams: Promise<{ range?: string | string[] }>;
+}
+
+export default async function DashboardPage({ searchParams }: DashboardProps) {
+  const sp = await searchParams;
+  const [tenantResult, locale] = await Promise.all([load(adminListTenants()), getLocale()]);
+  if (!tenantResult.ok) {
+    return (
+      <div className="max-w-lg rounded-xl border border-error/30 bg-surface-container-lowest p-6" role="alert">
+        <h2 className="text-title-lg text-on-surface">{t("dashboard.tenantUnavailable", locale)}</h2>
+        <DashboardRetry label={t("dashboard.retry", locale)} range={7} />
+      </div>
+    );
+  }
+  const tenants = tenantResult.data;
+  const tenant = tenants[0];
+  if (!tenant) {
+    return (
+      <div className="max-w-lg rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-6" role="status">
+        <h2 className="text-title-lg text-on-surface">{t("dashboard.noStore", locale)}</h2>
+        <Link href="/onboarding" className="mt-4 inline-flex rounded-full bg-primary px-5 py-2.5 text-body-md font-semibold text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          {t("dashboard.createStore", locale)}
+        </Link>
+      </div>
+    );
+  }
+
+  const subscriptionResult = await load(getLatestSubscription(tenant.id));
+  const subscription = subscriptionResult.ok ? subscriptionResult.data : null;
   const currentPlan = getPlanById(normalizePlanId(subscription?.plan_code ?? "starter"));
-  const statusLabel = subscription?.status === "pending_payment"
-    ? "Menunggu Pembayaran"
+  const advancedAnalytics = currentPlan.features.advancedAnalytics;
+  const range = parseDashboardRange(sp.range, advancedAnalytics);
+  const since = new Date(dashboardRangeStart(range));
+  const [statsResult, ordersResult, productCountResult, topProductsResult] = await Promise.all([
+    load(adminFulfillmentStats(tenant.id, { since, strict: true })),
+    load(adminRecentOrders(tenant.id, 5, { since, strict: true })),
+    load(adminProductCount(tenant.id, { strict: true })),
+    load(adminTopProducts(tenant.id, 5, { strict: true })),
+  ]);
+  const stats = statsResult.ok ? statsResult.data : null;
+  const orders = ordersResult.ok ? ordersResult.data : [];
+  const productCount = productCountResult.ok ? productCountResult.data : null;
+  const topProducts = topProductsResult.ok ? topProductsResult.data : [];
+  const summaryError = !statsResult.ok || !productCountResult.ok || !subscriptionResult.ok;
+  const statusLabel = !subscriptionResult.ok
+    ? t("dashboard.subscriptionUnavailable", locale)
+    : subscription?.status === "pending_payment"
+      ? t("dashboard.planPending", locale)
+      : subscription?.status === "active"
+        ? t("dashboard.planActive", locale)
+        : t("dashboard.planInactive", locale);
+  const statusDotClass = !subscriptionResult.ok
+    ? "bg-outline"
     : subscription?.status === "active"
-      ? "Paket Aktif"
-      : "Belum Aktif";
+      ? "bg-tertiary"
+      : subscription?.status === "pending_payment"
+        ? "bg-secondary"
+        : "bg-outline";
+  const statusBadgeClass = !subscriptionResult.ok
+    ? "bg-surface-container text-on-surface-variant border-outline-variant"
+    : subscription?.status === "active"
+      ? "bg-tertiary-container/20 text-tertiary border-tertiary/20"
+      : subscription?.status === "pending_payment"
+        ? "bg-secondary-container/20 text-secondary border-secondary/20"
+        : "bg-surface-container text-on-surface-variant border-outline-variant";
+  const periodOptions = advancedAnalytics ? [7, 14, 30, 90] as const : [7] as const;
+  const periodRanges = periodOptions.map((days) => ({
+    days,
+    label: locale === "en" ? `Last ${days} days` : `${days} hari terakhir`,
+  }));
 
   return (
     <div className="max-w-container mx-auto">
@@ -45,78 +129,77 @@ export default async function DashboardPage() {
         <div>
           <div className="flex items-center gap-3">
             <h2 className="text-headline-md text-on-surface">{t("dashboard.overview", locale)}</h2>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label bg-tertiary-container/20 text-tertiary border border-tertiary/20 shadow-sm">
-              <span className="w-1.5 h-1.5 bg-tertiary rounded-full mr-1.5 animate-pulse" />
-              {currentPlan.name} — {statusLabel}
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label border ${statusBadgeClass}`}>
+              <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${statusDotClass}`} aria-hidden="true" />
+              {subscriptionResult.ok ? `${currentPlan.name} — ${statusLabel}` : statusLabel}
             </span>
           </div>
           <p className="text-body-md text-on-surface-variant mt-1">{t("dashboard.subtitle", locale)}</p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="px-5 py-2.5 rounded-full border border-outline-variant text-on-surface bg-surface-container-lowest hover:bg-surface-container flex items-center gap-2 text-body-md font-semibold transition-colors shadow-sm">
-            <span className="material-symbols-outlined text-[18px]">calendar_today</span>
-            {t("dashboard.last7days", locale)}
-          </button>
-          <Link href="/analytics" className="px-5 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container flex items-center gap-2 text-body-md font-semibold transition-colors shadow-sm">
-            <span className="material-symbols-outlined text-[18px]">download</span>
-            {t("dashboard.export", locale)}
+          <Link href="/analytics" className="px-5 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container flex items-center gap-2 text-body-md font-semibold transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span className="material-symbols-outlined text-[18px]">analytics</span>
+            {t("nav.analytics", locale)}
           </Link>
         </div>
       </div>
 
-      {/* Metrics Bento Grid */}
+      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h3 className="text-title-lg text-on-surface">{t("dashboard.salesSummary", locale)}</h3>
+          <p className="mt-1 text-body-sm text-on-surface-variant">
+            {t("dashboard.periodScope", locale)}: {range} {t("dashboard.days", locale)}
+          </p>
+        </div>
+        <DashboardPeriodFilter
+          days={range}
+          ranges={periodRanges}
+          label={t("dashboard.periodLabel", locale)}
+          applyLabel={t("dashboard.applyPeriod", locale)}
+          updatingLabel={t("dashboard.updatingPeriod", locale)}
+        />
+      </div>
+
+      {/* The selected period applies to sales totals and recent orders only. */}
+      {summaryError && (
+        <div className="mb-3 rounded-lg border border-error/30 bg-error-container/10 px-4 py-3 text-body-sm text-error" role="alert">
+          {t("dashboard.dataUnavailable", locale)}
+          <DashboardRetry label={t("dashboard.retry", locale)} range={range} />
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter mb-gutter">
-        {/* Card 1: Total Revenue */}
-        <div className="bg-surface-container-lowest rounded-xl p-5 shadow-card border border-outline-variant/30 flex flex-col justify-between group hover:border-primary/30 transition-colors">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <p className="text-body-md text-on-surface-variant mb-1">{t("dashboard.totalSales", locale)}</p>
-              <h3 className="text-headline-md text-on-surface">{formatRupiah(stats?.grossIdr ?? 0)}</h3>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-primary-container/10 flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined">payments</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 2: Total Orders */}
-        <div className="bg-surface-container-lowest rounded-xl p-5 shadow-card border border-outline-variant/30 flex flex-col justify-between group hover:border-primary/30 transition-colors">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <p className="text-body-md text-on-surface-variant mb-1">{t("dashboard.totalOrders", locale)}</p>
-              <h3 className="text-headline-md text-on-surface">{stats?.total ?? 0}</h3>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary">
-              <span className="material-symbols-outlined">local_mall</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: Total Products */}
-        <div className="bg-surface-container-lowest rounded-xl p-5 shadow-card border border-outline-variant/30 flex flex-col justify-between group hover:border-primary/30 transition-colors">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <p className="text-body-md text-on-surface-variant mb-1">{t("dashboard.totalProducts", locale)}</p>
-              <h3 className="text-headline-md text-on-surface">{productCount}</h3>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-primary-container/10 flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined">inventory_2</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4: Paid Orders */}
-        <div className="bg-surface-container-lowest rounded-xl p-5 shadow-card border border-outline-variant/30 flex flex-col justify-between group hover:border-primary/30 transition-colors">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <p className="text-body-md text-on-surface-variant mb-1">{t("dashboard.paidOrders", locale)}</p>
-              <h3 className="text-headline-md text-on-surface">{stats?.paid ?? 0}</h3>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-tertiary-container/20 flex items-center justify-center text-tertiary">
-              <span className="material-symbols-outlined">check_circle</span>
-            </div>
-          </div>
-        </div>
+        <DashboardMetric
+          label={t("dashboard.totalSales", locale)}
+          value={stats ? formatRupiah(stats.grossIdr) : "—"}
+          description={t("dashboard.salesDefinition", locale)}
+          icon="payments"
+          error={!statsResult.ok}
+          errorLabel={t("dashboard.dataUnavailable", locale)}
+        />
+        <DashboardMetric
+          label={t("dashboard.totalOrders", locale)}
+          value={stats ? String(stats.total) : "—"}
+          description={t("dashboard.ordersDefinition", locale)}
+          icon="local_mall"
+          error={!statsResult.ok}
+          errorLabel={t("dashboard.dataUnavailable", locale)}
+        />
+        <DashboardMetric
+          label={t("dashboard.totalProducts", locale)}
+          value={productCount === null ? "—" : String(productCount)}
+          description={t("dashboard.productsDefinition", locale)}
+          icon="inventory_2"
+          error={!productCountResult.ok}
+          errorLabel={t("dashboard.dataUnavailable", locale)}
+        />
+        <DashboardMetric
+          label={t("dashboard.paidOrders", locale)}
+          value={stats ? String(stats.paid) : "—"}
+          description={t("dashboard.paidDefinition", locale)}
+          icon="check_circle"
+          error={!statsResult.ok}
+          errorLabel={t("dashboard.dataUnavailable", locale)}
+        />
       </div>
 
       {/* Lower Section: Recent Orders (2/3) + Top Products (1/3) */}
@@ -124,7 +207,10 @@ export default async function DashboardPage() {
         {/* Recent Orders Table */}
         <div className="xl:col-span-2 bg-surface-container-lowest rounded-xl shadow-card border border-outline-variant/30 overflow-hidden flex flex-col">
           <div className="p-5 border-b border-outline-variant/50 flex justify-between items-center">
-            <h3 className="text-title-lg text-on-surface">{t("dashboard.recentOrders", locale)}</h3>
+            <div>
+              <h3 className="text-title-lg text-on-surface">{t("dashboard.recentOrders", locale)}</h3>
+              <p className="mt-1 text-body-sm text-on-surface-variant">{t("dashboard.recentOrdersScope", locale)} · {range} {t("dashboard.days", locale)}</p>
+            </div>
             <Link href="/orders" className="text-body-md text-primary hover:underline flex items-center gap-1">
               {t("dashboard.viewAll", locale)} <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
             </Link>
@@ -141,11 +227,14 @@ export default async function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="text-body-md text-on-surface">
-                {orders.length === 0 ? (
+                {!ordersResult.ok ? (
+                  <tr><td colSpan={5} className="p-8 text-center text-error" role="alert">
+                    {t("dashboard.ordersUnavailable", locale)}
+                    <DashboardRetry label={t("dashboard.retry", locale)} range={range} />
+                  </td></tr>
+                ) : orders.length === 0 ? (
                   <tr><td colSpan={5} className="p-8 text-center text-on-surface-variant">{t("general.noData", locale)}</td></tr>
                 ) : orders.map((o, idx) => {
-                  const initials = (o.customer_name || o.customer_email || "??").slice(0, 2).toUpperCase();
-                  const colors = ["bg-primary-container text-on-primary-container", "bg-secondary-container text-on-secondary-container", "bg-tertiary-container text-on-tertiary-container", "bg-error-container text-on-error-container"];
                   const statusStyles: Record<string, string> = {
                     paid: "bg-tertiary/10 text-tertiary",
                     pending_payment: "bg-surface-container-highest text-on-surface-variant",
@@ -158,9 +247,9 @@ export default async function DashboardPage() {
                     <tr key={o.id} className={`border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors ${idx % 2 ? "bg-surface-container-lowest" : ""}`}>
                       <td className="p-4 font-medium text-primary">#{o.id.slice(0, 8)}</td>
                       <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${colors[idx % 4]}`}>{initials}</div>
-                          {o.customer_name || o.customer_email}
+                        <div className="min-w-0">
+                          <p className="truncate">{o.customer_name || o.customer_email || "—"}</p>
+                          {o.customer_name && <p className="truncate text-label-sm text-on-surface-variant">{o.customer_email}</p>}
                         </div>
                       </td>
                       <td className="p-4 text-on-surface-variant">{new Date(o.created_at).toLocaleDateString(locale === "en" ? "en-US" : "id-ID")}</td>
@@ -181,19 +270,28 @@ export default async function DashboardPage() {
         {/* Top Products */}
         <div className="bg-surface-container-lowest rounded-xl shadow-card border border-outline-variant/30 flex flex-col h-full">
           <div className="p-5 border-b border-outline-variant/50 flex justify-between items-center rounded-t-xl">
-            <h3 className="text-title-lg text-on-surface">{t("dashboard.topProducts", locale)}</h3>
+            <div>
+              <h3 className="text-title-lg text-on-surface">{t("dashboard.topProducts", locale)}</h3>
+              <p className="mt-1 text-body-sm text-on-surface-variant">{t("dashboard.topProductsScope", locale)}</p>
+            </div>
           </div>
           <div className="p-5 flex flex-col gap-4 flex-1">
-            {topProducts.length === 0 ? (
+            {!topProductsResult.ok ? (
+              <div className="py-8 text-center text-error" role="alert">
+                <p>{t("dashboard.productsUnavailable", locale)}</p>
+                <DashboardRetry label={t("dashboard.retry", locale)} range={range} />
+              </div>
+            ) : topProducts.length === 0 ? (
               <p className="text-body-md text-on-surface-variant text-center py-8">{t("general.noData", locale)}</p>
             ) : (
-              topProducts.map((product, idx) => (
+              topProducts.map((product) => (
                 <TopProductItem
                   key={product.product_id}
                   name={product.title}
                   sales={product.order_count}
                   revenue={formatRupiah(product.revenue_idr)}
-                  index={idx}
+                  unitsSoldLabel={t("dashboard.unitsSold", locale)}
+                  locale={locale}
                 />
               ))
             )}
@@ -209,22 +307,56 @@ export default async function DashboardPage() {
   );
 }
 
-function TopProductItem({ name, sales, revenue, index }: { name: string; sales: number; revenue: string; index: number }) {
-  const gradients = [
-    "from-primary-container to-tertiary-container",
-    "from-secondary-container to-surface-tint",
-    "from-surface-dim to-primary",
-    "from-tertiary-container to-primary-container",
-    "from-primary to-secondary-container",
-  ];
+function DashboardMetric({
+  label,
+  value,
+  description,
+  icon,
+  error,
+  errorLabel,
+}: {
+  label: string;
+  value: string;
+  description: string;
+  icon: string;
+  error: boolean;
+  errorLabel: string;
+}) {
   return (
-    <div className="flex items-center gap-4 group cursor-pointer p-2 -mx-2 rounded-lg hover:bg-surface-container-low transition-colors">
-      <div className="w-16 h-16 rounded-lg bg-surface-container-highest overflow-hidden flex-shrink-0 relative">
-        <div className={`absolute inset-0 bg-gradient-to-br ${gradients[index % gradients.length]} opacity-80`} />
+    <div className="bg-surface-container-lowest rounded-xl p-5 shadow-card border border-outline-variant/30">
+      <div className="flex justify-between items-start gap-3">
+        <div className="min-w-0">
+          <p className="text-body-md text-on-surface-variant mb-1">{label}</p>
+          <p className="text-headline-md text-on-surface">{value}</p>
+        </div>
+        <div className="w-10 h-10 shrink-0 rounded-full bg-primary-container/10 flex items-center justify-center text-primary">
+          <span className="material-symbols-outlined" aria-hidden="true">{icon}</span>
+        </div>
+      </div>
+      <div className="mt-3 min-h-12 text-body-sm text-on-surface-variant">
+        {error ? (
+          <span className="text-error">{errorLabel}</span>
+        ) : description}
+      </div>
+    </div>
+  );
+}
+
+function TopProductItem({ name, sales, revenue, unitsSoldLabel, locale }: {
+  name: string;
+  sales: number;
+  revenue: string;
+  unitsSoldLabel: string;
+  locale: "id" | "en";
+}) {
+  return (
+    <div className="flex items-center gap-4 py-2">
+      <div className="w-14 h-14 rounded-lg bg-surface-container-low flex-shrink-0 flex items-center justify-center text-on-surface-variant">
+        <span className="material-symbols-outlined" aria-hidden="true">inventory_2</span>
       </div>
       <div className="flex-1 min-w-0">
-        <h4 className="text-body-md leading-tight font-semibold text-on-surface truncate group-hover:text-primary transition-colors">{name}</h4>
-        <p className="text-label-sm font-label text-on-surface-variant mt-1">{sales} sold</p>
+        <h4 className="text-body-md leading-tight font-semibold text-on-surface truncate">{name}</h4>
+        <p className="text-label-sm font-label text-on-surface-variant mt-1">{sales.toLocaleString(locale === "en" ? "en-US" : "id-ID")} {unitsSoldLabel}</p>
       </div>
       <div className="text-right">
         <span className="text-body-md font-semibold text-secondary">{revenue}</span>

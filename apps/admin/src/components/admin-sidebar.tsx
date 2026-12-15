@@ -4,31 +4,45 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "./locale-provider";
 import { useSidebar } from "./sidebar-context";
-import type { TranslationKey } from "@midsite/shared/i18n";
+import { ADMIN_NAV_GROUPS, ADMIN_NAV_ITEMS } from "@/lib/admin-navigation";
 
-export const ADMIN_NAV_ITEMS: Array<{ href: string; icon: string; labelKey: TranslationKey }> = [
-  { href: "/", icon: "dashboard", labelKey: "nav.dashboard" },
-  { href: "/products", icon: "inventory_2", labelKey: "nav.products" },
-  { href: "/products/categories", icon: "category", labelKey: "nav.productCategories" },
-  { href: "/orders", icon: "shopping_cart", labelKey: "nav.orders" },
-  { href: "/customers", icon: "group", labelKey: "nav.customers" },
-  { href: "/chat", icon: "chat", labelKey: "nav.chat" },
-  { href: "/staff", icon: "group", labelKey: "nav.staff" },
-  { href: "/vouchers", icon: "sell", labelKey: "nav.voucher" },
-  { href: "/payments", icon: "payments", labelKey: "nav.payments" },
-  { href: "/editor", icon: "palette", labelKey: "nav.storefront" },
-  { href: "/landing-editor", icon: "web", labelKey: "nav.landingEditor" },
-  { href: "/analytics", icon: "analytics", labelKey: "nav.analytics" },
-  { href: "/balance", icon: "account_balance_wallet", labelKey: "nav.balance" },
-  { href: "/billing", icon: "credit_card", labelKey: "nav.billing" },
-];
+export { ADMIN_NAV_ITEMS } from "@/lib/admin-navigation";
 
 export function AdminSidebar({ hiddenPaths = [] }: { hiddenPaths?: string[] }) {
   const pathname = usePathname();
   const { t } = useLocale();
   const { collapsed, toggle } = useSidebar();
 
-  const visibleItems = ADMIN_NAV_ITEMS.filter((item) => !hiddenPaths.includes(item.href));
+  const visibleGroups = ADMIN_NAV_GROUPS
+    .map((group) => ({ ...group, items: group.items.filter((item) => !hiddenPaths.includes(item.href)) }))
+    .filter((group) => group.items.length > 0);
+
+  const isActive = (item: (typeof ADMIN_NAV_ITEMS)[number]) =>
+    item.href === "/"
+      ? pathname === "/"
+      : item.href === "/products"
+        ? pathname === "/products" || pathname === "/products/new" || /^\/products\/(?!categories(?:\/|$))[^/]+$/.test(pathname)
+        : pathname.startsWith(item.href);
+
+  const renderItems = (items: typeof ADMIN_NAV_ITEMS) => items.map((item) => {
+    const active = isActive(item);
+    return (
+      <Link
+        key={item.href}
+        href={item.href as never}
+        title={collapsed ? t(item.labelKey) : undefined}
+        aria-current={active ? "page" : undefined}
+        className={`flex items-center gap-3 h-10 rounded-lg transition-colors duration-150 ${collapsed ? "justify-center px-0" : "px-3"} ${
+          active
+            ? "bg-primary/10 text-primary font-semibold"
+            : "text-on-surface-variant hover:text-primary hover:bg-surface-container-highest"
+        }`}
+      >
+        <span className="material-symbols-outlined text-[20px]" aria-hidden="true" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
+        <span className={collapsed ? "sr-only" : "text-body-md"}>{t(item.labelKey)}</span>
+      </Link>
+    );
+  });
 
   return (
     <nav className={`hidden lg:flex flex-col py-4 bg-surface-container-low border-r border-outline-variant/50 h-screen fixed left-0 top-0 z-50 transition-all duration-300 ${collapsed ? "w-[72px] px-2" : "w-[240px] px-3"}`}>
@@ -48,29 +62,35 @@ export function AdminSidebar({ hiddenPaths = [] }: { hiddenPaths?: string[] }) {
         </button>
       </div>
 
-      {/* Nav Items */}
-      <div className="flex-1 flex flex-col gap-0.5 mt-2">
-        {visibleItems.map((item) => {
-          const isActive =
-            item.href === "/"
-              ? pathname === "/"
-                : item.href === "/products"
-                ? pathname === "/products" || pathname === "/products/new" || /^\/products\/(?!categories(?:\/|$))[^/]+$/.test(pathname)
-                : pathname.startsWith(item.href);
+      <div className="mt-2 flex flex-1 flex-col gap-3 overflow-y-auto">
+        {visibleGroups.map((group) => {
+          const groupActive = group.items.some(isActive);
+          if (group.collapsible) {
+            return (
+              <details key={group.id} open={groupActive || undefined} className="min-w-0">
+                <summary
+                  title={collapsed ? t(group.labelKey) : undefined}
+                  className={`flex h-10 cursor-pointer list-none items-center gap-3 rounded-lg px-3 text-on-surface-variant hover:bg-surface-container-highest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden ${collapsed ? "justify-center px-0" : ""}`}
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">{group.icon}</span>
+                  <span className={collapsed ? "sr-only" : "flex-1 text-body-md"}>{t(group.labelKey)}</span>
+                  {!collapsed ? (
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+                  ) : (
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">expand_more</span>
+                  )}
+                </summary>
+                <div role="group" aria-label={t(group.labelKey)} className="mt-1 flex flex-col gap-0.5">
+                  {renderItems(group.items)}
+                </div>
+              </details>
+            );
+          }
           return (
-            <Link
-              key={item.href}
-              href={item.href as never}
-              title={collapsed ? t(item.labelKey) : undefined}
-              className={`flex items-center gap-3 h-10 rounded-lg transition-all duration-150 ${collapsed ? "justify-center px-0" : "px-3"} ${
-                isActive
-                  ? "bg-primary/10 text-primary font-semibold"
-                  : "text-on-surface-variant hover:text-primary hover:bg-surface-container-highest"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[20px]" style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
-              {!collapsed && <span className="text-body-md">{t(item.labelKey)}</span>}
-            </Link>
+            <section key={group.id} role="group" aria-label={t(group.labelKey)}>
+              {!collapsed && <h2 className="mb-1 px-3 text-label-sm font-label text-on-surface-variant">{t(group.labelKey)}</h2>}
+              <div className="flex flex-col gap-0.5">{renderItems(group.items)}</div>
+            </section>
           );
         })}
       </div>
