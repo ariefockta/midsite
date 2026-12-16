@@ -15,7 +15,13 @@ async function validSession(token: string | undefined): Promise<boolean> {
   if (!token) return false;
   const [payload, supplied] = token.split(".");
   if (!payload || !supplied) return false;
-  const secret = process.env.SA_SESSION_SECRET || "local-development-superadmin-secret-change-me";
+  const secret = process.env.SA_SESSION_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("SA_SESSION_SECRET must be set in production");
+    }
+    throw new Error("SA_SESSION_SECRET must be set");
+  }
   if (process.env.NODE_ENV === "production" && secret.length < 32) return false;
   const key = await crypto.subtle.importKey(
     "raw",
@@ -33,7 +39,13 @@ async function validSession(token: string | undefined): Promise<boolean> {
   if (!verified) return false;
   try {
     const decoded = JSON.parse(new TextDecoder().decode(base64UrlToBytes(payload))) as { exp?: number; username?: string };
-    const expectedUsername = process.env.SA_USERNAME || "admin";
+    const expectedUsername = process.env.SA_USERNAME;
+    if (!expectedUsername) {
+      if (process.env.NODE_ENV === "production") {
+        throw new Error("SA_USERNAME must be set in production");
+      }
+      throw new Error("SA_USERNAME must be set");
+    }
     return typeof decoded.exp === "number"
       && decoded.exp > Math.floor(Date.now() / 1000)
       && decoded.username === expectedUsername;

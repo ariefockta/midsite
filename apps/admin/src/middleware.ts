@@ -22,9 +22,13 @@ async function verifySignedSession(value: string): Promise<boolean> {
   const [payload, supplied] = value.split(".");
   if (!payload || !supplied) return false;
   const secret = process.env.ADMIN_SESSION_SECRET
-    || process.env.SA_SESSION_SECRET
-    || "local-development-admin-secret-change-me";
-  if (process.env.NODE_ENV === "production" && secret.length < 32) return false;
+    || process.env.SA_SESSION_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("ADMIN_SESSION_SECRET or SA_SESSION_SECRET must be set in production");
+    }
+    throw new Error("ADMIN_SESSION_SECRET or SA_SESSION_SECRET must be set");
+  }
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
@@ -49,8 +53,13 @@ function base64UrlToBytes(value: string): ArrayBuffer {
 async function signLegacySession(value: string): Promise<string> {
   const payload = textToBase64Url(value);
   const secret = process.env.ADMIN_SESSION_SECRET
-    || process.env.SA_SESSION_SECRET
-    || "local-development-admin-secret-change-me";
+    || process.env.SA_SESSION_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("ADMIN_SESSION_SECRET or SA_SESSION_SECRET must be set in production");
+    }
+    throw new Error("ADMIN_SESSION_SECRET or SA_SESSION_SECRET must be set");
+  }
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
