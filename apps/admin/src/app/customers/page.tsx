@@ -1,4 +1,4 @@
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";

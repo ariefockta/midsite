@@ -1,5 +1,5 @@
 // Content Editor page — edit hero, navbar, and footer text for the storefront
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import ContentForm, { type ContentData } from "./form";
 import { saveContentAction } from "./actions";
 import Link from "next/link";

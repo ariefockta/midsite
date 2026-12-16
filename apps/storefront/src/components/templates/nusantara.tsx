@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatRupiah } from "@/lib/utils";
-import type { PublicProduct, PublicVoucher } from "@/lib/insforge";
+import type { PublicProduct, PublicVoucher } from "@/lib/db";
 import type { ContentSettings } from "@/lib/theme";
 
 interface Props {

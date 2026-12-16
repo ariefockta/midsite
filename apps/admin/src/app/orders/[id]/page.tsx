@@ -1,7 +1,7 @@
 // Order fulfillment detail (ref: order_fulfillment_tracking)
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fetchAdminOrderById, fetchAdminOrderItems, syncOrderPaymentStatus } from "@/lib/insforge-orders-detail";
+import { fetchAdminOrderById, fetchAdminOrderItems, syncOrderPaymentStatus } from "@/lib/orders-detail";
 import { formatRupiah } from "@/lib/utils";
 import { processReturnAction, transitionOrderAction } from "./actions";
 

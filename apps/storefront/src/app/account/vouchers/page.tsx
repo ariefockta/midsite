@@ -1,5 +1,5 @@
 import { getCustomerSession } from "@/lib/customer-session";
-import { listActiveVouchers } from "@/lib/insforge";
+import { listActiveVouchers } from "@/lib/db";
 import { formatRupiah } from "@/lib/utils";
 
 export default async function VouchersPage() {

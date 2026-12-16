@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fetchAdminOrderById, fetchAdminOrderItems } from "@/lib/insforge-orders-detail";
+import { fetchAdminOrderById, fetchAdminOrderItems } from "@/lib/orders-detail";
 import { PrintButton } from "./print-button";
 
 export default async function ShippingLabelPage({ params }: { params: Promise<{ id: string }> }) {

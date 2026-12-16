@@ -1,10 +1,8 @@
 import "server-only";
 
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import { getSessionUser } from "@/lib/session";
-
-const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
-const INSFORGE_SERVICE_KEY = process.env.INSFORGE_SERVICE_KEY ?? "";
+import { getUserTenantMembership } from "@/lib/tenant-access";
 
 export type TenantRole = "owner" | "admin" | "staff";
 
@@ -13,12 +11,6 @@ const ROLE_ORDER: Record<TenantRole, number> = {
   admin: 2,
   staff: 1,
 };
-
-function authHeaders(): HeadersInit {
-  const h: Record<string, string> = { "Content-Type": "application/json" };
-  if (INSFORGE_SERVICE_KEY) h.Authorization = `Bearer ${INSFORGE_SERVICE_KEY}`;
-  return h;
-}
 
 export function hasMinRole(current: TenantRole | null, minRole: TenantRole): boolean {
   if (!current) return false;
@@ -39,19 +31,9 @@ export async function getCurrentTenantContext(): Promise<{
   const tenant = tenants[0] ?? null;
   if (!tenant) return { userId: user.id, tenant: null, role: null, displayName: null, email: user.email };
 
-  const res = await fetch(
-    `${POSTGREST_URL}/user_membership?tenant_id=eq.${encodeURIComponent(tenant.id)}&user_id=eq.${encodeURIComponent(user.id)}&status=eq.active&select=role,display_name&limit=1`,
-    { headers: authHeaders(), cache: "no-store" },
-  );
-  if (!res.ok) return { userId: user.id, tenant, role: null, displayName: null, email: user.email };
-
-  const rows = (await res.json()) as Array<{ role?: string; display_name?: string | null }>;
-  const roleRaw = rows[0]?.role;
-  const role: TenantRole | null =
-    roleRaw === "owner" || roleRaw === "admin" || roleRaw === "staff"
-      ? roleRaw
-      : null;
-  const displayName = rows[0]?.display_name ?? null;
+  const membership = await getUserTenantMembership(user.id, tenant.id);
+  const role: TenantRole | null = membership?.role ?? null;
+  const displayName = membership?.display_name ?? null;
 
   return { userId: user.id, tenant, role, displayName, email: user.email };
 }

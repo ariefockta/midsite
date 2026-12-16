@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
-import type { PublicProduct } from "@/lib/insforge";
+import type { PublicProduct } from "@/lib/db";
 import type { ContentSettings } from "@/lib/theme";
 
 interface Props {

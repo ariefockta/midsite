@@ -1,7 +1,7 @@
 // Detail produk untuk toko afiliasi: judul, deskripsi, galeri gambar, dan
 // tumpukan tombol afiliasi (satu per marketplace). TANPA cart/checkout.
 
-import type { AffiliateLink } from "@/lib/insforge";
+import type { AffiliateLink } from "@/lib/db";
 import { AffiliateButtons } from "@/components/affiliate-buttons";
 
 interface Props {

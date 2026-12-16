@@ -1,14 +1,13 @@
 // Health check endpoint for monitoring/load balancer
 import { NextResponse } from "next/server";
-
-const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+import { query } from "@/lib/db";
 
 export async function GET() {
   const checks: Record<string, string> = { app: "ok" };
 
   try {
-    const res = await fetch(`${POSTGREST_URL}/`, { signal: AbortSignal.timeout(3000) });
-    checks.db = res.ok ? "ok" : "error";
+    await query("SELECT 1 AS ok");
+    checks.db = "ok";
   } catch {
     checks.db = "unreachable";
   }

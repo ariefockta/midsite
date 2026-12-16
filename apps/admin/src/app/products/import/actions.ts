@@ -1,6 +1,6 @@
 "use server";
 
-import { adminCreateProduct } from "@/lib/insforge";
+import { adminCreateProduct } from "@/lib/db";
 import { getAiFormatter, type ParsedProduct } from "@/lib/ai/provider";
 import { getTenantQuota } from "@/lib/quota";
 import { getCurrentTenantContext, hasMinRole } from "@/lib/rbac";

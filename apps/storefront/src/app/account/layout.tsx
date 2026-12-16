@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getTenantFromHeaders } from "@/lib/tenant";
-import { fetchTenantBySubdomain } from "@/lib/insforge";
+import { fetchTenantBySubdomain } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-session";
 import { getThemeForTenant } from "@/lib/theme";
 import { StorefrontHeader } from "@/components/storefront-header";

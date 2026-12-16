@@ -1,7 +1,7 @@
 // Product search & listing page (ref: storefront_product_search_listing_lentera_home)
 import Link from "next/link";
 import { getTenantFromHeaders } from "@/lib/tenant";
-import { fetchTenantBySubdomain, listPublishedProducts } from "@/lib/insforge";
+import { fetchTenantBySubdomain, listPublishedProducts } from "@/lib/db";
 import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontFooter } from "@/components/storefront-footer";
 import { ProductCard } from "@/components/product-card";

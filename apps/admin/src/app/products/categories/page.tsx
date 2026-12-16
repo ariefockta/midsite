@@ -1,4 +1,4 @@
-import { adminListCategories, adminListProducts, adminListTenants } from "@/lib/insforge";
+import { adminListCategories, adminListProducts, adminListTenants } from "@/lib/db";
 import { createCategoryAction, deleteCategoryAction } from "./actions";
 import { getTenantQuota } from "@/lib/quota";
 import { canAddCategory } from "@midsite/shared/plans";

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { adminAttachProductImage } from "@/lib/insforge";
+import { adminAttachProductImage } from "@/lib/db";
 import { isAllowedImage, uploadProductImage } from "@/lib/storage";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";

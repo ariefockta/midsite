@@ -1,6 +1,6 @@
 "use server";
 
-import { adminAttachProductImage, adminCreateProduct } from "@/lib/insforge";
+import { adminAttachProductImage, adminCreateProduct } from "@/lib/db";
 import { isAllowedImage, uploadProductImage } from "@/lib/storage";
 import { getTenantQuota } from "@/lib/quota";
 import { getCurrentTenantContext, hasMinRole } from "@/lib/rbac";

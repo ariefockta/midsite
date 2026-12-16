@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTenantFromHeaders } from "@/lib/tenant";
-import { fetchTenantBySubdomain, getProductBySlug, listAffiliateLinksForProduct, listProductSections, listPublishedProducts } from "@/lib/insforge";
+import { fetchTenantBySubdomain, getProductBySlug, listAffiliateLinksForProduct, listProductSections, listPublishedProducts } from "@/lib/db";
 import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontFooter } from "@/components/storefront-footer";
 import { ProductDetailClient } from "@/components/product-detail-client";

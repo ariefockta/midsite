@@ -1,6 +1,6 @@
 // Dashboard — real data from PostgREST
 import Link from "next/link";
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import {
   adminRecentOrders,
   adminFulfillmentStats,
@@ -8,7 +8,7 @@ import {
   adminTopProducts,
   dashboardRangeStart,
   parseDashboardRange,
-} from "@/lib/insforge-orders";
+} from "@/lib/orders";
 import { formatRupiah } from "@/lib/utils";
 import { getLocale } from "@/lib/locale";
 import { serviceHeaders } from "@/lib/postgrest-service";

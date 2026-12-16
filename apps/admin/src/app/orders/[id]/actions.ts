@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { transition } from "@midsite/domain";
-import { fetchAdminOrderById, fetchAdminOrderItems, transitionOrderStatus } from "@/lib/insforge-orders-detail";
+import { fetchAdminOrderById, fetchAdminOrderItems, transitionOrderStatus } from "@/lib/orders-detail";
 import { sendOrderStatusEmail } from "@/lib/transactional-email";
 
 const STATUS_TO_EVENT: Record<string, string> = {

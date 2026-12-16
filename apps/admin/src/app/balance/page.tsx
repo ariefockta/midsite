@@ -1,5 +1,5 @@
 // Merchant Balance & Withdrawal page
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import { formatRupiah } from "@/lib/utils";
 import { requestWithdrawalAction } from "./actions";
 

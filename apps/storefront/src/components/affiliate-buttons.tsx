@@ -2,7 +2,7 @@
 // Satu tombol per baris affiliate_link, urut order_index (sudah diurut di data layer).
 // Setiap tombol membuka url di tab baru dengan rel="noopener noreferrer sponsored".
 
-import type { AffiliateLink } from "@/lib/insforge";
+import type { AffiliateLink } from "@/lib/db";
 import { getMarketplaceMeta, resolveAffiliateIcon, resolveAffiliateLabel } from "@/lib/marketplace";
 
 interface Props {

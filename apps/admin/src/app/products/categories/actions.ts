@@ -1,6 +1,6 @@
 "use server";
 
-import { adminCreateCategory, adminDeleteCategory, adminListCategories } from "@/lib/insforge";
+import { adminCreateCategory, adminDeleteCategory, adminListCategories } from "@/lib/db";
 import { slugify } from "@midsite/domain";
 import { revalidatePath } from "next/cache";
 import { getTenantQuota } from "@/lib/quota";

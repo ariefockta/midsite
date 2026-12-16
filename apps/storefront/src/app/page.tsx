@@ -6,7 +6,7 @@ import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontTemplate } from "@/components/templates";
 import { AffiliateHome } from "@/components/affiliate-home";
 import { DropshipHome } from "@/components/dropship-home";
-import { fetchTenantBySubdomain, listActiveVouchers, listAffiliateLinksForProducts, listPublishedProducts } from "@/lib/insforge";
+import { fetchTenantBySubdomain, listActiveVouchers, listAffiliateLinksForProducts, listPublishedProducts } from "@/lib/db";
 import { getTenantFromHeaders } from "@/lib/tenant";
 import { getThemeForTenant } from "@/lib/theme";
 import { getTenantPlanId } from "@/lib/tenant-plan";

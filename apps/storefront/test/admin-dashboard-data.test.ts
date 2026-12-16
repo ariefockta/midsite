@@ -6,7 +6,7 @@ import {
   adminTopProducts,
   dashboardRangeStart,
   parseDashboardRange,
-} from "../../admin/src/lib/insforge-orders";
+} from "../../admin/src/lib/orders";
 
 vi.mock("server-only", () => ({}));
 

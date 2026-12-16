@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import { getLocale } from "@/lib/locale";
 import { previewImportAction, confirmImportAction } from "./actions";
 import ImportForm from "./form";

@@ -1,4 +1,4 @@
-import { adminListCategories, adminListTenants } from "@/lib/insforge";
+import { adminListCategories, adminListTenants } from "@/lib/db";
 import NewProductForm from "./form";
 import { createProductAction } from "./actions";
 import { getTenantQuota } from "@/lib/quota";

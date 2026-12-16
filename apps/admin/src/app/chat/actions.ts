@@ -1,6 +1,6 @@
 "use server";
 
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";

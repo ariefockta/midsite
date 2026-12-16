@@ -2,8 +2,7 @@
 // Storefront akan apply warna dari sini ke CSS variables
 
 import "server-only";
-
-const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+import { query } from "@/lib/db";
 
 export interface ContentSettings {
   hero: {
@@ -98,13 +97,18 @@ function parseContent(raw: unknown): ContentSettings {
 
 export async function getThemeForTenant(tenantId: string): Promise<ThemeSettings> {
   try {
-    const res = await fetch(
-      `${POSTGREST_URL}/theme_settings?tenant_id=eq.${encodeURIComponent(tenantId)}&select=template_id,primary_color,secondary_color,logo_url,content_json&limit=1`,
-      { cache: "no-store" },
+    const result = await query<{
+      template_id: string | null;
+      primary_color: string | null;
+      secondary_color: string | null;
+      logo_url: string | null;
+      content_json: Record<string, unknown> | null;
+    }>(
+      `SELECT template_id, primary_color, secondary_color, logo_url, content_json
+       FROM theme_settings WHERE tenant_id = $1 LIMIT 1`,
+      [tenantId],
     );
-    if (!res.ok) return DEFAULT_THEME;
-    const rows = await res.json();
-    const row = rows[0];
+    const row = result.rows[0];
     if (!row) return DEFAULT_THEME;
     return {
       templateId: row.template_id ?? "lentera",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { adminListProducts, adminListTenants } from "@/lib/insforge";
+import { adminListProducts, adminListTenants } from "@/lib/db";
 import { getLocale } from "@/lib/locale";
 
 interface Props {

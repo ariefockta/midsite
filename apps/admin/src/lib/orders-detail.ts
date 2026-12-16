@@ -1,9 +1,21 @@
+// Admin order details via Supabase client (replaces insforge-orders-detail.ts).
 import "server-only";
-import type { AdminOrder } from "./insforge-orders";
+import { createClient } from "@supabase/supabase-js";
 import { getCurrentTenantContext } from "./rbac";
-import { serviceHeaders } from "./postgrest-service";
+import type { AdminOrder } from "./orders";
 
-const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!supabaseUrl || !supabaseServiceKey) {
+  throw new Error(
+    "NEXT_PUBLIC_SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY wajib diatur",
+  );
+}
+
+const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 export interface AdminOrderItem {
   id: string;
@@ -20,24 +32,29 @@ export interface AdminOrderItem {
 export async function fetchAdminOrderById(id: string): Promise<AdminOrder | null> {
   const context = await getCurrentTenantContext();
   if (!context.tenant) return null;
-  const res = await fetch(
-    `${POSTGREST_URL}/order?id=eq.${encodeURIComponent(id)}&tenant_id=eq.${encodeURIComponent(context.tenant.id)}&select=*&limit=1`,
-    { headers: serviceHeaders(), cache: "no-store" },
-  );
-  if (!res.ok) return null;
-  const rows = (await res.json()) as AdminOrder[];
-  return rows[0] ?? null;
+  const { data, error } = await supabase
+    .from("order")
+    .select("*")
+    .eq("id", id)
+    .eq("tenant_id", context.tenant.id)
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return data as AdminOrder;
 }
 
 export async function fetchAdminOrderItems(orderId: string): Promise<AdminOrderItem[]> {
   const context = await getCurrentTenantContext();
   if (!context.tenant) return [];
-  const res = await fetch(
-    `${POSTGREST_URL}/order_item?order_id=eq.${encodeURIComponent(orderId)}&tenant_id=eq.${encodeURIComponent(context.tenant.id)}&select=*`,
-    { headers: serviceHeaders(), cache: "no-store" },
-  );
-  if (!res.ok) return [];
-  return (await res.json()) as AdminOrderItem[];
+  const { data, error } = await supabase
+    .from("order_item")
+    .select("*")
+    .eq("order_id", orderId)
+    .eq("tenant_id", context.tenant.id);
+
+  if (error) return [];
+  return (data ?? []) as AdminOrderItem[];
 }
 
 export async function transitionOrderStatus(
@@ -46,65 +63,72 @@ export async function transitionOrderStatus(
 ): Promise<void> {
   const context = await getCurrentTenantContext();
   if (!context.tenant) return;
-  const shouldRestoreInventory = nextStatus === "cancelled" || nextStatus === "refunded";
+  const shouldRestoreInventory =
+    nextStatus === "cancelled" || nextStatus === "refunded";
   if (shouldRestoreInventory) {
     await restoreInventoryOnce(orderId, context.tenant.id);
   }
 
-  await fetch(`${POSTGREST_URL}/order?id=eq.${encodeURIComponent(orderId)}&tenant_id=eq.${encodeURIComponent(context.tenant.id)}`, {
-    method: "PATCH",
-    headers: serviceHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({ status: nextStatus }),
-  });
+  const { error } = await supabase
+    .from("order")
+    .update({ status: nextStatus })
+    .eq("id", orderId)
+    .eq("tenant_id", context.tenant.id);
+
+  if (error) throw error;
 }
 
-async function restoreInventoryOnce(orderId: string, tenantId: string): Promise<void> {
-  const orderResponse = await fetch(
-    `${POSTGREST_URL}/order?id=eq.${encodeURIComponent(orderId)}&tenant_id=eq.${encodeURIComponent(tenantId)}&select=id,metadata&limit=1`,
-    { headers: serviceHeaders(), cache: "no-store" },
-  );
-  const order = orderResponse.ok ? (await orderResponse.json())[0] as { metadata?: Record<string, unknown> } | undefined : undefined;
+async function restoreInventoryOnce(
+  orderId: string,
+  tenantId: string,
+): Promise<void> {
+  const { data: order } = await supabase
+    .from("order")
+    .select("id,metadata")
+    .eq("id", orderId)
+    .eq("tenant_id", tenantId)
+    .limit(1)
+    .maybeSingle();
+
   const metadata = order?.metadata ?? {};
   if (metadata.inventory_restored_at) return;
 
-  const itemsResponse = await fetch(
-    `${POSTGREST_URL}/order_item?order_id=eq.${encodeURIComponent(orderId)}&tenant_id=eq.${encodeURIComponent(tenantId)}&select=variant_id,quantity`,
-    { headers: serviceHeaders(), cache: "no-store" },
-  );
-  const items = itemsResponse.ok ? await itemsResponse.json() as Array<{ variant_id: string | null; quantity: number }> : [];
+  const { data: items, error: itemsError } = await supabase
+    .from("order_item")
+    .select("variant_id,quantity")
+    .eq("order_id", orderId)
+    .eq("tenant_id", tenantId);
+
+  if (itemsError) return;
+
   for (const item of items) {
     if (!item.variant_id || item.quantity <= 0) continue;
-    await fetch(`${POSTGREST_URL}/rpc/restore_inventory`, {
-      method: "POST",
-      headers: serviceHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ p_variant_id: item.variant_id, p_quantity: item.quantity }),
+    await supabase.rpc("restore_inventory", {
+      p_variant_id: item.variant_id,
+      p_quantity: item.quantity,
     });
   }
 
-  await fetch(`${POSTGREST_URL}/order?id=eq.${encodeURIComponent(orderId)}&tenant_id=eq.${encodeURIComponent(tenantId)}`, {
-    method: "PATCH",
-    headers: serviceHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({
+  await supabase
+    .from("order")
+    .update({
       metadata: {
         ...metadata,
         inventory_restored_at: new Date().toISOString(),
       },
-    }),
-  });
+    })
+    .eq("id", orderId)
+    .eq("tenant_id", tenantId);
 }
 
-/**
- * Sync payment status from Midtrans for orders still in pending_payment.
- * This is the admin-side equivalent of storefront's syncPaymentStatus.
- * Checks Midtrans API and updates DB if payment has settled.
- */
-export async function syncOrderPaymentStatus(orderId: string): Promise<string | null> {
+export async function syncOrderPaymentStatus(
+  orderId: string,
+): Promise<string | null> {
   const MIDTRANS_SERVER_KEY = process.env.MIDTRANS_SERVER_KEY ?? "";
   const MIDTRANS_IS_PRODUCTION = process.env.MIDTRANS_IS_PRODUCTION === "true";
 
   if (!MIDTRANS_SERVER_KEY) return null;
 
-  // Check current status — skip if not pending
   const order = await fetchAdminOrderById(orderId);
   if (!order || order.status !== "pending_payment") return order?.status ?? null;
   if (String(order.payment_provider_token ?? "").startsWith("MANUAL-")) return "pending_payment";

@@ -4,7 +4,7 @@ import { getLocale } from "@/lib/locale";
 import { LocaleProvider } from "@/components/locale-provider";
 import { AdminShell } from "@/components/admin-shell";
 import { headers } from "next/headers";
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import { getTenantQuota, hasFeature } from "@/lib/quota";
 import { getCurrentTenantContext } from "@/lib/rbac";
 import "./globals.css";

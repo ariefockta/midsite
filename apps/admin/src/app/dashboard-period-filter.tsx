@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import type { DashboardRangeDays } from "@/lib/insforge-orders";
+import type { DashboardRangeDays } from "@/lib/orders";
 
 interface DashboardPeriodFilterProps {
   days: DashboardRangeDays;

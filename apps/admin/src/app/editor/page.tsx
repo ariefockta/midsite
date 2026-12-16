@@ -1,5 +1,5 @@
 // Storefront Editor — full-page experience (no admin sidebar)
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import { getTenantQuota, hasFeature } from "@/lib/quota";
 import { saveThemeAction } from "./actions";
 import { saveContentAction } from "./content/actions";

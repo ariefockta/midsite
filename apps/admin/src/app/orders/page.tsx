@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import { getTenantQuota, hasFeature } from "@/lib/quota";
-import { adminListOrders, adminFulfillmentStats } from "@/lib/insforge-orders";
+import { adminListOrders, adminFulfillmentStats } from "@/lib/orders";
 import { formatRupiah } from "@/lib/utils";
 import OrderListLive from "./live";
 import { getLocale } from "@/lib/locale";

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ChatWidgetVisibility } from "@/components/chat-widget-visibility";
 import { ThemeProvider } from "@/components/theme-provider";
 import { getTenantFromHeaders } from "@/lib/tenant";
-import { fetchTenantBySubdomain } from "@/lib/insforge";
+import { fetchTenantBySubdomain } from "@/lib/db";
 import { getThemeForTenant } from "@/lib/theme";
 import "./globals.css";
 

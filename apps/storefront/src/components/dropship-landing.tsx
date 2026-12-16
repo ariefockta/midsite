@@ -7,7 +7,7 @@ import type {
   ProductSection,
   FeaturesConfig,
   FaqConfig,
-} from "@/lib/insforge";
+} from "@/lib/db";
 
 interface Props {
   productTitle: string;

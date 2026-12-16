@@ -4,7 +4,7 @@
 // with existing storefront styling.
 
 import Link from "next/link";
-import type { PublicProduct } from "@/lib/insforge";
+import type { PublicProduct } from "@/lib/db";
 
 interface Props {
   tenantName: string;

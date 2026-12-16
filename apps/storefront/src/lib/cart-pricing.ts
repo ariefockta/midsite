@@ -2,10 +2,9 @@ import "server-only";
 
 import { calculateTotalWeightGram, type ShippingItem } from "@midsite/domain/shipping";
 import type { StoredCart } from "@/lib/cart-store";
-import { serviceHeaders } from "@/lib/postgrest-service";
+import { query } from "@/lib/db";
 
-const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
-const ADMIN_PUBLIC_ORIGIN = process.env.ADMIN_PUBLIC_ORIGIN ?? "http://localhost:3001";
+const ADMIN_PUBLIC_ORIGIN = process.env.ADMIN_PUBLIC_ORIGIN ?? "http://localhost:4801";
 
 function normalizePublicUrl(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -54,17 +53,23 @@ export async function resolveCartItems(
   const variantIds = [...new Set(cart.items.map((item) => item.variantId))];
   if (variantIds.length === 0) return [];
 
-  const response = await fetch(
-    `${POSTGREST_URL}/variant?tenant_id=eq.${encodeURIComponent(tenantId)}` +
-      `&id=in.(${variantIds.join(",")})` +
-      "&select=id,sku,title,price_idr,image_url,weight_gram,length_cm,width_cm,height_cm,product!variant_product_id_fkey(title,slug,status,product_image!product_image_product_id_fkey(public_url,order_index))",
-    { headers: serviceHeaders(), cache: "no-store" },
+  const result = await query<CanonicalVariant>(
+    `SELECT v.id, v.sku, v.title, v.price_idr, v.image_url, v.weight_gram,
+            v.length_cm, v.width_cm, v.height_cm,
+            jsonb_build_object(
+              'title', p.title, 'slug', p.slug, 'status', p.status,
+              'product_image', COALESCE(
+                (SELECT jsonb_agg(jsonb_build_object('public_url', pi.public_url, 'order_index', pi.order_index) ORDER BY pi.order_index)
+                 FROM product_image pi WHERE pi.tenant_id = p.tenant_id AND pi.product_id = p.id),
+                '[]'::jsonb
+              )
+            ) AS product
+     FROM variant v
+     JOIN product p ON p.id = v.product_id AND p.tenant_id = v.tenant_id
+     WHERE v.tenant_id = $1 AND v.id = ANY($2::uuid[]) AND p.status = 'published'`,
+    [tenantId, variantIds],
   );
-  if (!response.ok) {
-    throw new Error("Gagal memverifikasi data produk di keranjang");
-  }
-
-  const variants = (await response.json()) as CanonicalVariant[];
+  const variants = result.rows;
   const byId = new Map(variants.map((variant) => [variant.id, variant]));
 
   return cart.items.flatMap((cartItem) => {

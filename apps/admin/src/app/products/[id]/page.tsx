@@ -1,7 +1,7 @@
 // Product detail / edit page with variants management
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { adminGetTenantStoreType, adminListAffiliateLinks, adminListCategories, type AdminAffiliateLink } from "@/lib/insforge";
+import { adminGetTenantStoreType, adminListAffiliateLinks, adminListCategories, type AdminAffiliateLink } from "@/lib/db";
 import { serviceHeaders } from "@/lib/postgrest-service";
 import { addProductImageAction, addVariantAction, deleteVariantAction, updateProductAction, updateProductCategoryAction, updateVariantShippingAction } from "./actions";
 import { addAffiliateLinkAction, deleteAffiliateLinkAction, updateAffiliateLinkAction } from "./actions";

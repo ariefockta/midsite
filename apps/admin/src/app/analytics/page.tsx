@@ -1,6 +1,6 @@
 // Analytics page wired to real order data for basic stats.
-import { adminListTenants } from "@/lib/insforge";
-import { adminListOrders, adminTopProducts } from "@/lib/insforge-orders";
+import { adminListTenants } from "@/lib/db";
+import { adminListOrders, adminTopProducts } from "@/lib/orders";
 import { formatRupiah } from "@/lib/utils";
 import { getTenantQuota, hasFeature } from "@/lib/quota";
 import Link from "next/link";

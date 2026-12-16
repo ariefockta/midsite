@@ -3,11 +3,10 @@
 
 import "server-only";
 import type { ShippingItem, ShippingRate } from "@midsite/domain/shipping";
-import { serviceHeaders } from "@/lib/postgrest-service";
+import { query } from "@/lib/db";
 
 const BITESHIP_API_KEY = process.env.BITESHIP_API_KEY ?? "";
 const BITESHIP_BASE = "https://api.biteship.com/v1";
-const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const ALLOW_FLAT_RATE_FALLBACK =
   process.env.NODE_ENV !== "production" ||
   process.env.ALLOW_FLAT_RATE_SHIPPING_FALLBACK === "true";
@@ -16,12 +15,12 @@ const ALLOW_FLAT_RATE_FALLBACK =
 const DEFAULT_ORIGIN = "12560";
 
 export async function getTenantShippingOriginPostalCode(tenantId: string): Promise<string> {
-  const response = await fetch(
-    `${POSTGREST_URL}/theme_settings?tenant_id=eq.${encodeURIComponent(tenantId)}&select=content_json&limit=1`,
-    { headers: serviceHeaders(), cache: "no-store" },
+  const result = await query<{ content_json: Record<string, unknown> | null }>(
+    "SELECT content_json FROM theme_settings WHERE tenant_id = $1 LIMIT 1",
+    [tenantId],
   );
-  if (!response.ok) return DEFAULT_ORIGIN;
-  const settings = (await response.json())[0]?.content_json?.shippingOrigin;
+  const content = result.rows[0]?.content_json;
+  const settings = content?.shippingOrigin as Record<string, unknown> | undefined;
   const postalCode = String(settings?.postalCode ?? "");
   return /^\d{5}$/.test(postalCode) ? postalCode : DEFAULT_ORIGIN;
 }

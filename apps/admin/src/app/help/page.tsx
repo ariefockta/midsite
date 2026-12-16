@@ -1,4 +1,4 @@
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import { getTenantQuota } from "@/lib/quota";
 
 const HELP_TOPICS = [

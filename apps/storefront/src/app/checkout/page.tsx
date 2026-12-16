@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { fetchTenantBySubdomain } from "@/lib/insforge";
+import { fetchTenantBySubdomain } from "@/lib/db";
 import { getTenantFromHeaders } from "@/lib/tenant";
 import { readCart } from "@/lib/cart-store";
 import { formatRupiah } from "@/lib/utils";

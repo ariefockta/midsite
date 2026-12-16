@@ -1,6 +1,5 @@
 import "server-only";
-
-const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+import { query } from "@/lib/db";
 
 export interface ManualPaymentSettings {
   enabled: boolean;
@@ -37,16 +36,14 @@ export const DEFAULT_MANUAL_PAYMENT: ManualPaymentSettings = {
 
 export async function getManualPaymentSettings(tenantId: string): Promise<ManualPaymentSettings> {
   try {
-    const response = await fetch(
-      `${POSTGREST_URL}/theme_settings?tenant_id=eq.${encodeURIComponent(tenantId)}&select=content_json&limit=1`,
-      { cache: "no-store" },
+    const result = await query<{ content_json: Record<string, unknown> | null }>(
+      "SELECT content_json FROM theme_settings WHERE tenant_id = $1 LIMIT 1",
+      [tenantId],
     );
-    if (!response.ok) return DEFAULT_MANUAL_PAYMENT;
-    const row = (await response.json())[0];
-    const raw = row?.content_json?.manualPayment ?? {};
+    const raw = (result.rows[0]?.content_json?.manualPayment as Record<string, unknown> | undefined) ?? {};
     const rawMethods = Array.isArray(raw.paymentMethods) ? raw.paymentMethods : [];
     const paymentMethods: PaymentMethodSettings[] = rawMethods
-      .map((entry: Record<string, unknown>) => ({
+      .map((entry: Record<string, unknown>): PaymentMethodSettings => ({
         id: String(entry.id ?? ""),
         type: entry.type === "qris" ? "qris" : "bank",
         label: String(entry.label ?? ""),
@@ -56,7 +53,7 @@ export async function getManualPaymentSettings(tenantId: string): Promise<Manual
         qrisLabel: String(entry.qrisLabel ?? ""),
         enabled: entry.enabled !== false,
       }))
-      .filter((entry: PaymentMethodSettings) => entry.id && entry.enabled);
+      .filter((entry: PaymentMethodSettings) => Boolean(entry.id && entry.enabled));
 
     if (paymentMethods.length === 0) {
       if (raw.bankName || raw.accountNumber || raw.accountHolder) {

@@ -2,7 +2,7 @@
 // kartu link-hub (tanpa harga/cart). Dipakai dari app/page.tsx saat
 // tenant.store_type === 'affiliate'.
 
-import type { AffiliateLink, PublicProduct } from "@/lib/insforge";
+import type { AffiliateLink, PublicProduct } from "@/lib/db";
 import { AffiliateProductCard } from "@/components/affiliate-product-card";
 
 interface Props {

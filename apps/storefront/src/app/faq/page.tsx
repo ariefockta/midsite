@@ -1,7 +1,7 @@
 // Customer support FAQ (ref: customer_support_faq_lentera_home)
 import Link from "next/link";
 import { getTenantFromHeaders } from "@/lib/tenant";
-import { fetchTenantBySubdomain } from "@/lib/insforge";
+import { fetchTenantBySubdomain } from "@/lib/db";
 import { StorefrontHeader } from "@/components/storefront-header";
 import { StorefrontFooter } from "@/components/storefront-footer";
 import { getThemeForTenant } from "@/lib/theme";

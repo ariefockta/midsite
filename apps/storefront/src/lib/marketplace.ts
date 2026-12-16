@@ -2,7 +2,7 @@
 // Dipakai storefront afiliasi untuk merender tombol per affiliate_link.
 // Jika kolom `icon` pada baris affiliate_link berisi override, override menang.
 
-import type { AffiliateMarketplace } from "@/lib/insforge";
+import type { AffiliateMarketplace } from "@/lib/db";
 
 export interface MarketplaceMeta {
   /** Material Symbols icon name (fallback default per marketplace). */

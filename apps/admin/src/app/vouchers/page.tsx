@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { adminListTenants } from "@/lib/insforge";
+import { adminListTenants } from "@/lib/db";
 import { getTenantQuota, hasFeature } from "@/lib/quota";
 import { createVoucherAction, toggleVoucherAction, deleteVoucherAction } from "./actions";
 

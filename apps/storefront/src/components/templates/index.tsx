@@ -5,7 +5,7 @@ import { TemplateKopi } from "./kopi";
 import { TemplateTekno } from "./tekno";
 import { TemplateAlam } from "./alam";
 import { TemplateLandingPage } from "./landingpage";
-import type { PublicProduct, PublicVoucher } from "@/lib/insforge";
+import type { PublicProduct, PublicVoucher } from "@/lib/db";
 import type { ContentSettings } from "@/lib/theme";
 
 interface Props {
