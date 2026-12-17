@@ -23,13 +23,13 @@ export default function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 p-8 shadow-card space-y-5">
       <div className="flex flex-col gap-2">
-        <label className="text-body-md font-semibold text-on-surface">Username</label>
+        <label className="text-body-md font-semibold text-on-surface">Email</label>
         <input
-          name="username"
+          name="email"
           required
-          autoComplete="username"
+          autoComplete="email"
           className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-tertiary transition-all"
-          placeholder="admin"
+          placeholder="admin@contoh.com"
         />
       </div>
       <div className="flex flex-col gap-2">
