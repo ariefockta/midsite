@@ -1,65 +1,61 @@
 "use server";
-
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createSuperadminSession, SUPERADMIN_COOKIE, superadminCookieMaxAge } from "@/lib/session";
-import { serviceHeaders } from "@/lib/postgrest";
-import { timingSafeEqual } from "node:crypto";
+import { auth } from "@/lib/auth";
 
-const SA_USERNAME = process.env.SA_USERNAME ?? "admin";
-const SA_PASSWORD = process.env.SA_PASSWORD ?? (process.env.NODE_ENV === "production" ? "" : "midsite2024!");
-const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
+export interface LoginResult {
+  ok: boolean;
+  error?: string;
+}
 
-export async function loginAction(formData: FormData): Promise<{ ok: boolean; error?: string }> {
+const BASE_URL = process.env.BETTER_AUTH_URL ?? "http://localhost:4802";
+
+export async function loginAction(formData: FormData): Promise<LoginResult> {
   const username = String(formData.get("username") ?? "").trim();
-  const password = String(formData.get("password") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
 
-  const usernameValid = safeEqual(username, SA_USERNAME);
-  const passwordValid = Boolean(SA_PASSWORD) && safeEqual(password, SA_PASSWORD);
-  if (!usernameValid || !passwordValid) {
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    // Log failed attempt
-    await logAudit("superadmin_login_failed", username);
-    return { ok: false, error: "Username atau password salah" };
+  if (!username || !password) {
+    return { ok: false, error: "Username dan password wajib diisi." };
   }
 
-  // Log successful login
-  await logAudit("superadmin_login_success", username);
-
-  // Set session cookie with a simple token
-  const cookieStore = await cookies();
-  cookieStore.set(SUPERADMIN_COOKIE, createSuperadminSession(username), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: superadminCookieMaxAge,
-    path: "/",
-  });
-
-  redirect("/");
-}
-
-function safeEqual(actual: string, expected: string): boolean {
-  const actualBuffer = Buffer.from(actual);
-  const expectedBuffer = Buffer.from(expected);
-  return actualBuffer.length === expectedBuffer.length
-    && timingSafeEqual(actualBuffer, expectedBuffer);
-}
-
-async function logAudit(action: string, actor: string): Promise<void> {
   try {
-    await fetch(`${POSTGREST_URL}/audit_log`, {
+    const res = await fetch(`${BASE_URL}/api/auth/sign-in/email`, {
       method: "POST",
-      headers: serviceHeaders(),
-      body: JSON.stringify({
-        actor_kind: "system",
-        action,
-        resource_type: "session",
-        resource_id: actor,
-        after: { timestamp: new Date().toISOString() },
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: username, password }),
     });
-  } catch {
-    // best-effort logging
+
+    if (!res.ok) {
+      const err = await res.json();
+      return { ok: false, error: err.message || "Username atau password salah" };
+    }
+
+    const data = await res.json();
+    const token = data.token as string;
+
+    const cookieStore = await cookies();
+    cookieStore.set("better-auth.session_token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    });
+
+    return { ok: true };
+  } catch (e) {
+    return {
+      ok: false,
+      error:
+        e instanceof Error
+          ? e.message
+          : "Gagal terhubung ke database. Pastikan backend aktif (npm run dev:up).",
+    };
   }
+}
+
+export async function logoutAction(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete("better-auth.session_token");
+  redirect("/login");
 }
