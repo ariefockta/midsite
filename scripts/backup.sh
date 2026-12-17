@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Encrypted PostgreSQL + Insforge storage backup with mandatory offsite upload.
+# Encrypted PostgreSQL, legacy storage, and app-media backup with offsite upload.
 # Cron example: 0 2 * * * /opt/midsite/scripts/backup.sh
 
 set -Eeuo pipefail
@@ -18,6 +18,7 @@ DB_CONTAINER="${DB_CONTAINER:-midsite-postgres}"
 DB_USER="${POSTGRES_USER:-midsite_prod}"
 DB_NAME="${POSTGRES_DB:-insforge}"
 STORAGE_VOLUME="${STORAGE_VOLUME:-midsite-storage-data}"
+APP_MEDIA_VOLUME="${APP_MEDIA_VOLUME:-midsite-app-media-data}"
 RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
 S3_BUCKET="${BACKUP_S3_BUCKET:-}"
 S3_PREFIX="${BACKUP_S3_PREFIX:-production}"
@@ -27,11 +28,13 @@ TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 
 DB_PLAIN="${BACKUP_DIR}/midsite-db-${TIMESTAMP}.sql.gz"
 STORAGE_PLAIN="${BACKUP_DIR}/midsite-storage-${TIMESTAMP}.tar.gz"
+MEDIA_PLAIN="${BACKUP_DIR}/midsite-app-media-${TIMESTAMP}.tar.gz"
 DB_ENCRYPTED="${DB_PLAIN}.gpg"
 STORAGE_ENCRYPTED="${STORAGE_PLAIN}.gpg"
+MEDIA_ENCRYPTED="${MEDIA_PLAIN}.gpg"
 
 cleanup() {
-  rm -f "$DB_PLAIN" "$STORAGE_PLAIN"
+  rm -f "$DB_PLAIN" "$STORAGE_PLAIN" "$MEDIA_PLAIN"
 }
 trap cleanup EXIT
 
@@ -52,7 +55,7 @@ command -v aws >/dev/null || fail "aws CLI wajib untuk backup offsite"
 [[ -n "${POSTGRES_PASSWORD:-}" ]] || fail "POSTGRES_PASSWORD wajib diisi"
 
 mkdir -p "$BACKUP_DIR"
-echo "[$(date -u --iso-8601=seconds)] Memulai backup database dan storage"
+echo "[$(date -u --iso-8601=seconds)] Memulai backup database, legacy storage, dan app media"
 
 docker run --rm \
   --network "container:${DB_CONTAINER}" \
@@ -79,6 +82,16 @@ docker run --rm \
 [[ -s "$STORAGE_PLAIN" ]] || fail "backup storage kosong"
 gzip -t "$STORAGE_PLAIN" || fail "arsip storage rusak"
 
+docker volume inspect "$APP_MEDIA_VOLUME" >/dev/null \
+  || fail "Docker volume app media tidak ditemukan: $APP_MEDIA_VOLUME"
+docker run --rm \
+  -v "${APP_MEDIA_VOLUME}:/data:ro" \
+  alpine:3.20 \
+  tar -C /data -czf - . > "$MEDIA_PLAIN"
+
+[[ -s "$MEDIA_PLAIN" ]] || fail "backup app media kosong"
+gzip -t "$MEDIA_PLAIN" || fail "arsip app media rusak"
+
 encrypt_file() {
   local source_file="$1"
   local output_file="$2"
@@ -97,6 +110,7 @@ encrypt_file() {
 
 encrypt_file "$DB_PLAIN" "$DB_ENCRYPTED"
 encrypt_file "$STORAGE_PLAIN" "$STORAGE_ENCRYPTED"
+encrypt_file "$MEDIA_PLAIN" "$MEDIA_ENCRYPTED"
 
 AWS_ARGS=(--region "$S3_REGION")
 if [[ -n "$S3_ENDPOINT" ]]; then
@@ -117,7 +131,9 @@ for file in \
   "$DB_ENCRYPTED" \
   "${DB_ENCRYPTED}.sha256" \
   "$STORAGE_ENCRYPTED" \
-  "${STORAGE_ENCRYPTED}.sha256"
+  "${STORAGE_ENCRYPTED}.sha256" \
+  "$MEDIA_ENCRYPTED" \
+  "${MEDIA_ENCRYPTED}.sha256"
 do
   upload_file "$file"
 done
@@ -125,7 +141,8 @@ done
 find "$BACKUP_DIR" \
   -type f \
   \( -name 'midsite-db-*.gpg' -o -name 'midsite-db-*.gpg.sha256' \
-     -o -name 'midsite-storage-*.gpg' -o -name 'midsite-storage-*.gpg.sha256' \) \
+     -o -name 'midsite-storage-*.gpg' -o -name 'midsite-storage-*.gpg.sha256' \
+     -o -name 'midsite-app-media-*.gpg' -o -name 'midsite-app-media-*.gpg.sha256' \) \
   -mtime "+${RETENTION_DAYS}" \
   -delete
 

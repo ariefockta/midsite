@@ -16,9 +16,11 @@ Catatan payment v1:
 ## 1. Environment
 
 ```bash
-cp .env.production .env
+cp .env.example .env
 nano .env
 ```
+
+Tambahkan `SMTP_USER` dan `SMTP_PASS` untuk provider SMTP production, serta variabel `BACKUP_*` sesuai bagian Backup sebelum deploy. Jangan commit file `.env`.
 
 Jalankan preflight sebelum build:
 
@@ -87,6 +89,10 @@ docker compose -f docker/docker-compose.prod.yml ps
 docker exec midsite-nginx nginx -t
 ```
 
+Compose menyediakan volume baru `midsite-app-media-data` untuk upload gambar milik aplikasi. Volume lama `midsite-storage-data` tetap dipertahankan sebagai sumber media legacy; jangan hapus sebelum semua objek lama dipindahkan dan diverifikasi.
+
+**Status migrasi Supabase:** target sekarang Supabase Cloud. Paket dan server-client SSR untuk admin/storefront sudah ditambahkan sebagai fondasi, tetapi login, OTP, tenant, billing, customer auth, dan storage runtime belum dipindahkan dan belum ada project Supabase yang terhubung. Nilai Supabase di `.env.example` hanya placeholder. Migrasi `043_auth_user_direct_postgres.sql` adalah artefak jalur custom-auth lama—jangan anggap itu migrasi Supabase atau jalankan di project Supabase tanpa peninjauan. Jangan cutover atau hapus Insforge/PostgREST/volume lama sebelum skema, pemetaan user/membership, Auth, Storage, backup, dan rollback diuji.
+
 Setelah sertifikat diperbarui:
 
 ```bash
@@ -105,7 +111,7 @@ curl -I https://superadmin.example.com/login
 - Uji subscription tenant ke Midsite: pembayaran nyata nominal kecil, webhook, invoice, status paket, dan refund.
 - Uji checkout customer tenant sesuai metode v1: manual payment/COD/QRIS tenant dan perubahan status paid oleh admin tenant.
 - Pastikan tenant A tidak dapat membaca atau mengubah data tenant B.
-- Pastikan payment stub dan local upload tidak dapat digunakan di production.
+- Uji upload gambar produk di production, pastikan URL `/api/media/...` dapat dibuka dan file tetap ada setelah container admin/storefront dibuat ulang.
 - Set Notification URL Midtrans ke endpoint webhook aplikasi yang dipakai.
 - Uji email OTP dan notifikasi.
 - Aktifkan uptime monitoring untuk `/api/health`.
@@ -114,7 +120,7 @@ curl -I https://superadmin.example.com/login
 
 Pasang `gpg`, AWS CLI, dan isi konfigurasi `BACKUP_*`. Script akan gagal jika enkripsi atau upload offsite tidak tersedia.
 
-Jalankan `scripts/backup.sh` setiap hari. Script mencadangkan PostgreSQL dan volume Insforge Storage, mengenkripsi AES-256, membuat checksum, lalu mengunggah ke S3/R2.
+Jalankan `scripts/backup.sh` setiap hari. Script mencadangkan PostgreSQL, volume media legacy `midsite-storage-data`, dan volume aplikasi `midsite-app-media-data`; seluruh arsip dienkripsi AES-256, diberi checksum, lalu diunggah ke S3/R2.
 
 Contoh cron:
 
@@ -127,6 +133,7 @@ Lakukan restore drill berkala:
 ```bash
 DB_BACKUP_FILE=/path/midsite-db-....sql.gz.gpg \
 STORAGE_BACKUP_FILE=/path/midsite-storage-....tar.gz.gpg \
+APP_MEDIA_BACKUP_FILE=/path/midsite-app-media-....tar.gz.gpg \
 ./scripts/verify-backup.sh
 ```
 

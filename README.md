@@ -37,27 +37,29 @@ scripts/
 copy .env.example .env
 copy docker/.env.example docker/.env
 
-# 2. Pull image & start Insforge stack
-#    (pertama kali ~3-5 menit untuk pull image dari ghcr.io)
+# 2. Pull image & start PostgreSQL/PostgREST/MailHog
 npm run dev:up
 
 # 3. Tunggu semua container healthy, lalu jalankan migrasi
 npm run db:migrate
 
-# 4. Di terminal terpisah jalankan storefront + admin
+# 4. Di terminal terpisah jalankan aplikasi
 npm run dev:storefront
 npm run dev:admin
 ```
+
+Untuk Superadmin jalankan `npm run dev:superadmin`. Landing page adalah workspace terpisah:
+jalankan `npm ci --prefix landing`, lalu `npm run dev --prefix landing`.
 
 ## Akses dev
 
 | URL | Untuk |
 |---|---|
-| http://localhost:3000 | Storefront tenant default development (`DEFAULT_TENANT_SUBDOMAIN`) |
-| http://demo.localhost:3000 | Storefront tenant `demo` (subdomain wildcard di localhost) |
+| http://localhost:4800 | Storefront tenant default development (`DEFAULT_TENANT_SUBDOMAIN`) |
+| http://demo.localhost:4800 | Storefront tenant `demo` (subdomain wildcard di localhost) |
 | http://localhost:3003 | Landing page Midsite |
-| http://localhost:3001 | Admin dashboard Midsite (login dulu) |
-| http://localhost:7130/dashboard | Insforge dashboard (kelola DB, Auth, Storage, Functions) |
+| http://localhost:4801 | Admin dashboard Midsite (login dulu) |
+| http://localhost:4802 | Superadmin |
 | http://localhost:5430 | PostgREST API langsung (tabel domain) |
 | http://localhost:8025 | MailHog (cek email transaksional) |
 
@@ -65,7 +67,7 @@ Untuk subdomain wildcard di Windows tanpa edit `hosts`, Chrome/Edge/Firefox mode
 
 ## Akun admin
 
-Pertama kali jalan, daftar akun via tombol **Daftar** di halaman login admin (http://localhost:3001/login). Akun ini disimpan di Insforge Auth.
+Pertama kali jalan, daftar akun via tombol **Daftar** di halaman login admin (http://localhost:4801/login). Akun merchant menggunakan autentikasi aplikasi; data utama disimpan di PostgreSQL dan diakses melalui PostgREST. Catatan: Compose development hanya menjalankan PostgreSQL, PostgREST, dan MailHog—belum menjalankan service Insforge API pada port 7130. Karena sebagian fitur masih memanggil endpoint Insforge, fitur tersebut belum berfungsi penuh secara lokal tanpa service Insforge; Compose production sudah menyertakan service itu.
 
 ## Fitur frontend yang sudah jalan
 

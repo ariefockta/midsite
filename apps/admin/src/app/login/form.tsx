@@ -1,43 +1,60 @@
 "use client";
-
 import { useState, useTransition } from "react";
 
-interface Result {
-  ok: boolean;
-  error?: string;
-}
-
 interface Props {
-  action: (formData: FormData) => Promise<Result>;
   defaultMode?: "login" | "signup";
-  defaultPlan?: string;
-  defaultTemplate?: string;
 }
 
-export default function LoginForm({ action, defaultMode = "login", defaultPlan = "starter", defaultTemplate = "lentera" }: Props) {
+export default function LoginForm({ defaultMode = "login" }: Props) {
   const [mode, setMode] = useState<"login" | "signup">(defaultMode);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const baseUrl =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : process.env.NEXT_PUBLIC_BETTER_AUTH_URL ?? "http://localhost:4801";
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
-        formData.set("mode", mode);
-        formData.set("plan", defaultPlan);
-        formData.set("template", defaultTemplate);
+        const email = formData.get("email") as string;
+        const password = formData.get("password") as string;
         setError(null);
         startTransition(async () => {
-          const res = await action(formData);
-          if (!res.ok) setError(res.error ?? "Gagal masuk");
+          try {
+            if (mode === "signup") {
+              const res = await fetch(`${baseUrl}/api/auth/sign-up/email`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, name: email.split("@")[0] }),
+              });
+              if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.message || "Gagal mendaftar");
+              }
+            } else {
+              const res = await fetch(`${baseUrl}/api/auth/sign-in/email`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password }),
+              });
+              if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.message || "Email atau password salah");
+              }
+            }
+            window.location.href = "/";
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "Gagal masuk");
+          }
         });
       }}
       className="space-y-5"
     >
-      <input type="hidden" name="plan" value={defaultPlan} />
-      <input type="hidden" name="template" value={defaultTemplate} />
-      {/* Mode toggle */}
+      <input type="hidden" name="mode" value={mode} />
       <div className="flex gap-2 p-1 bg-surface-container rounded-xl">
         <button
           type="button"

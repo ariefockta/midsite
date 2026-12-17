@@ -2,7 +2,7 @@
 # Usage: docker compose -f docker/docker-compose.prod.yml up -d
 #
 # Prerequisites:
-# 1. Copy .env.production to .env and fill in real values
+# 1. Copy .env.example to .env and fill in real values
 # 2. Set up DNS (A record + wildcard) pointing to your server
 # 3. Run certbot for SSL (see deploy/README.md)
 
@@ -84,8 +84,14 @@ services:
     container_name: midsite-storefront
     environment:
       POSTGREST_URL: http://postgrest:3000
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-insforge}
       INSFORGE_URL: http://insforge:7130
       INSFORGE_SERVICE_KEY: ${INSFORGE_SERVICE_KEY}
+      MEDIA_STORAGE_DIR: /var/lib/midsite/media
       EDGE_PLATFORM_DOMAIN: ${DOMAIN}
       STOREFRONT_URL: https://${DOMAIN}
       APP_RELEASE: ${APP_RELEASE}
@@ -104,9 +110,15 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM}
+    volumes:
+      - app-media-data:/var/lib/midsite/media
     depends_on:
-      - postgrest
-      - insforge
+      postgres:
+        condition: service_healthy
+      postgrest:
+        condition: service_started
+      insforge:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health >/dev/null || exit 1"]
       interval: 30s
@@ -147,8 +159,15 @@ services:
     container_name: midsite-admin
     environment:
       POSTGREST_URL: http://postgrest:3000
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-insforge}
       INSFORGE_URL: http://insforge:7130
       INSFORGE_SERVICE_KEY: ${INSFORGE_SERVICE_KEY}
+      MEDIA_STORAGE_DIR: /var/lib/midsite/media
+      STOREFRONT_URL: https://${DOMAIN}
       ADMIN_DOMAIN: admin.${DOMAIN}
       ADMIN_PUBLIC_ORIGIN: https://admin.${DOMAIN}
       ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET}
@@ -163,9 +182,15 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM}
+    volumes:
+      - app-media-data:/var/lib/midsite/media
     depends_on:
-      - postgrest
-      - insforge
+      postgres:
+        condition: service_healthy
+      postgrest:
+        condition: service_started
+      insforge:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:3001/login >/dev/null || exit 1"]
       interval: 30s
@@ -210,6 +235,8 @@ volumes:
     name: midsite-postgres-data
   storage-data:
     name: midsite-storage-data
+  app-media-data:
+    name: midsite-app-media-data
   shared-logs:
     name: midsite-shared-logs
   certbot-webroot:

@@ -51,6 +51,14 @@ export async function setSession(opts: {
   store.set(USER_COOKIE, sign(JSON.stringify(opts.user)), { ...baseOpts, maxAge: 60 * 60 * 24 * 30 });
 }
 
+export async function updateSessionUser(user: SessionUser): Promise<void> {
+  const store = await cookies();
+  const accessToken = store.get(ACCESS_COOKIE)?.value;
+  const refreshToken = store.get(REFRESH_COOKIE)?.value;
+  if (!accessToken || !refreshToken) return;
+  await setSession({ accessToken, refreshToken, user });
+}
+
 export async function clearSession(): Promise<void> {
   const store = await cookies();
   store.delete(ACCESS_COOKIE);

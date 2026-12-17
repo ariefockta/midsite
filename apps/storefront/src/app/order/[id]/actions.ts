@@ -8,7 +8,6 @@ import { serviceHeaders } from "@/lib/postgrest-service";
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const MIDTRANS_SERVER_KEY = process.env.MIDTRANS_SERVER_KEY ?? "";
 const MIDTRANS_IS_PRODUCTION = process.env.MIDTRANS_IS_PRODUCTION === "true";
-const headers = serviceHeaders({ "Content-Type": "application/json" });
 
 export interface ReinitiateResult {
   ok: boolean;
@@ -65,7 +64,7 @@ export async function reinitiatePaymentAction(orderId: string): Promise<Reinitia
   const data = await snapResponse.json() as { token: string; redirect_url: string };
   await fetch(`${POSTGREST_URL}/order?id=eq.${orderId}`, {
     method: "PATCH",
-    headers,
+    headers: serviceHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ payment_provider_token: data.token, payment_provider_url: data.redirect_url }),
   });
   return { ok: true, token: data.token, redirectUrl: data.redirect_url };
@@ -81,13 +80,13 @@ export async function requestReturnAction(formData: FormData): Promise<void> {
 
   const orderResponse = await fetch(
     `${POSTGREST_URL}/order?id=eq.${encodeURIComponent(orderId)}&tenant_id=eq.${session.tenantId}&customer_email=eq.${encodeURIComponent(session.email)}&status=eq.delivered&select=id&limit=1`,
-    { headers, cache: "no-store" },
+    { headers: serviceHeaders(), cache: "no-store" },
   );
   if (!orderResponse.ok || (await orderResponse.json()).length === 0) return;
 
   await fetch(`${POSTGREST_URL}/return_request`, {
     method: "POST",
-    headers: { ...headers, Prefer: "resolution=ignore-duplicates,return=minimal" },
+    headers: { ...serviceHeaders({ "Content-Type": "application/json" }), Prefer: "resolution=ignore-duplicates,return=minimal" },
     body: JSON.stringify({
       tenant_id: session.tenantId,
       order_id: orderId,

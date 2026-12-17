@@ -1,7 +1,7 @@
 import "server-only";
 import { createTransport } from "nodemailer";
-import type { AdminOrder } from "./insforge-orders";
-import type { AdminOrderItem } from "./insforge-orders-detail";
+import type { AdminOrder } from "./orders";
+import type { AdminOrderItem } from "./orders-detail";
 
 const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
 const SMTP_HOST = process.env.SMTP_HOST ?? "localhost";

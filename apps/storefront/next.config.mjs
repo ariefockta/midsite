@@ -2,7 +2,8 @@
 const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
-  transpilePackages: ["@midsite/shared", "@midsite/domain"],
+  transpilePackages: ["@midsite/shared", "@midsite/domain", "@midsite/storage"],
+  serverExternalPackages: ["indonesia-nodejs", "pg"],
   typedRoutes: true,
   devIndicators: false,
   allowedDevOrigins: [

@@ -34,10 +34,14 @@
     "test:manual-payment-v1-flow:local": "node scripts/test-manual-payment-v1-flow-local.mjs"
   },
   "devDependencies": {
-    "typescript": "^5.6.3",
-    "@types/node": "^22.9.0"
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3"
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4"
   }
 }

@@ -1,19 +1,24 @@
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
 import { getCurrentTenantContext } from "@/lib/rbac";
-import { serviceHeaders } from "@/lib/postgrest-service";
+import { query } from "@midsite/database";
 import { updateProfileAction, changePasswordAction } from "./actions";
 import { SaveToast } from "@/components/save-toast";
 
-const POSTGREST_URL = process.env.POSTGREST_URL ?? "http://localhost:5430";
-
 async function getProfileData(userId: string, tenantId: string) {
-  const [userRes, membershipRes] = await Promise.all([
-    fetch(`${POSTGREST_URL}/platform_user?id=eq.${encodeURIComponent(userId)}&select=id,email&limit=1`, { headers: serviceHeaders(), cache: "no-store" }),
-    fetch(`${POSTGREST_URL}/user_membership?user_id=eq.${encodeURIComponent(userId)}&tenant_id=eq.${encodeURIComponent(tenantId)}&select=display_name,phone&limit=1`, { headers: serviceHeaders(), cache: "no-store" }),
+  const [userResult, membershipResult] = await Promise.all([
+    query<{ id: string; email: string }>(
+      `SELECT id, email FROM auth_user WHERE id = $1 LIMIT 1`,
+      [userId],
+    ),
+    query<{ display_name: string | null; phone: string | null }>(
+      `SELECT display_name, phone FROM user_membership
+       WHERE user_id = $1 AND tenant_id = $2 AND status = 'active' LIMIT 1`,
+      [userId, tenantId],
+    ),
   ]);
-  const user = userRes.ok ? (await userRes.json())[0] : null;
-  const membership = membershipRes.ok ? (await membershipRes.json())[0] : null;
+  const user = userResult.rows[0];
+  const membership = membershipResult.rows[0];
   return {
     email: user?.email ?? "",
     displayName: membership?.display_name ?? "",
@@ -77,11 +82,11 @@ export default async function ProfilePage() {
           </div>
           <div className="space-y-2">
             <label className="text-label-sm font-label text-on-surface-variant uppercase tracking-wider">Password Baru</label>
-            <input name="new_password" type="password" required minLength={6} className="w-full rounded-xl border border-outline-variant px-4 py-3 text-body-md" />
+            <input name="new_password" type="password" required minLength={8} className="w-full rounded-xl border border-outline-variant px-4 py-3 text-body-md" />
           </div>
           <div className="space-y-2">
             <label className="text-label-sm font-label text-on-surface-variant uppercase tracking-wider">Konfirmasi Password Baru</label>
-            <input name="confirm_password" type="password" required minLength={6} className="w-full rounded-xl border border-outline-variant px-4 py-3 text-body-md" />
+            <input name="confirm_password" type="password" required minLength={8} className="w-full rounded-xl border border-outline-variant px-4 py-3 text-body-md" />
           </div>
           <div>
             <button className="rounded-full bg-primary px-5 py-2.5 text-body-md font-semibold text-on-primary">

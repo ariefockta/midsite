@@ -12,6 +12,9 @@
   "dependencies": {
     "@midsite/domain": "0.0.1",
     "@midsite/shared": "0.0.1",
+    "@midsite/storage": "0.0.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "indonesia-nodejs": "^1.1.0",

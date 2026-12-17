@@ -9,6 +9,8 @@ COPY package.json package-lock.json ./
 COPY apps/storefront/package.json ./apps/storefront/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/domain/package.json ./packages/domain/
+COPY packages/database/package.json ./packages/database/
+COPY packages/storage/package.json ./packages/storage/
 RUN npm ci --omit=dev
 
 # Build
@@ -28,6 +30,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
+RUN mkdir -p /var/lib/midsite/media && chown -R nextjs:nodejs /var/lib/midsite/media
 
 COPY --from=builder /app/apps/storefront/public ./apps/storefront/public
 COPY --from=builder --chown=nextjs:nodejs /app/apps/storefront/.next/standalone ./

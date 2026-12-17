@@ -3,6 +3,7 @@
 # Usage:
 #   DB_BACKUP_FILE=/path/db.sql.gz.gpg \
 #   STORAGE_BACKUP_FILE=/path/storage.tar.gz.gpg \
+#   APP_MEDIA_BACKUP_FILE=/path/app-media.tar.gz.gpg \
 #   BACKUP_PASSPHRASE=... ./scripts/verify-backup.sh
 
 set -Eeuo pipefail
@@ -10,6 +11,7 @@ umask 077
 
 DB_BACKUP_FILE="${DB_BACKUP_FILE:-}"
 STORAGE_BACKUP_FILE="${STORAGE_BACKUP_FILE:-}"
+APP_MEDIA_BACKUP_FILE="${APP_MEDIA_BACKUP_FILE:-}"
 RESTORE_IMAGE="${RESTORE_IMAGE:-ghcr.io/insforge/postgres:v15.13.3}"
 RESTORE_CONTAINER="midsite-restore-drill-$(date -u +%Y%m%d%H%M%S)"
 RESTORE_PASSWORD="restore-drill-$(date -u +%s)-temporary"
@@ -24,6 +26,7 @@ trap cleanup EXIT
 [[ -n "${BACKUP_PASSPHRASE:-}" ]] || { echo "BACKUP_PASSPHRASE wajib diisi" >&2; exit 1; }
 [[ -f "$DB_BACKUP_FILE" ]] || { echo "DB_BACKUP_FILE tidak ditemukan" >&2; exit 1; }
 [[ -f "$STORAGE_BACKUP_FILE" ]] || { echo "STORAGE_BACKUP_FILE tidak ditemukan" >&2; exit 1; }
+[[ -f "$APP_MEDIA_BACKUP_FILE" ]] || { echo "APP_MEDIA_BACKUP_FILE tidak ditemukan" >&2; exit 1; }
 
 decrypt() {
   local source_file="$1"
@@ -40,9 +43,11 @@ decrypt() {
 
 decrypt "$DB_BACKUP_FILE" "${TMP_DIR}/database.sql.gz"
 decrypt "$STORAGE_BACKUP_FILE" "${TMP_DIR}/storage.tar.gz"
+decrypt "$APP_MEDIA_BACKUP_FILE" "${TMP_DIR}/app-media.tar.gz"
 
 gzip -t "${TMP_DIR}/database.sql.gz"
 tar -tzf "${TMP_DIR}/storage.tar.gz" >/dev/null
+tar -tzf "${TMP_DIR}/app-media.tar.gz" >/dev/null
 
 docker run -d \
   --name "$RESTORE_CONTAINER" \
@@ -80,4 +85,4 @@ TABLE_COUNT="$(docker exec "$RESTORE_CONTAINER" psql -U postgres -d insforge -At
   "select count(*) from information_schema.tables where table_schema = 'public';")"
 [[ "$TABLE_COUNT" -gt 0 ]] || { echo "Restore tidak menghasilkan tabel public" >&2; exit 1; }
 
-echo "Restore drill berhasil: ${TABLE_COUNT} tabel public dan arsip storage valid."
+echo "Restore drill berhasil: ${TABLE_COUNT} tabel public, arsip legacy storage, dan app media valid."
