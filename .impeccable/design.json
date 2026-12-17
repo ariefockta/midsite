@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14",
+  "title": "Design System: Midsite",
+  "extensions": {
+    "shadows": [
+      { "name": "card", "value": "0 4px 24px rgba(0, 109, 119, 0.04)", "purpose": "Subtle separation for admin and storefront cards." },
+      { "name": "card-hover", "value": "0 8px 32px rgba(0, 109, 119, 0.08)", "purpose": "Restrained hover emphasis." },
+      { "name": "nav", "value": "0 4px 16px rgba(0, 109, 119, 0.03)", "purpose": "Very light lift for the storefront header." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px", "purpose": "Existing responsive utility breakpoint." },
+      { "name": "md", "value": "768px", "purpose": "Existing responsive utility breakpoint." },
+      { "name": "lg", "value": "1024px", "purpose": "Existing responsive utility breakpoint." },
+      { "name": "xl", "value": "1280px", "purpose": "Existing responsive utility breakpoint." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Prominent primary action used in platform UI.",
+      "html": "<button class=\"ds-btn-primary\">Simpan perubahan</button>",
+      "css": ".ds-btn-primary{background:#00535b;color:#fff;border:0;border-radius:9999px;padding:10px 20px;font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:background-color .15s,box-shadow .15s}.ds-btn-primary:hover{background:#006d77}.ds-btn-primary:focus-visible{outline:2px solid #006d77;outline-offset:2px}.ds-btn-primary:active{background:#00464d}.ds-btn-primary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Surface Card",
+      "kind": "card",
+      "refersTo": "card-admin",
+      "description": "White, lightly bordered surface for operational content.",
+      "html": "<section class=\"ds-card\"><h2>Pesanan terbaru</h2><p>Ringkasan operasional</p></section>",
+      "css": ".ds-card{background:#fff;color:#181c20;border:1px solid rgba(190,200,202,.3);border-radius:12px;padding:20px;box-shadow:0 4px 24px rgba(0,109,119,.04)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Standard admin form control with a clear teal focus state.",
+      "html": "<label class=\"ds-field-wrap\"><span>Email</span><input class=\"ds-field\" type=\"email\" placeholder=\"nama@toko.id\" /></label>",
+      "css": ".ds-field-wrap{display:grid;gap:6px;color:#3e494a;font:500 12px/16px Inter,system-ui,sans-serif}.ds-field{box-sizing:border-box;width:100%;background:#fff;color:#181c20;border:1px solid #bec8ca;border-radius:12px;padding:12px 16px;font:400 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;transition:border-color .15s,box-shadow .15s}.ds-field::placeholder{color:#6f797a}.ds-field:focus{outline:none;border-color:#00535b;box-shadow:0 0 0 2px rgba(0,83,91,.18)}"
+    },
+    {
+      "name": "Active Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-active",
+      "description": "Merchant navigation state with a quiet teal tint.",
+      "html": "<a class=\"ds-nav-active\" href=\"#\"><span aria-hidden=\"true\">▦</span> Produk</a>",
+      "css": ".ds-nav-active{display:flex;align-items:center;gap:12px;background:rgba(0,83,91,.1);color:#00535b;border-radius:8px;padding:8px 12px;text-decoration:none;font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif}.ds-nav-active:focus-visible{outline:2px solid #00535b;outline-offset:2px}"
+    },
+    {
+      "name": "Warm Accent Badge",
+      "kind": "chip",
+      "refersTo": "secondary-container",
+      "description": "Compact accent chip using the existing warm amber tokens.",
+      "html": "<span class=\"ds-badge-warm\">Paket aktif</span>",
+      "css": ".ds-badge-warm{display:inline-flex;align-items:center;background:#ffab69;color:#783d01;border-radius:9999px;padding:2px 10px;font:500 12px/16px Inter,system-ui,sans-serif}"
+    },
+    {
+      "name": "Superadmin Panel Card",
+      "kind": "card",
+      "refersTo": "card-superadmin",
+      "description": "Roomier platform-operations card with the current superadmin radius.",
+      "html": "<section class=\"ds-platform-card\"><h2>Status platform</h2><p>Ringkasan sistem</p></section>",
+      "css": ".ds-platform-card{background:#fff;color:#171d1e;border:1px solid rgba(190,200,202,.2);border-radius:16px;padding:24px;box-shadow:0 4px 24px rgba(0,109,119,.04)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Warung Digital yang Rapi",
+    "overview": "Midsite’s interface should make the work of running an Indonesian small-business store feel clear, calm, and dependable. The admin and superadmin surfaces are operational tools: hierarchy and scanability matter more than decoration. The default storefront shell should feel approachable while allowing each merchant’s selected template and theme to express that merchant’s own brand.",
+    "keyCharacteristics": [
+      "Clear, calm, and trustworthy.",
+      "Layered surfaces with restrained, soft shadows.",
+      "Practical layouts that favor readable operational information.",
+      "Merchant storefront identity remains distinct from Midsite’s platform chrome."
+    ],
+    "rules": [
+      { "name": "The Soft Layer Rule", "body": "Use tonal surfaces and low-opacity shadows for depth; avoid loud decorative effects that compete with operational content.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use Midsite Teal for primary actions and active admin navigation, preserving the exact app token values.",
+      "Do keep the visual hierarchy clear, calm, and trustworthy.",
+      "Do use light surface layering and restrained shadows for operational cards.",
+      "Do honor the tenant’s selected storefront template and theme.",
+      "Do preserve the documented differences among admin, storefront, and superadmin tokens unless a deliberate redesign is requested."
+    ],
+    "donts": [
+      "Don't add busy decoration or oversized effects that distract from merchant tasks.",
+      "Don't claim that one shared token value applies to all three apps when their current CSS differs.",
+      "Don't replace tenant-specific storefront palettes with the platform palette."
+    ]
+  }
+}
